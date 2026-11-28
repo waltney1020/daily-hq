@@ -366,7 +366,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 /* ================= feedback ================= */
 function toast(t,btn,fn){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast"+(btn?" long":"");d.innerHTML=`<span>${esc(t)}</span>`;if(btn){const b=document.createElement("button");b.textContent=btn;b.onclick=()=>{d.remove();fn()};d.appendChild(b)}document.body.appendChild(d);setTimeout(()=>d.remove(),btn?4600:2700)}
-function burst(el,colors=["#94EBE5","#86D3B0","#CEF4F4","#7AB8B8"]){if(RM||!el)return;const r=el.getBoundingClientRect();for(let i=0;i<18;i++){const p=document.createElement("i");p.className="burst";p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+r.height/2)+"px";p.style.background=colors[i%colors.length];const a=Math.random()*Math.PI*2,d=50+Math.random()*90;p.style.setProperty("--bx",Math.cos(a)*d+"px");p.style.setProperty("--by",Math.sin(a)*d-30+"px");p.style.setProperty("--br",Math.random()*540+"deg");document.body.appendChild(p);setTimeout(()=>p.remove(),900)}}
+function burst(el,colors=["#C294EB","#86D3B0","#E4CEF4","#9E7AB8"]){if(RM||!el)return;const r=el.getBoundingClientRect();for(let i=0;i<18;i++){const p=document.createElement("i");p.className="burst";p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+r.height/2)+"px";p.style.background=colors[i%colors.length];const a=Math.random()*Math.PI*2,d=50+Math.random()*90;p.style.setProperty("--bx",Math.cos(a)*d+"px");p.style.setProperty("--by",Math.sin(a)*d-30+"px");p.style.setProperty("--br",Math.random()*540+"deg");document.body.appendChild(p);setTimeout(()=>p.remove(),900)}}
 function countUp(el,to,from){if(RM||from===to){el.textContent=money(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=money(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
 const level=()=>Math.floor(S.xp/1000)+1;
 function addXP(n,el){const before=level();S.xp=Math.max(0,S.xp+n);if(n&&typeof earn==="function")earn(n,XP_LABEL[n]||(n>0?"Earned":"Undone"));if(n>0&&level()>before){setTimeout(()=>{toast("Level up! You're level "+level());burst(el||document.body)},300)}}
@@ -459,10 +459,10 @@ const WK_C=2*Math.PI*15;
 function renderWeek(){const w=$("week"),d0=new Date(),keys=[];for(let i=0;i<7;i++){const x=new Date(d0);x.setDate(d0.getDate()+i);keys.push([dkey(x),x])}
  const same=w.children.length===7&&[...w.children].every((b,i)=>b.dataset.k===keys[i][0]);
  keys.forEach(([k,x],i)=>{const dd=S.days[k],p=typeof dayProgress==="function"?dayProgress(k):{done:0,total:0,complete:false},pct=p.complete?1:p.total?p.done/p.total:0,extra=i>0&&dd&&dd.extra&&dd.extra.length;
-  const col=pct>=1?"#86D3B0":"#94EBE5",lab=`${x.toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"})}${p.total?`: ${p.done} of ${p.total} done`:""}`;
+  const col=pct>=1?"#86D3B0":"#C294EB",lab=`${x.toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"})}${p.total?`: ${p.done} of ${p.total} done`:""}`;
   let b=same?w.children[i]:null;
   if(!b){b=document.createElement("button");b.dataset.k=k;b.className="wkd"+(i===0?" today":"");b.setAttribute("aria-pressed",i===0);
-   b.innerHTML=`<small>${x.toLocaleDateString([], {weekday:"short"})}</small><span class="wkr"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3.5"/><circle class="wkp" cx="19" cy="19" r="15" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 ${WK_C.toFixed(1)}"/>${i===0?`<circle class="wkt" cx="19" cy="19" r="15" fill="none" stroke="#94EBE5" stroke-width="1.2" stroke-dasharray="2 3"/>`:""}</svg><b>${x.getDate()}</b></span><i class="wkx"></i>`;
+   b.innerHTML=`<small>${x.toLocaleDateString([], {weekday:"short"})}</small><span class="wkr"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3.5"/><circle class="wkp" cx="19" cy="19" r="15" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 ${WK_C.toFixed(1)}"/>${i===0?`<circle class="wkt" cx="19" cy="19" r="15" fill="none" stroke="#C294EB" stroke-width="1.2" stroke-dasharray="2 3"/>`:""}</svg><b>${x.getDate()}</b></span><i class="wkx"></i>`;
    b.onclick=e=>{e.stopPropagation();openDay(k,x,b)}}
   const pc=b.querySelector(".wkp");pc.setAttribute("stroke",col);pc.style.strokeDasharray=`${(pct*WK_C).toFixed(1)} ${WK_C.toFixed(1)}`;pc.style.opacity=pct>0?1:0;
   const t=b.querySelector(".wkt");if(t)t.style.opacity=pct>0?0:1;b.classList.toggle("clear",pct>=1);b.querySelector(".wkx").classList.toggle("on",!!extra);b.setAttribute("aria-label",lab);
@@ -541,11 +541,11 @@ async function sync(manual){const w=S.settings.wallet.trim();if(!w){if(manual)op
    section (Won/Lost, Long/Short, Buy/Sell) and the trade list. */
 const TKIND={poly:"wl",pred:"wl",cb:"ls",fut:"ls",dman:"ls",spot:"bs",bob:"ls"};
 const TSEC=[
- {k:"all",n:"All sections",ic:"Σ",bg:"linear-gradient(150deg,#3A4A52,#121C20)",accs:()=>Object.keys(ACCTS)},
+ {k:"all",n:"All sections",ic:"Σ",bg:"linear-gradient(150deg,#3A4A52,#1D1220)",accs:()=>Object.keys(ACCTS)},
  {k:"poly",n:"Polymarket",ic:"PM",bg:"linear-gradient(150deg,#2A4FD6,#14236B)",accs:()=>["poly"]},
  {k:"pred",n:"Prediction",ic:"◎",bg:"linear-gradient(150deg,#6E50C9,#2B1D5C)",accs:()=>["pred"]},
- {k:"deriv",n:"Derivatives",ic:"⚡",bg:"linear-gradient(150deg,#28BCAF,#12483E)",accs:()=>[dsubOf()]},
- {k:"spot",n:"Spot",ic:"◐",bg:"linear-gradient(150deg,#1D8F6E,#0B3A2D)",accs:()=>["spot"]},
+ {k:"deriv",n:"Derivatives",ic:"⚡",bg:"linear-gradient(150deg,#7528BC,#2B1248)",accs:()=>[dsubOf()]},
+ {k:"spot",n:"Spot",ic:"◐",bg:"linear-gradient(150deg,#4A1D8F,#1E0B3A)",accs:()=>["spot"]},
  {k:"bob",n:"Bob",ic:"B",bg:"linear-gradient(150deg,#B8921C,#4A3A0A)",accs:()=>["bob"]}];
 const txSec=()=>TSEC.find(s=>s.k===S.ui.tsec)||TSEC[0];
 const fmtP=n=>(+n).toLocaleString(undefined,{maximumFractionDigits:6});
@@ -559,7 +559,7 @@ function txRow(x,showAcct){const k=TKIND[x._a],sd=(x.side||"").toLowerCase();let
  const ou=x.res==="open"&&x.upnl!=null,right=x.res==="open"?(k==="bs"?money(+x.cost||0):ou?pnlStr(x.upnl):"open"):pnlStr(+x.pnl||0),rc=x.res==="open"?(ou?(x.upnl>0?"up":x.upnl<0?"dn":""):""):x.pnl>0?"up":x.pnl<0?"dn":"";
  return`<button class="txrow" data-a="${x._a}" data-id="${x.id}"><span class="txtag ${tc}">${tag}</span><span class="m"><span class="t">${esc(x.title||ACCTS[x._a])}</span><small>${esc([showAcct?ACCTS[x._a]:"",...det,x.res==="open"&&x.src==="sync"?"open now":whenStr(x.ts),x.src==="sync"?"synced":"",x.estimate?"P&L estimate":"",x.edited?"edited":""].filter(Boolean).join(" · "))}</small></span><b class="num ${rc}">${right}</b></button>`}
 function syncHtml(sec,accs){if(sec.k==="poly"||sec.k==="all"){const w=S.settings.wallet;
-  if(!w)return`<span class="pdot off"></span><button class="link" id="connect" style="color:#A0EEE7;padding:0">Connect your Polymarket wallet to auto-sync</button>`;
+  if(!w)return`<span class="pdot off"></span><button class="link" id="connect" style="color:#C9A0EE;padding:0">Connect your Polymarket wallet to auto-sync</button>`;
   return`<span class="pdot ${S.sync.err?"err":""}"></span><span>${esc(S.sync.err||"Polymarket synced "+ago(S.sync.last))}</span><button class="txpill" id="syncnow">Sync now</button>`}
  if(accs[0]==="cb"){const k=cbKey(),c=S.cbsync||{};if(!k)return`<span class="pdot off"></span><span>Coinbase not connected</span><button class="txpill" id="cbconnect">Connect Coinbase</button>`;
   return`<span class="pdot ${c.err?"err":""}"></span><span>${esc(c.err||(NATIVE?"Coinbase synced "+ago(c.last):"Coinbase syncs in the Fold app"))}${c.upnl!=null&&!c.err?` · unrealized ${pnlStr(c.upnl)}`:""}</span><button class="txpill" id="cbsyncnow">${NATIVE?"Sync now":"Details"}</button>`}
@@ -643,7 +643,7 @@ function tradePicker(){const SEC_OF={poly:"poly",pred:"pred",cb:"deriv",fut:"der
  openSheet(`<h2>Log a trade</h2><p class="desc">Which account?</p><div class="tpick">${Object.keys(ACCTS).map(a=>`<button class="tpk" data-a="${a}" style="--bgc:${bgOf(a)}"><b>${esc(a==="dman"?"Derivatives · Manual":a==="cb"?"Derivatives · Coinbase":a==="fut"?"Derivatives · Futures":ACCTS[a])}</b><small>${sub[a]}</small></button>`).join("")}</div>`,
  root=>root.querySelectorAll(".tpk").forEach(b=>b.onclick=()=>{const a=b.dataset.a;S.ui.tsec=SEC_OF[a];if(SEC_OF[a]==="deriv")S.ui.dsub=a;save();if(S.view!=="trades")go("trades");else renderTrades();editTrade(a)}))}function quickLog(win,el,a=txSec().accs()[0]){const stake=+S.settings.stake[a]||0,tf=a==="poly"?(S.ui.tf==="All"?"5m":S.ui.tf):"";
  const t={id:uid(),src:"manual",ts:Date.now(),title:S.settings.label[a]||ACCTS[a],tf,side:"",cost:stake,pnl:win?stake:-stake,res:win?"win":"loss",note:""};S.trades[a].push(t);addXP(5,el);save();renderTrades();renderCards();
- if(win)burst(el,["#86D3B0","#94EBE5","#CEF4F4"]);toast((win?"Win":"Loss")+" logged · "+pnlStr(t.pnl),"Edit",()=>editTrade(a,t.id))}
+ if(win)burst(el,["#86D3B0","#C294EB","#E4CEF4"]);toast((win?"Win":"Loss")+" logged · "+pnlStr(t.pnl),"Edit",()=>editTrade(a,t.id))}
 
 /* ================= Coinbase futures sync (read-only) =================
    Uses the user's own View-only CDP API key (key name + EC private key). The key is kept in its own
@@ -1218,8 +1218,8 @@ const SHORTCUTS=ED.shortcuts||[
  {name:"Polymarket",tile:"PM",bg:"#2E5BFF",fg:"#fff",pkg:"com.polymarket.android",url:"https://polymarket.com/crypto/5M"},
  {name:"Coinbase",tile:"C",bg:"#0052FF",fg:"#fff",pkg:"com.coinbase.android",url:"https://www.coinbase.com/home"},
  {name:"TradingView",tile:"TV",bg:"#131722",fg:"#fff",pkg:"com.tradingview.tradingviewapp",url:"https://www.tradingview.com/chart/?symbol=BTCUSD"},
- {name:"Liquid Brokers",tile:"LB",bg:"#0E3B43",fg:"#7FE3D0",url:"https://my.liquidbrokers.com/auth/login"},
- {name:"THTrader",tile:"TH",bg:"#1F1F2E",fg:"#A0EEE7",url:"https://main.thtrader.app"},
+ {name:"Liquid Brokers",tile:"LB",bg:"#320E43",fg:"#AD7FE3",url:"https://my.liquidbrokers.com/auth/login"},
+ {name:"THTrader",tile:"TH",bg:"#1F1F2E",fg:"#C9A0EE",url:"https://main.thtrader.app"},
  {name:"Slack",tile:"#",bg:"#4A154B",fg:"#fff",pkg:"com.Slack",url:"https://app.slack.com/client"},
  {name:"Calendar",tile:"31",bg:"#fff",fg:"#1A73E8",pkg:"com.samsung.android.calendar",url:"https://calendar.google.com"},
  {name:"YouTube",tile:"▶",bg:"#FF0033",fg:"#fff",pkg:"com.google.android.youtube",url:"https://www.youtube.com"}];
@@ -1249,10 +1249,10 @@ function buildNotifs(){const N=nset(),out=[],now=Date.now()+5000;
  out.sort((a,b)=>a.schedule.at-b.schedule.at);return out.slice(0,400)}
 async function scheduleNative(){if(!LN)return;try{const list=buildNotifs();const p=await LN.getPending();
   if(p&&p.notifications&&p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))});
-  if(list.length)await LN.schedule({notifications:list.map(n=>({...n,smallIcon:"ic_stat_dailyhq",iconColor:"#94EBE5"}))});
+  if(list.length)await LN.schedule({notifications:list.map(n=>({...n,smallIcon:"ic_stat_dailyhq",iconColor:"#C294EB"}))});
   S.native={...(S.native||{}),count:list.length,at:Date.now(),next:list[0]?{t:list[0].title,at:+list[0].schedule.at}:null};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}catch(e){console.warn("schedule failed",e)}}
 async function nativeInit(){if(!LN)return;try{
- for(const c of [{id:"tasks",name:"Tasks: now and next",importance:4},{id:"missed",name:"Missed tasks",importance:4},{id:"water",name:"Water reminders",importance:3},{id:"food",name:"Eat reminders",importance:4}])await LN.createChannel({...c,visibility:1,vibration:true,lights:true,lightColor:"#94EBE5"}).catch(()=>{});
+ for(const c of [{id:"tasks",name:"Tasks: now and next",importance:4},{id:"missed",name:"Missed tasks",importance:4},{id:"water",name:"Water reminders",importance:3},{id:"food",name:"Eat reminders",importance:4}])await LN.createChannel({...c,visibility:1,vibration:true,lights:true,lightColor:"#C294EB"}).catch(()=>{});
  await LN.registerActionTypes({types:[{id:"TASK",actions:[{id:"done",title:"Done"},{id:"snooze",title:"Snooze 10 min"}]},{id:"MISSED",actions:[{id:"done",title:"Done (late)"}]},{id:"WATER",actions:[{id:"log",title:`Log ${W().step} ml`}]}]});
  const perm=await LN.checkPermissions();if(perm.display!=="granted")await LN.requestPermissions();
  LN.addListener("localNotificationActionPerformed",ev=>setTimeout(()=>handleNotif(ev),300));
@@ -1264,7 +1264,7 @@ function handleNotif(ev){const n=ev.notification||{},x=n.extra||{},a=ev.actionId
  if(x.kind==="water"){if(a==="log")addWater(W().step);else{go("today");openWater()}return}
  if(!x.id)return;const dd=dayData(x.k),t=tasksFor(x.k).find(y=>y.id===x.id);
  if(a==="done"){if(!dd.done[x.id])toggleTask(x.id,null,x.k);go("today");toast("Checked off: "+(t?t.t:"task"));return}
- if(a==="snooze"&&LN){LN.schedule({notifications:[{id:nid(x.id+Date.now()),title:n.title,body:n.body,channelId:"tasks",actionTypeId:"TASK",extra:x,smallIcon:"ic_stat_dailyhq",iconColor:"#94EBE5",schedule:{at:new Date(Date.now()+600000),allowWhileIdle:true}}]});toast("Snoozed for 10 minutes");return}
+ if(a==="snooze"&&LN){LN.schedule({notifications:[{id:nid(x.id+Date.now()),title:n.title,body:n.body,channelId:"tasks",actionTypeId:"TASK",extra:x,smallIcon:"ic_stat_dailyhq",iconColor:"#C294EB",schedule:{at:new Date(Date.now()+600000),allowWhileIdle:true}}]});toast("Snoozed for 10 minutes");return}
  go("today");if(t&&x.k===dkey()&&((t.steps&&t.steps.length)||t.note||t.link))setTimeout(()=>{if(t.link==="water")openWater();else if(t.link==="dogs")dogCheckIn();else openSteps(t.id)},450)}
 function nativeAlertsSheet(){const N=nset(),nx=S.native&&S.native.next;
  openSheet(`<h2>Notifications</h2><p class="desc">Scheduled on your phone, so they arrive even when Op-Lock In is closed. ${S.native?S.native.count+" coming up over the next "+NOTIF_DAYS+" days.":""}${nx?` Next: “${esc(nx.t)}” at ${new Date(nx.at).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}.`:""}</p>
@@ -1276,11 +1276,11 @@ function nativeAlertsSheet(){const N=nset(),nx=S.native&&S.native.next;
  <p class="desc" style="margin-top:12px">Notifications have buttons: Done, Snooze 10 min, and Log ${W().step} ml. If they don't arrive, open Android Settings → Apps → Op-Lock In → Notifications and make sure they're allowed, and set Battery to Unrestricted.</p>`,
  root=>{bindOpts(root);root.querySelector("#nt-save").onclick=async()=>{Object.assign(N,{start:root.querySelector("#nt-start").checked,missed:root.querySelector("#nt-missed").checked,water:root.querySelector("#nt-water").checked,pre:+optVal(root,"pre")||0});save();await scheduleNative();closeSheet();toast(`Saved · ${S.native.count} notifications scheduled`)};
   root.querySelector("#nt-test").onclick=async()=>{const perm=await LN.checkPermissions();if(perm.display!=="granted"){const r=await LN.requestPermissions();if(r.display!=="granted"){toast("Notifications are off for Op-Lock In in Android settings");return}}
-   const nx2=nextInfo();await LN.schedule({notifications:[{id:nid("test"+Date.now()),title:nx2.t?"Now: "+nx2.t.t:"Op-Lock In test",body:"This is how your reminders will look.",channelId:"tasks",actionTypeId:"TASK",extra:nx2.t?{k:dkey(),id:nx2.t.id,kind:"task"}:{},smallIcon:"ic_stat_dailyhq",iconColor:"#94EBE5",schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast("Test coming in 5 seconds. You can close the app.")}})}
+   const nx2=nextInfo();await LN.schedule({notifications:[{id:nid("test"+Date.now()),title:nx2.t?"Now: "+nx2.t.t:"Op-Lock In test",body:"This is how your reminders will look.",channelId:"tasks",actionTypeId:"TASK",extra:nx2.t?{k:dkey(),id:nx2.t.id,kind:"task"}:{},smallIcon:"ic_stat_dailyhq",iconColor:"#C294EB",schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast("Test coming in 5 seconds. You can close the app.")}})}
 
 /* ================= money (expenses) ================= */
 // Category colors match the chart colors; the four smaller categories share "Other" gray.
-const MCATS=[["Groceries","#3987e5"],["Eating out","#2DD2A9"],["Gas & transport","#c98500"],["Bills & utilities","#6F8482"],["Subscriptions","#d55181"],["Shopping","#0ca30c"],["Health & care","#6F8482"],["Pets","#199e70"],["Smoking","#9085e9"],["Fun","#e66767"],["Trading fees","#6F8482"],["Other","#6F8482"]];
+const MCATS=[["Groceries","#3987e5"],["Eating out","#722DD2"],["Gas & transport","#c98500"],["Bills & utilities","#7A6F84"],["Subscriptions","#d55181"],["Shopping","#0ca30c"],["Health & care","#7A6F84"],["Pets","#199e70"],["Smoking","#9085e9"],["Fun","#e66767"],["Trading fees","#7A6F84"],["Other","#7A6F84"]];
 const MCOL=Object.fromEntries(MCATS);
 const MO=()=>S.money||(S.money={items:[],budget:0,pay:"Card"});
 const usd=n=>"$"+(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1306,7 +1306,7 @@ function renderMoney(){const M=MO(),st=moneyStats();
  $("moneyadd").querySelectorAll(".catpick .chip").forEach(b=>b.onclick=()=>{mDraft.cat=b.dataset.c;$("moneyadd").querySelectorAll(".catpick .chip").forEach(x=>x.classList.toggle("on",x===b));upBtn()});
  bindOpts($("moneyadd"),(n,v)=>{M.pay=v;save()});upBtn();
  $("m-add").onclick=e=>{const v=Math.round(parseFloat(amt.value)*100)/100;if(!(v>0)){toast("Enter an amount first");amt.focus();return}
-  M.items.push({id:uid(),ts:Date.now(),amt:v,cat:mDraft.cat,note:mDraft.note.trim(),pay:M.pay||"Card"});mDraft={amt:"",cat:mDraft.cat,note:""};save();renderMoney();toast(`Logged ${usd(v)}`);burst(e.currentTarget,["#86D3B0","#94EBE5"])};
+  M.items.push({id:uid(),ts:Date.now(),amt:v,cat:mDraft.cat,note:mDraft.note.trim(),pay:M.pay||"Card"});mDraft={amt:"",cat:mDraft.cat,note:""};save();renderMoney();toast(`Logged ${usd(v)}`);burst(e.currentTarget,["#86D3B0","#C294EB"])};
  const vs=st.lastSame?st.month-st.lastSame:null,b=+M.budget||0,pct=b?Math.min(100,st.month/b*100):0,perDay=b?Math.max(0,(b-st.month)/st.left):0,RC=2*Math.PI*15;
  const ringCol=pct>=100?"var(--rose)":pct>85?"#E9C46A":"var(--mint)";
  $("moneysum").innerHTML=`<div class="msrow"><button class="msring" id="m-budget" aria-label="${b?"Change monthly budget":"Set a monthly budget"}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4" ${b?"":'stroke-dasharray="3 3"'}/>${b?`<circle cx="18" cy="18" r="15" fill="none" stroke="${ringCol}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(pct/100*RC).toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 18 18)"/>`:""}</svg><b>${b?Math.round(st.month/b*100)+"%":"Set<br>budget"}</b></button>
@@ -1318,7 +1318,7 @@ function renderMoney(){const M=MO(),st=moneyStats();
  renderHistory();renderWish();mTab(S.ui.mtab||"ov",true)}
 /* ---- Money tabs, charts and history ---- */
 // Chart colors: 8 validated categorical hues (fixed order, checked for colorblind separation on the dark surface). Smaller categories fold into "Other".
-const MSERIES=[["Groceries","#3987e5"],["Eating out","#2DD2A9"],["Pets","#199e70"],["Gas & transport","#c98500"],["Subscriptions","#d55181"],["Shopping","#0ca30c"],["Smoking","#9085e9"],["Fun","#e66767"],["Other","#6F8482"]];
+const MSERIES=[["Groceries","#3987e5"],["Eating out","#722DD2"],["Pets","#199e70"],["Gas & transport","#c98500"],["Subscriptions","#d55181"],["Shopping","#0ca30c"],["Smoking","#9085e9"],["Fun","#e66767"],["Other","#7A6F84"]];
 const MSC=Object.fromEntries(MSERIES),mser=c=>MSC[c]?c:"Other",mcol=c=>MSC[mser(c)];
 const MICO={"Groceries":"🛒","Eating out":"🍔","Gas & transport":"⛽","Bills & utilities":"💡","Subscriptions":"📺","Shopping":"🛍️","Health & care":"💊","Pets":"🐾","Smoking":"🌬️","Fun":"🎉","Trading fees":"📈","Other":"•"};
 const mHidden=new Set();let mHF="All",mUnHL=null;
@@ -1338,7 +1338,7 @@ function drawMChart(){const svg=$("mchart"),wrap=$("mcwrap");if(!svg||!wrap||!wr
  const W=wrap.clientWidth,view=S.ui.mview||"days",M=MO(),now=new Date(),NS="http://www.w3.org/2000/svg";
  document.querySelectorAll("#mcview button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
  svg.innerHTML="";$("mtip").classList.remove("on");mUnHL=null;
- const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e},txt=(x,y,s,a={})=>{const t=el("text",{x,y,fill:"#7F9593","font-size":10,"font-family":"Work Sans, sans-serif",...a});t.textContent=s;svg.append(t);return t};
+ const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e},txt=(x,y,s,a={})=>{const t=el("text",{x,y,fill:"#8A7F95","font-size":10,"font-family":"Work Sans, sans-serif",...a});t.textContent=s;svg.append(t);return t};
  const hit=(node,show,hl)=>{node.setAttribute("data-hit",1);const on=()=>{if(mUnHL)mUnHL();show();if(hl){hl(true);mUnHL=()=>hl(false)}};
   node.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")on()});node.addEventListener("pointerdown",on);node.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")mHideTip()})};
  const mk=monthKey(now),month=M.items.filter(x=>monthKey(new Date(x.ts))===mk),cap=$("mccap"),leg=$("mlegend"),tbl=$("mtbl");
@@ -1360,7 +1360,7 @@ function drawMChart(){const svg=$("mchart"),wrap=$("mcwrap");if(!svg||!wrap||!wr
     const ht=el("rect",{x:x-1.5,y:pt,width:bw,height:ph,fill:"transparent"});svg.append(ht);
     const lines=vis.filter(c=>d[c]).map(c=>`<span><i style="background:${MSC[c]}"></i>${esc(c)}</span><em>${usd(d[c])}</em>`).join("");
     hit(ht,()=>mShowTip(x+w/2,pt+ph-tot[i]/top*ph-8,`<b>${now.toLocaleDateString([], {month:"short"})} ${i+1} · ${usd(tot[i])}</b>${lines?`<div class="mtl">${lines}</div>`:"<span>Nothing spent</span>"}`),on=>g.style.opacity=on?.75:1)}
-   if(i===0||(i+1)%5===0)txt(x+w/2,H-4,String(i+1),{"text-anchor":"middle","font-weight":i+1===today?700:400,fill:i+1===today?"#EEF3F0":"#7F9593"})});
+   if(i===0||(i+1)%5===0)txt(x+w/2,H-4,String(i+1),{"text-anchor":"middle","font-weight":i+1===today?700:400,fill:i+1===today?"#EEF3F0":"#8A7F95"})});
   const spent=tot.slice(0,today).reduce((a,b)=>a+b,0),big=Math.max(...tot);
   cap.textContent=spent?`Average ${usd(spent/today)} a day so far · biggest day ${now.toLocaleDateString([], {month:"short"})} ${tot.indexOf(big)+1} (${usd(big)})`:"Log purchases and each day fills in here, split by category.";
   legend(false);table(["Day","Spent"],tot.slice(0,today).map((v,i)=>[`${now.toLocaleDateString([], {month:"short"})} ${i+1}`,usd(v)]).reverse())}
@@ -1379,12 +1379,12 @@ function drawMChart(){const svg=$("mchart"),wrap=$("mcwrap");if(!svg||!wrap||!wr
   const ms=[...Array(6)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1),k=monthKey(d);return{d,label:d.toLocaleDateString([], {month:"short"}),v:M.items.filter(x=>monthKey(new Date(x.ts))===k).reduce((t,x)=>t+(+x.amt||0),0)}});
   const top=niceTop(Math.max(b*1.15,...ms.map(m=>m.v))),bw=W/6,w=Math.min(36,bw-16);
   svg.append(el("line",{x1:0,x2:W,y1:pt+ph,y2:pt+ph,stroke:"rgba(255,255,255,.1)"}));
-  if(b){const by=pt+ph*(1-b/top);svg.append(el("line",{x1:0,x2:W,y1:by,y2:by,stroke:"#94EBE5","stroke-width":1.5,"stroke-dasharray":"4 4"}));txt(2,by-5,"Budget "+usd(b).replace(/\.00$/,""),{fill:"#94EBE5","font-weight":600})}
+  if(b){const by=pt+ph*(1-b/top);svg.append(el("line",{x1:0,x2:W,y1:by,y2:by,stroke:"#C294EB","stroke-width":1.5,"stroke-dasharray":"4 4"}));txt(2,by-5,"Budget "+usd(b).replace(/\.00$/,""),{fill:"#C294EB","font-weight":600})}
   ms.forEach((m,i)=>{const cur=i===5,h=m.v/top*ph,x=i*bw+(bw-w)/2,y=pt+ph-h,rr=Math.min(4,h);
-   const bar=el("path",{d:h>0?`M${x} ${pt+ph}V${y+rr}Q${x} ${y} ${x+rr} ${y}H${x+w-rr}Q${x+w} ${y} ${x+w} ${y+rr}V${pt+ph}Z`:"",fill:cur?"#3987e5":"#3A5257"});svg.append(bar);
+   const bar=el("path",{d:h>0?`M${x} ${pt+ph}V${y+rr}Q${x} ${y} ${x+rr} ${y}H${x+w-rr}Q${x+w} ${y} ${x+w} ${y+rr}V${pt+ph}Z`:"",fill:cur?"#3987e5":"#4E3A57"});svg.append(bar);
    const ht=el("rect",{x:i*bw,y:pt,width:bw,height:ph,fill:"transparent"});svg.append(ht);
    hit(ht,()=>mShowTip(x+w/2,y-8,`<b>${m.d.toLocaleDateString([], {month:"long"})} · ${usd(m.v)}</b><span>${cur?"So far this month":"Total"}${b?(m.v>b?` · ${usd(m.v-b)} over budget`:` · ${usd(b-m.v)} under budget`):""}</span>`),on=>bar.style.opacity=on?.75:1);
-   txt(x+w/2,H-4,m.label,{"text-anchor":"middle",fill:cur?"#EEF3F0":"#7F9593","font-weight":cur?600:400})});
+   txt(x+w/2,H-4,m.label,{"text-anchor":"middle",fill:cur?"#EEF3F0":"#8A7F95","font-weight":cur?600:400})});
   const past=ms.slice(0,5).filter(m=>m.v>0),avg=past.length?past.reduce((t,m)=>t+m.v,0)/past.length:0,over=b?past.filter(m=>m.v>b).length:0;
   cap.textContent=past.length?`You average ${usd(avg)} a month${b?`. ${over} of the last ${past.length} went over budget.`:"."}`:"Your monthly totals build up here over time.";
   leg.innerHTML="";table(["Month","Spent"],ms.map(m=>[m.d.toLocaleDateString([], {month:"long"}),usd(m.v)]).reverse())}}
@@ -1408,7 +1408,7 @@ function renderWish(){const M=MO(),W=M.wish||(M.wish=[]),host=$("moneywish");if(
  host.querySelectorAll("[data-we]").forEach(b=>b.onclick=()=>editWish(b.dataset.we));
  host.querySelectorAll("[data-wb]").forEach(b=>b.onclick=()=>{const x=W.find(i=>i.id===b.dataset.wb);if(!x)return;b.classList.add("on");b.closest(".wi").classList.add("bought");
   setTimeout(()=>{M.wish=M.wish.filter(i=>i.id!==x.id);
-   if(+x.price>0){const p={id:uid(),ts:Date.now(),amt:+x.price,cat:x.cat||"Shopping",note:x.t,pay:M.pay||"Card"};M.items.push(p);save();renderMoney();burst(b,["#86D3B0","#94EBE5"]);
+   if(+x.price>0){const p={id:uid(),ts:Date.now(),amt:+x.price,cat:x.cat||"Shopping",note:x.t,pay:M.pay||"Card"};M.items.push(p);save();renderMoney();burst(b,["#86D3B0","#C294EB"]);
     toast(`Bought · logged ${usd(p.amt)}`,"Undo",()=>{M.items=M.items.filter(i=>i.id!==p.id);M.wish.push(x);save();renderMoney()})}
    else{mDraft={amt:"",cat:x.cat||"Shopping",note:x.t};save();renderMoney();toast("Bought · enter what you paid","Undo",()=>{M.wish.push(x);mDraft={amt:"",cat:"Groceries",note:""};save();renderMoney()});
     mTab("log");$("moneyadd").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("m-amt")&&$("m-amt").focus(),450)}},380)})}
@@ -1471,7 +1471,7 @@ function renderSmoke(){const X=SM(),a=X.active,st=smokeStats();clearInterval(smo
  $("smokelog").querySelectorAll("[data-sid]").forEach(b=>b.onclick=()=>editSmoke(b.dataset.sid))}
 function startSmoke(limit,moods=[]){const X=SM();if(X.active)return;X.active={start:Date.now(),puffs:0,moods:[...moods],notes:"",limit:+limit||0};save();renderSmoke();toast("Session started");
  if(X.active.limit){clearTimeout(smokeLimitT);smokeLimitT=setTimeout(()=>{if(SM().active){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}toast(`${limit} minutes are up`)}},limit*60000);
-  if(LN)LN.schedule({notifications:[{id:SMOKE_NOTIF_ID,title:`⏱ ${limit} minutes are up`,body:"End your session in Op-Lock In when you're done.",channelId:"tasks",smallIcon:"ic_stat_dailyhq",iconColor:"#94EBE5",extra:{kind:"smoke"},schedule:{at:new Date(Date.now()+limit*60000),allowWhileIdle:true}}]}).catch(()=>{})}}
+  if(LN)LN.schedule({notifications:[{id:SMOKE_NOTIF_ID,title:`⏱ ${limit} minutes are up`,body:"End your session in Op-Lock In when you're done.",channelId:"tasks",smallIcon:"ic_stat_dailyhq",iconColor:"#C294EB",extra:{kind:"smoke"},schedule:{at:new Date(Date.now()+limit*60000),allowWhileIdle:true}}]}).catch(()=>{})}}
 function endSmoke(){const X=SM(),a=X.active;if(!a)return;clearTimeout(smokeLimitT);if(LN)LN.cancel({notifications:[{id:SMOKE_NOTIF_ID}]}).catch(()=>{});
  X.sessions.push({id:uid(),start:a.start,end:Date.now(),puffs:a.puffs,moods:a.moods,notes:(a.notes||"").trim()});X.active=null;save();renderSmoke();toast(`Logged · ${a.puffs} puff${a.puffs===1?"":"s"}`)}
 const SMOKE_ICON={Boredom:"🥱",Stress:"😰",Anxiety:"😟",Habit:"🔁",Craving:"🧲","After eating":"🍽️","With friends":"🍻",Tired:"😴","Bad mood":"😤","Work break":"☕","Waking up":"🌅",Celebrating:"🎉"};
@@ -1545,14 +1545,14 @@ function runBreath(){if(!calm)return;calm.timers.forEach(clearTimeout);calm.time
   i++;calm.timers.push(setTimeout(step,secs*1000))};
  calm.timers.push(setTimeout(step,600))}
 function drawCalm(){const cv=$("calmcv"),c=cv.getContext("2d");const fit=()=>{cv.width=innerWidth*Math.min(2,devicePixelRatio||1)/2;cv.height=innerHeight*Math.min(2,devicePixelRatio||1)/2};fit();calm.fit=fit;addEventListener("resize",fit);
- const blobs=[["#2E6F7A",.2,.25,.55],["#6C5CA8",.8,.3,.5],["#82E3D5",.5,.85,.45],["#3E8C77",.15,.8,.4],["#4A5FA8",.85,.75,.45]];
+ const blobs=[["#612E7A",.2,.25,.55],["#6C5CA8",.8,.3,.5],["#B182E3",.5,.85,.45],["#5E3E8C",.15,.8,.4],["#4A5FA8",.85,.75,.45]];
  if(RM){cv.style.display="none";return}cv.style.display="";
  const frame=t=>{if(!calm)return;const W=cv.width,H=cv.height,R=Math.max(W,H);c.fillStyle="#0B1D2A";c.fillRect(0,0,W,H);c.globalCompositeOperation="lighter";
   blobs.forEach(([col,x,y,r],i)=>{const s=RM?0:t/1000,px=(x+Math.sin(s*.07+i*1.7)*.18)*W,py=(y+Math.cos(s*.05+i*2.3)*.16)*H,rr=R*r*(1+Math.sin(s*.11+i)*.12);const g=c.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,col+"70");g.addColorStop(1,col+"00");c.fillStyle=g;c.fillRect(0,0,W,H)});
   c.globalCompositeOperation="source-over";if(!RM)calm.raf=requestAnimationFrame(frame)};calm.raf=requestAnimationFrame(frame)}
 function closeCalm(outcome){if(!calm){$("calm").hidden=true;document.body.style.overflow="";return}const secs=Math.round((Date.now()-calm.start)/1000),moods=calm.moods;cancelAnimationFrame(calm.raf);calm.timers.forEach(clearTimeout);clearInterval(calm.tipT);clearInterval(calm.clockT);removeEventListener("resize",calm.fit);try{calm.lock&&calm.lock.release()}catch(e){}
  calm=null;$("calm").hidden=true;document.body.style.overflow="";
- if(outcome){SM().urges.push({ts:Date.now(),outcome,secs,moods});if(outcome==="passed"){addXP(15);save();if(S.view!=="smoke")go("smoke");else renderSmoke();toast(`Urge beaten in ${mmss(secs)} · +15 XP`);burst($("calmbtn"),["#B7A3E0","#86D3B0","#94EBE5","#9FD4F7"])}
+ if(outcome){SM().urges.push({ts:Date.now(),outcome,secs,moods});if(outcome==="passed"){addXP(15);save();if(S.view!=="smoke")go("smoke");else renderSmoke();toast(`Urge beaten in ${mmss(secs)} · +15 XP`);burst($("calmbtn"),["#B7A3E0","#86D3B0","#C294EB","#9FD4F7"])}
   else{save();go("smoke");startSmoke(S.ui.smokeLimit??5,moods);toast("No judgment. Logging it helps you spot patterns.")}}}
 if($("calmbtn"))$("calmbtn").onclick=()=>openCalm();
 
@@ -1781,10 +1781,10 @@ const BOWL_STEP=[i=>[["Cook the turkey in a pan with no oil and no seasoning, th
 let BW=null;
 function bowlSector(r0,r1,a0,a1){const p=(r,a)=>{const t=(a-90)*Math.PI/180;return[(100+r*Math.cos(t)).toFixed(2),(104+r*Math.sin(t)).toFixed(2)]};const[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return`M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`}
 function dogWheel(){if(!BW)BW={rot:[0,0,0],idx:[0,0,0],lock:[false,false,false],top:0,spun:false};
- const RG=[[68,98,15,83],[40,68,13,54],[12,40,11,26]],FILL=[["rgba(100,227,222,.30)","rgba(100,227,222,.14)"],["rgba(255,255,255,.12)","rgba(255,255,255,.05)"],["rgba(134,211,176,.26)","rgba(134,211,176,.12)"]];
+ const RG=[[68,98,15,83],[40,68,13,54],[12,40,11,26]],FILL=[["rgba(170,100,227,.30)","rgba(170,100,227,.14)"],["rgba(255,255,255,.12)","rgba(255,255,255,.05)"],["rgba(134,211,176,.26)","rgba(134,211,176,.12)"]];
  const svg=`<svg viewBox="0 0 200 206" class="bwsvg" aria-hidden="true">${BOWL.map((ring,k)=>{const[r0,r1,fs,rl]=RG[k],n=ring.length,step=360/n;
-  return`<g id="bw${k}" style="transform-origin:100px 104px;transform:rotate(${BW.rot[k]}deg)">${ring.map((it,i)=>{const a=i*step,c=(a+step/2-90)*Math.PI/180;return`<path d="${bowlSector(r0,r1,a,a+step)}" fill="${FILL[k][i%2]}" stroke="#081411" stroke-width="1.2"/><text x="${(100+rl*Math.cos(c)).toFixed(1)}" y="${(104+rl*Math.sin(c)).toFixed(1)}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="rotate(${a+step/2} ${(100+rl*Math.cos(c)).toFixed(1)} ${(104+rl*Math.sin(c)).toFixed(1)})">${it[0]}</text>`}).join("")}</g>`}).join("")}
-  <circle cx="100" cy="104" r="11" fill="#0D2924" stroke="var(--acc,#64E3DE)" stroke-width="1.5"/><text x="100" y="104.5" font-size="10" text-anchor="middle" dominant-baseline="central">🐕</text><path d="M92 0h16l-8 15z" fill="var(--acc,#64E3DE)" stroke="#081411" stroke-width="1.2"/></svg>`;
+  return`<g id="bw${k}" style="transform-origin:100px 104px;transform:rotate(${BW.rot[k]}deg)">${ring.map((it,i)=>{const a=i*step,c=(a+step/2-90)*Math.PI/180;return`<path d="${bowlSector(r0,r1,a,a+step)}" fill="${FILL[k][i%2]}" stroke="#0D0814" stroke-width="1.2"/><text x="${(100+rl*Math.cos(c)).toFixed(1)}" y="${(104+rl*Math.sin(c)).toFixed(1)}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="rotate(${a+step/2} ${(100+rl*Math.cos(c)).toFixed(1)} ${(104+rl*Math.sin(c)).toFixed(1)})">${it[0]}</text>`}).join("")}</g>`}).join("")}
+  <circle cx="100" cy="104" r="11" fill="#1A0D29" stroke="var(--acc,#AA64E3)" stroke-width="1.5"/><text x="100" y="104.5" font-size="10" text-anchor="middle" dominant-baseline="central">🐕</text><path d="M92 0h16l-8 15z" fill="var(--acc,#AA64E3)" stroke="#0D0814" stroke-width="1.2"/></svg>`;
  const res=()=>BW.spun?`${["Protein","Carb","Veg"].map((n,k)=>`<button class="bwr ${BW.lock[k]?"lk":""}" data-l="${k}" aria-pressed="${BW.lock[k]}"><small>${n}${BW.lock[k]?" · locked":""}</small><b>${BOWL[k][BW.idx[k]][0]} ${esc(BOWL[k][BW.idx[k]][1])}</b></button>`).join("")}`:`<p class="desc" style="grid-column:1/-1;text-align:center;margin:0">Spin to build a bowl. Tap a result to lock it, then spin the rest.</p>`;
  openSheet(`<h2>Build-a-bowl wheel</h2><div class="bwwrap">${svg}</div><div class="bwres" id="bw-res">${res()}</div><p class="bwtop" id="bw-top">${BW.spun?"Topper idea: "+esc(BOWL_TOP[BW.top]):""}</p>
   <p class="desc bwsafe">Cook everything plain: no salt, oil, onion, garlic or seasoning. Change one ingredient at a time from what they eat now, and watch their stool for 2–3 days. It's a topper over kibble, not a complete diet.</p>
@@ -1873,7 +1873,7 @@ function applyFix(id,kind){const r=S.routine.find(x=>x.id===id),done=m=>{RW().fi
 function dayProgress(k){const t=tasksFor(k).filter(x=>!x.optional),dd=S.days[k];const done=dd?t.filter(x=>dd.done[x.id]).length:0;return{done,total:t.length,complete:!!(dd&&dd.complete)||(t.length>0&&done===t.length)}}
 function openStreak(from,tab){const el=$("troom");if(!el)return;roomGen++;el.getAnimations().forEach(a=>a.cancel());
  const src=from&&from.getBoundingClientRect?from:$("streakbtn");RO={kind:"streak",tab:tab||"streak",sel:null,cat:"All",origin:()=>{const r=src&&src.isConnected&&src.getBoundingClientRect();return r&&r.width&&r.bottom>0&&r.top<innerHeight?r:null}};
- el.style.setProperty("--acc","#54F8E7");el.style.setProperty("--tbg","#0B0504");el.classList.remove("water");
+ el.style.setProperty("--acc","#A854F8");el.style.setProperty("--tbg","#0B0504");el.classList.remove("water");
  const d=Math.min(2,devicePixelRatio||1);paintScene($("trcv"),1,Math.round(Math.min(1800,innerWidth*d)),Math.round(340*d),41);drawRoom();roomShow(RO.origin())}
 function drawStreakRoom(){const R=$("troom"),r=RW(),s=streak(),best=Math.max(S.best||0,s),k=dkey(),tier=tierOf(s),nextT=[...TIERS].reverse().find(t=>t[1]>s),tab=RO.tab||"streak";
  const todayEarn=r.ledger.filter(x=>sameDay(x.ts)).reduce((a,x)=>a+x.amt,0);
@@ -1923,7 +1923,7 @@ function drawStreakRoom(){const R=$("troom"),r=RW(),s=streak(),best=Math.max(S.b
  R.querySelectorAll(".coact").forEach(b=>b.onclick=()=>applyFix(b.dataset.id,b.dataset.fix));
  R.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{RO.cat=b.dataset.cat;drawRoom()});
  R.querySelectorAll(".stbuy").forEach(b=>b.onclick=()=>{const x=storeItems().find(i=>i.id===b.dataset.id);if(!x)return;if(TIER_DAYS[x.t]>s){toast(`Reach ${x.t} (a ${TIER_DAYS[x.t]}-day streak) to unlock this`);return}if(x.p>r.coins){toast(`${(x.p-r.coins).toLocaleString()} more 🪙 needed`);return}
-  r.coins-=x.p;r.ledger.push({ts:Date.now(),amt:-x.p,label:"Bought: "+x.n});save();burst(b,["#F3C64F","#54F8E7","#FFE7A3"]);toast("Enjoy it: "+x.n);drawRoom()});
+  r.coins-=x.p;r.ledger.push({ts:Date.now(),amt:-x.p,label:"Bought: "+x.n});save();burst(b,["#F3C64F","#A854F8","#FFE7A3"]);toast("Enjoy it: "+x.n);drawRoom()});
  R.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{r.items=r.items.filter(i=>i.id!==b.dataset.del);save();drawRoom()});
  const ad=q("#st-add");if(ad)ad.onclick=()=>openSheet(`<h2>Add a reward</h2><p class="desc">Something you'd enjoy that you want to earn.</p>
   <div class="field"><label for="rw-n">Reward</label><input id="rw-n" placeholder="New video game, night out…" autocomplete="off"></div>
@@ -1969,8 +1969,8 @@ function bindDogDashboard(){const D=S.dogs,upd=n=>{D.freezer=Math.max(0,(D.freez
  $("dogcheck").onclick=()=>dogCheckIn();$("dogrecipe").onclick=()=>{const r=S.food.recipes.find(x=>x.name===HUSKY_RECIPE.name);if(r)openRecipe(r.id)};$("dogedit").onclick=()=>dogEdit()}
 // One dog at a time: an "all normal" shortcut, then picture tiles for anything that was different.
 const DCI_NORMAL={food:100,water:"normal",stool:3,urine:"yellow",energy:4};
-const DCI_STOOL=[["#1E4842","Hard"],["#29776F","Firm"],["#369690","Normal"],["#59B5B5","Soft"],["#8DCCCF","Watery"]];
-const DCI_EN=["#EE8E86","#8EEBD6","#94EBE5","#B8D7A0","#86D3B0"];
+const DCI_STOOL=[["#321E48","Hard"],["#512977","Firm"],["#6A3696","Normal"],["#8E59B5","Soft"],["#B58DCF","Watery"]];
+const DCI_EN=["#EE8E86","#B68EEB","#C294EB","#B8D7A0","#86D3B0"];
 function dciBowl(p){const cp="dcib"+p;return`<svg viewBox="0 0 34 22" aria-hidden="true"><defs><clipPath id="${cp}"><path d="M2 8h30a15 13 0 0 1-30 0z"/></clipPath></defs><path d="M2 8h30a15 13 0 0 1-30 0z" fill="#2E1F16" stroke="#7A5E4A" stroke-width="1.2"/>${p?`<rect x="0" y="${8+14*(1-p/100)}" width="34" height="14" fill="#C9874F" clip-path="url(#${cp})"/>`:""}</svg>`}
 function dogCheckIn(){const k=dkey(),D=S.dogs;
  const ans={};D.list.forEach(d=>{const l=dogLog(k,d.id)||{};ans[d.id]={...l};if(ans[d.id].note==="")delete ans[d.id].note});
@@ -1983,7 +1983,7 @@ function dogCheckIn(){const k=dkey(),D=S.dogs;
   <div class="dci-lab">Food eaten <b>${a.food!==undefined?a.food+"%":""}</b></div><div class="dci-t c5">${[0,25,50,75,100].map(p=>tile("food",p,dciBowl(p),p+"%")).join("")}</div>
   <div class="dci-lab">Water</div><div class="dci-t c3">${[["low","💧","Less"],["normal","💧💧","Normal"],["high","💧💧💧","More"]].map(([v,i,l])=>tile("water",v,`<i aria-hidden="true">${i}</i>`,l)).join("")}</div>
   <div class="dci-lab">Stool</div><div class="dci-t c5">${DCI_STOOL.map(([c,l],i)=>tile("stool",i+1,`<i class="dci-dot" style="background:${c}"></i>`,l)).join("")}</div><div class="dci-zone"><span>healthy</span></div>
-  <div class="dci-lab">Urine</div><div class="dci-t c2">${[["yellow","#F2D46B","Pale yellow"],["dark","#34C2C3","Dark"]].map(([v,c,l])=>tile("urine",v,`<i class="dci-sw" style="background:${c}"></i>`,l)).join("")}</div>
+  <div class="dci-lab">Urine</div><div class="dci-t c2">${[["yellow","#F2D46B","Pale yellow"],["dark","#8734C3","Dark"]].map(([v,c,l])=>tile("urine",v,`<i class="dci-sw" style="background:${c}"></i>`,l)).join("")}</div>
   <div class="dci-lab">Energy</div><div class="dci-batt">${[1,2,3,4,5].map(n=>`<button data-k="energy" data-v="${n}" class="${a.energy>=n?"f":""}" style="${a.energy>=n?"background:"+DCI_EN[a.energy-1]:""}" aria-pressed="${a.energy===n}" aria-label="Energy ${n} of 5">${n}</button>`).join("")}</div><div class="dci-bl"><span>Very low</span><span>Full energy</span></div>
   ${noteOpen[cur]||a.note?`<input class="dci-note" id="dci-note" value="${esc(a.note||"")}" placeholder="Anything unusual about ${nm}?">`:`<button class="dci-addn" id="dci-addn">+ Add a note</button>`}
   ${flagsOf(a).length?`<div class="dci-flags">${flagsOf(a).map(f=>`<span>⚠ ${esc(f)}</span>`).join("")}</div>`:""}`};
@@ -2031,7 +2031,7 @@ function addWater(ml,el){if(!(ml>0))return;const k=dkey();waterAt=Date.now();(W(
  toast(`+${ml} ml · ${fmtL(waterToday())} of ${fmtL(W().goal)}`,"Undo",()=>{const l=W().log[k];if(l&&l.length){l.pop();afterWater(false)}})}
 function afterWater(added,el){const k=dkey(),t=waterTask(),dd=dayData(k),hit=waterToday(k)>=W().goal;
  if(hit&&added)earnOnce(20,"Water goal","water:"+k);
- if(t){if(hit&&!dd.done[t.id]){toggleTask(t.id,el);if(added)setTimeout(()=>{toast("Water goal reached. "+fmtL(W().goal)+" today.");burst(el||$("wbig"),["#7AB8F0","#A9D5F5","#94EBE5"])},250)}else if(!hit&&dd.done[t.id])toggleTask(t.id)}
+ if(t){if(hit&&!dd.done[t.id]){toggleTask(t.id,el);if(added)setTimeout(()=>{toast("Water goal reached. "+fmtL(W().goal)+" today.");burst(el||$("wbig"),["#7AB8F0","#A9D5F5","#C294EB"])},250)}else if(!hit&&dd.done[t.id])toggleTask(t.id)}
  save();renderWater();if(RO&&RO.kind==="water"){drawRoom();if(added&&hit&&waterToday(k)-((W().log[k]||[]).slice(-1)[0]||{ml:0}).ml<W().goal)roomFlash("💧","Goal reached",fmtL(W().goal)+" today · nice work")}}
 function renderWater(){const p=waterPace(),g=W().goal,pct=Math.min(100,Math.round(p.drunk/g*100));if(typeof renderHStrip==="function")renderHStrip();
  const lbl=$("waterlbl");if(lbl)lbl.textContent=fmtL(p.drunk)+" / "+fmtL(g);const dot=$("waterdot");if(dot)dot.hidden=!(p.behind>=500&&p.drunk<g);
@@ -2111,8 +2111,8 @@ function waterTank(){const cv=$("trcv"),H=340,st={lvl:null,amp:5,bub:[...Array(2
   c.beginPath();c.moveTo(0,H);for(let x=0;x<=cw+6;x+=6)c.lineTo(x,wave(x,0,st.amp,1.5));c.lineTo(cw,H);gr=c.createLinearGradient(0,st.lvl-10,0,H);gr.addColorStop(0,"rgba(122,184,240,.9)");gr.addColorStop(.4,"#2D6FAE");gr.addColorStop(1,"#0B2B4A");c.fillStyle=gr;c.fill();
   c.strokeStyle="rgba(220,240,255,.55)";c.lineWidth=1.5;c.beginPath();for(let x=0;x<=cw+6;x+=6){const y=wave(x,0,st.amp,1.5);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
   if(!RM)st.bub.forEach(b=>{b.y-=b.s;const y=b.y*H;if(y<st.lvl+8){b.y=1+Math.random()*.3;b.x=Math.random()}c.strokeStyle="rgba(220,240,255,.45)";c.lineWidth=1;c.beginPath();c.arc(b.x*cw,Math.max(y,st.lvl+8),b.r,0,7);c.stroke()});
-  if(p.drunk<g){const py=H-58-(H-140)*Math.min(1,p.expected/g);c.setLineDash([5,5]);c.strokeStyle="rgba(148,235,229,.85)";c.lineWidth=1.5;c.beginPath();c.moveTo(cw-96,py);c.lineTo(cw-14,py);c.stroke();c.setLineDash([]);
-   c.fillStyle="#94EBE5";c.font="600 10px 'Work Sans',sans-serif";c.textAlign="right";c.fillText("PACE",cw-14,py-6)}
+  if(p.drunk<g){const py=H-58-(H-140)*Math.min(1,p.expected/g);c.setLineDash([5,5]);c.strokeStyle="rgba(194,148,235,.85)";c.lineWidth=1.5;c.beginPath();c.moveTo(cw-96,py);c.lineTo(cw-14,py);c.stroke();c.setLineDash([]);
+   c.fillStyle="#C294EB";c.font="600 10px 'Work Sans',sans-serif";c.textAlign="right";c.fillText("PACE",cw-14,py-6)}
   if(!RM&&!document.hidden)requestAnimationFrame(frame)};
  requestAnimationFrame(frame)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RO&&RO.kind==="water")waterTank()});
@@ -2371,7 +2371,7 @@ $("qlog").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.datas
    with your logs, drawn on an original body figure. Not medical advice: it mirrors habits, nothing more. */
 const HL=()=>{const h=S.health||(S.health={});h.moods=h.moods||[];h.vit=h.vit||{list:[],log:{},remind:true,times:{Morning:"8:00 AM",Evening:"9:30 PM"}};h.vit.list=h.vit.list||[];h.vit.log=h.vit.log||{};h.vit.times=h.vit.times||{Morning:"8:00 AM",Evening:"9:30 PM"};if(h.vit.remind===undefined)h.vit.remind=true;return h};
 const MFACE=["😞","😕","😐","🙂","😄"],MNAME=["Low","Meh","Okay","Good","Great"],ENAME=["Drained","Low","Okay","Good","Wired"];
-const HCOL=v=>v>=75?"#86D3B0":v>=50?"#E9C46A":v>=30?"#8EEBD6":"#EE8E86";
+const HCOL=v=>v>=75?"#86D3B0":v>=50?"#E9C46A":v>=30?"#B68EEB":"#EE8E86";
 const hclamp=v=>Math.max(0,Math.min(100,Math.round(v)));
 // every mood reading for a day: quick check-ins (1–5) plus Emotions journal entries (stored 0–4)
 function moodsOn(k){const h=HL(),c=h.moods.filter(m=>dkey(new Date(m.ts))===k).map(m=>({m:m.m,en:m.en,ts:m.ts}));
@@ -2407,16 +2407,16 @@ function bodySvg(sy){const g=Object.fromEntries(sy.map(s=>[s.k,s.v===null?40:s.v
  const lim=(d)=>`<path d="${d}" fill="${HCOL(g.mus)}" opacity="${mo.toFixed(2)}"/>`;
  return`<svg class="hbody" viewBox="0 0 150 270" role="img" aria-label="Body, score ${healthScore(sy)}">
  <defs><clipPath id="hbt"><path d="M48 70 Q75 62 102 70 L106 150 Q75 162 44 150Z"/></clipPath><linearGradient id="hbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD4F7" stop-opacity=".5"/><stop offset="1" stop-color="#4A8FC4" stop-opacity=".72"/></linearGradient></defs>
- <g fill="#162926" stroke="rgba(221,254,251,.2)" stroke-width="1.2"><circle cx="75" cy="34" r="20"/><path d="M68 52h14v12H68z"/><path d="M48 70 Q75 62 102 70 L106 150 Q75 162 44 150Z"/>
+ <g fill="#1F1629" stroke="rgba(238,221,254,.2)" stroke-width="1.2"><circle cx="75" cy="34" r="20"/><path d="M68 52h14v12H68z"/><path d="M48 70 Q75 62 102 70 L106 150 Q75 162 44 150Z"/>
   <path d="M48 72 Q34 78 30 100 L24 150 Q22 158 30 158 L36 112 Q40 92 50 88Z"/><path d="M102 72 Q116 78 120 100 L126 150 Q128 158 120 158 L114 112 Q110 92 100 88Z"/><path d="M50 154 Q60 160 72 158 L70 250 Q66 258 58 254 Z"/><path d="M100 154 Q90 160 78 158 L80 250 Q84 258 92 254 Z"/></g>
  ${lim("M48 72 Q34 78 30 100 L24 150 Q22 158 30 158 L36 112 Q40 92 50 88Z")}${lim("M102 72 Q116 78 120 100 L126 150 Q128 158 120 158 L114 112 Q110 92 100 88Z")}${lim("M50 154 Q60 160 72 158 L70 250 Q66 258 58 254 Z")}${lim("M100 154 Q90 160 78 158 L80 250 Q84 258 92 254 Z")}
  <rect class="hbwater" clip-path="url(#hbt)" x="40" y="${(160-wl*96).toFixed(1)}" width="70" height="${(wl*96+4).toFixed(1)}" fill="url(#hbw)"/>
- <circle cx="75" cy="30" r="9" fill="${off("mind")?"#314945":HCOL(g.mind)}" opacity=".88" style="filter:${off("mind")?"none":glow(g.mind)}"/>
+ <circle cx="75" cy="30" r="9" fill="${off("mind")?"#3C3149":HCOL(g.mind)}" opacity=".88" style="filter:${off("mind")?"none":glow(g.mind)}"/>
  <ellipse cx="64" cy="94" rx="9" ry="15" fill="${HCOL(g.lung)}" opacity=".8" style="filter:${glow(g.lung)}"/><ellipse cx="86" cy="94" rx="9" ry="15" fill="${HCOL(g.lung)}" opacity=".8" style="filter:${glow(g.lung)}"/>
  <path d="M75 104 c-6 -7 -14 -2 -10 5 l10 9 l10 -9 c4 -7 -4 -12 -10 -5z" fill="${HCOL(g.heart)}" style="filter:${glow(g.heart)}"/>
  <ellipse cx="75" cy="132" rx="13" ry="9" fill="${HCOL(g.fuel)}" opacity=".82" style="filter:${glow(g.fuel)}"/>
  ${off("vit")?"":`<circle cx="118" cy="62" r="8" fill="${HCOL(g.vit)}" opacity=".9" style="filter:${glow(g.vit)}"/><text x="118" y="65.5" font-size="8.5" text-anchor="middle">💊</text>`}
- ${g.lung<70?`<g fill="#4F6A67" opacity="${((70-g.lung)/90).toFixed(2)}"><circle cx="58" cy="86" r="3"/><circle cx="90" cy="100" r="2.5"/><circle cx="68" cy="104" r="2"/><circle cx="84" cy="84" r="2"/></g>`:""}</svg>`}
+ ${g.lung<70?`<g fill="#5D4F6A" opacity="${((70-g.lung)/90).toFixed(2)}"><circle cx="58" cy="86" r="3"/><circle cx="90" cy="100" r="2.5"/><circle cx="68" cy="104" r="2"/><circle cx="84" cy="84" r="2"/></g>`:""}</svg>`}
 function healthFeed(){const k=dkey(),f=dayFacts(k),out=[],wg=W().goal,vt=vitToday();
  if(f.water)out.push(["💧",`Drank ${(f.water/1000).toFixed(1).replace(".0","")} L`,`+${hclamp(f.water/wg*100)} hydration`,1]);
  eatLog(k).slice().sort((a,b)=>a.ts-b.ts).slice(-3).forEach(e=>out.push(["🍽️",`${e.name}${e.kcal?" · "+e.kcal+" kcal":""}`,"fuel",1]));
@@ -2458,12 +2458,12 @@ function moodTab(){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.set
  const ins=moodInsight(),any=days.some(d=>d.m!==null);
  return`<button class="hcheck" id="h-ci"><span><b>How are you right now?</b><small>5-second check-in · gets you advice</small></span><em>${MFACE.join("")}</em></button>
  <div class="foh4"><span>Your frequency · last 7 days</span></div><div class="hcard">${any?`<svg class="hwave" viewBox="0 0 ${W2} ${H}" aria-label="Mood and energy over the last 7 days">${[1,2,3,4,5].map(v=>`<line x1="0" x2="${W2}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.05)"/>`).join("")}
-   <path d="${path("e")}" fill="none" stroke="#94EBE5" stroke-width="2.5" stroke-linecap="round"/><path d="${path("m")}" fill="none" stroke="#B7A3E0" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+   <path d="${path("e")}" fill="none" stroke="#C294EB" stroke-width="2.5" stroke-linecap="round"/><path d="${path("m")}" fill="none" stroke="#B7A3E0" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
    ${days.map((d,i)=>d.m===null?"":`<text x="${X(i)}" y="${Y(d.m)-8}" font-size="12" text-anchor="middle">${MFACE[Math.round(d.m)-1]}</text>`).join("")}
-   ${days.map((d,i)=>`<text x="${X(i)}" y="${H-2}" font-size="9" fill="#98AEAB" text-anchor="middle">${d.d.toLocaleDateString([], {weekday:"short"})}</text>`).join("")}</svg>
-   <div class="hleg"><span><i style="background:#94EBE5"></i>Energy</span><span><i style="background:#B7A3E0"></i>Mood</span></div>`:`<p class="trmin" style="margin:0">Check in a few times and your mood and energy wave shows up here.</p>`}</div>
+   ${days.map((d,i)=>`<text x="${X(i)}" y="${H-2}" font-size="9" fill="#A398AE" text-anchor="middle">${d.d.toLocaleDateString([], {weekday:"short"})}</text>`).join("")}</svg>
+   <div class="hleg"><span><i style="background:#C294EB"></i>Energy</span><span><i style="background:#B7A3E0"></i>Mood</span></div>`:`<p class="trmin" style="margin:0">Check in a few times and your mood and energy wave shows up here.</p>`}</div>
  ${ins?`<div class="hins"><b>Pattern:</b> ${esc(ins)}</div>`:""}
- <div class="foh4"><span>How often · last 30 days</span><span>${all30.length} check-in${all30.length===1?"":"s"}</span></div><div class="hcard hfreq">${MNAME.map((n,i)=>`<div><span>${MFACE[i]}</span><span>${n}</span><i><em style="width:${cnt[i]/mx*100}%;background:${["#EE8E86","#8EEBD6","#E9C46A","#B8D7A0","#86D3B0"][i]}"></em></i><b>${cnt[i]}</b></div>`).join("")}</div>
+ <div class="foh4"><span>How often · last 30 days</span><span>${all30.length} check-in${all30.length===1?"":"s"}</span></div><div class="hcard hfreq">${MNAME.map((n,i)=>`<div><span>${MFACE[i]}</span><span>${n}</span><i><em style="width:${cnt[i]/mx*100}%;background:${["#EE8E86","#B68EEB","#E9C46A","#B8D7A0","#86D3B0"][i]}"></em></i><b>${cnt[i]}</b></div>`).join("")}</div>
  <div class="foh4"><span>${today.toLocaleDateString([], {month:"long"})}</span></div><div class="hcard"><div class="hcal">${["M","T","W","T","F","S","S"].map(d=>`<span class="h">${d}</span>`).join("")}${"<span></span>".repeat(pad)}${[...Array(dim)].map((_,i)=>{const d=new Date(today.getFullYear(),today.getMonth(),i+1),m=avgOf(moodsOn(dkey(d)).map(x=>x.m));return`<span class="${dkey(d)===dkey()?"t":""}">${m!==null?MFACE[Math.round(m)-1]:d>today?"":`<small>${i+1}</small>`}</span>`}).join("")}</div></div>
  <p class="trmin">Moods come from check-ins here and from your Emotions journal.</p>`}
 // compares your mood/energy on days with and without a habit; only speaks up with enough days on both sides
@@ -2510,7 +2510,7 @@ function vitTab(){const V=HL().vit,k=dkey(),t=vitToday(k),C=2*Math.PI*26,stk=vit
   <p class="trmin">New to a supplement? Check the dose with a pharmacist or doctor, especially alongside other medication. The app only tracks and reminds.</p>`;
  const dots=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const l=V.log[dkey(d)]||{};return V.list.every(v=>l[v.id])?"f":V.list.some(v=>l[v.id])?"h":""});
  return`<div class="hcard vring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="#86D3B0" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(t.taken/t.total*C).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${t.taken} of ${t.total} today</b><small>${stk?stk+"-day streak · all taken":"Take them all to start a streak"}</small><div class="vdots">${dots.map(c=>`<i class="${c}"></i>`).join("")}</div></div></div>
- ${["Morning","Evening"].map(g=>{const L=V.list.filter(v=>v.g===g);return L.length?`<div class="foh4"><span>${g==="Morning"?"🌅 Morning":"🌙 Evening"}</span><span>${V.remind?"Reminder "+esc(V.times[g]):"No reminder"}</span></div>${L.map(v=>`<div class="vrow"><button class="vic" data-ve="${v.id}" aria-label="Edit ${esc(v.n)}" style="background:${v.c||"#192928"}">${esc(v.e||"💊")}</button><span><b>${esc(v.n)}</b><small>${esc(v.dose||"")}${v.food?" · with food":""}</small></span><button class="vtake ${t.log[v.id]?"on":""}" data-vt="${v.id}" aria-pressed="${!!t.log[v.id]}">${t.log[v.id]?"✓ "+timeStr(t.log[v.id]):"Take"}</button></div>`).join("")}`:""}).join("")}
+ ${["Morning","Evening"].map(g=>{const L=V.list.filter(v=>v.g===g);return L.length?`<div class="foh4"><span>${g==="Morning"?"🌅 Morning":"🌙 Evening"}</span><span>${V.remind?"Reminder "+esc(V.times[g]):"No reminder"}</span></div>${L.map(v=>`<div class="vrow"><button class="vic" data-ve="${v.id}" aria-label="Edit ${esc(v.n)}" style="background:${v.c||"#221929"}">${esc(v.e||"💊")}</button><span><b>${esc(v.n)}</b><small>${esc(v.dose||"")}${v.food?" · with food":""}</small></span><button class="vtake ${t.log[v.id]?"on":""}" data-vt="${v.id}" aria-pressed="${!!t.log[v.id]}">${t.log[v.id]?"✓ "+timeStr(t.log[v.id]):"Take"}</button></div>`).join("")}`:""}).join("")}
  <div class="fotwo"><button class="fowide" id="v-new">+ Add a vitamin</button><button class="fowide" id="v-rem">${V.remind?"🔔 Reminders on":"🔕 Reminders off"}</button></div>
  <p class="trmin">Check doses with a pharmacist or doctor before starting something new. The app only tracks and reminds.</p>`}
 function bindVitTab(R){const V=HL().vit,k=dkey();
@@ -2581,7 +2581,7 @@ function dueCards(){const now=Date.now();return STU().cards.filter(c=>(c.due||0)
 function subjPct(id){const r=STU().subj[id]||{seen:0,ok:0};return{...r,pct:Math.min(1,r.seen/12)}}
 function qOfDay(){return dayNum()%QBANK.length}
 function letterOf(v){return v>=93?"A":v>=90?"A−":v>=87?"B+":v>=83?"B":v>=80?"B−":v>=77?"C+":v>=73?"C":v>=70?"C−":v>=60?"D":"F"}
-const gradeCol=v=>v===null?"#93ABAD":v>=90?"#86D3B0":v>=80?"#7FD1C7":v>=GRD().pass?"#E9C46A":"#EE8E86";
+const gradeCol=v=>v===null?"#A393AD":v>=90?"#86D3B0":v>=80?"#A87FD1":v>=GRD().pass?"#E9C46A":"#EE8E86";
 function courseGrade(c){const g=c.items.filter(i=>i.score!==null&&i.score!==""&&i.score!==undefined),w=g.reduce((s,i)=>s+(+i.weight||0),0);return w?g.reduce((s,i)=>s+(+i.score)*(+i.weight||0),0)/w:null}
 function courseNeed(c,target){const done=c.items.filter(i=>i.score!==null&&i.score!==""&&i.score!==undefined),left=c.items.filter(i=>!(i.score!==null&&i.score!==""&&i.score!==undefined)),lw=left.reduce((s,i)=>s+(+i.weight||0),0);if(!lw)return null;
  const tw=c.items.reduce((s,i)=>s+(+i.weight||0),0),have=done.reduce((s,i)=>s+(+i.score)*(+i.weight||0),0);return{need:(target*tw-have)/lw,left}}
@@ -2590,7 +2590,7 @@ function gradDays(){const g=GRD().grad;return g?daysBetween(dkey(),g):null}
 /* ---- focus timer: start time is saved, so it keeps counting with the screen off and survives a reload ---- */
 let studyT=null;const STUDY_NOTIF=777301;
 function focusStart(min,subj){const s=STU();if(s.active)return;s.active={start:Date.now(),min:+min||s.len,subj:subj||s.lastSubj||"pharm"};s.len=s.active.min;save();renderStudy();toast(`Focus ${s.active.min} min · phone down`);
- if(typeof LN!=="undefined"&&LN)LN.schedule({notifications:[{id:STUDY_NOTIF,title:"⏱ Focus block done",body:"Nice work. Take 5 minutes, then log it in Study.",channelId:"tasks",smallIcon:"ic_stat_dailyhq",iconColor:"#7FD1C7",extra:{kind:"study"},schedule:{at:new Date(Date.now()+s.active.min*60000),allowWhileIdle:true}}]}).catch(()=>{})}
+ if(typeof LN!=="undefined"&&LN)LN.schedule({notifications:[{id:STUDY_NOTIF,title:"⏱ Focus block done",body:"Nice work. Take 5 minutes, then log it in Study.",channelId:"tasks",smallIcon:"ic_stat_dailyhq",iconColor:"#A87FD1",extra:{kind:"study"},schedule:{at:new Date(Date.now()+s.active.min*60000),allowWhileIdle:true}}]}).catch(()=>{})}
 function focusLeft(){const a=STU().active;return a?Math.max(0,a.start+a.min*60000-Date.now()):0}
 function focusEnd(keep){const s=STU(),a=s.active;if(!a)return;s.active=null;if(typeof LN!=="undefined"&&LN)LN.cancel({notifications:[{id:STUDY_NOTIF}]}).catch(()=>{});
  const min=Math.round(Math.min(a.min,(Date.now()-a.start)/60000));if(keep&&min>=1){s.sessions.push({id:uid(),ts:a.start,min,subj:a.subj});s.lastSubj=a.subj;addXP(10);if(studyMin()>=s.goal)earnOnce(20,"Hit your study goal","study:"+dkey());toast(`Logged ${min} min of ${SUBJ_NAME(a.subj)} · +10 XP`)}else toast("Focus block cancelled");save();renderStudy();scheduleSoon()}
@@ -2600,11 +2600,11 @@ function studyTick(){const a=STU().active;if(!a)return;const left=focusLeft(),el
 /* ---- Study page ---- */
 function renderStudy(){const el=$("p-study");if(!el)return;const s=STU(),today=studyMin(),streakN=studyStreak(),due=dueCards().length,a=s.active,qi=qOfDay(),q=QBANK[qi],qa=s.qday&&s.qday.k===dkey()?s.qday:null,C=2*Math.PI*44,wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d,studyMin(dkey(d))]}),mx=Math.max(s.goal,...wk.map(x=>x[1]));
  el.innerHTML=`<div class="sthead"><div><div class="stsub">${streakN?`🔥 ${streakN}-day study streak`:"Start a streak today"} · ${Math.round(wk.reduce((a,x)=>a+x[1],0)/6)/10} h this week</div></div><button class="ic" id="st-rem" aria-label="Study reminders"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg></button></div>
- <div class="stfocus ${a?"on":""}"><span class="stdial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle id="string" cx="50" cy="50" r="44" fill="none" stroke="var(--acc,#7FD1C7)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${a?(focusLeft()/(a.min*60000)*C).toFixed(1):(Math.min(1,today/s.goal)*C).toFixed(1)} ${C.toFixed(1)}"/></svg><b id="stclock">${a?"":today}</b><small>${a?SUBJ_NAME(a.subj):"of "+s.goal+" min"}</small></span>
+ <div class="stfocus ${a?"on":""}"><span class="stdial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle id="string" cx="50" cy="50" r="44" fill="none" stroke="var(--acc,#A87FD1)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${a?(focusLeft()/(a.min*60000)*C).toFixed(1):(Math.min(1,today/s.goal)*C).toFixed(1)} ${C.toFixed(1)}"/></svg><b id="stclock">${a?"":today}</b><small>${a?SUBJ_NAME(a.subj):"of "+s.goal+" min"}</small></span>
   <div class="stfr">${a?`<b>Focusing on ${esc(SUBJ_NAME(a.subj))}</b><p>Phone down. It keeps counting with the screen off.</p><div class="stbtns"><button class="action p" id="st-done">Done early · log it</button><button class="action" id="st-stop">Cancel</button></div>`
    :`<b>${today>=s.goal?"Goal hit today ✓":today?`${s.goal-today} min to today's goal`:"Ready when you are"}</b><div class="opts" data-name="stlen">${[25,45,60].map(m=>`<button type="button" data-v="${m}" class="${s.len===m?"on":""}">${m} min</button>`).join("")}</div>
    <select id="st-subj" aria-label="Subject">${SUBJECTS.map(([id,i,n])=>`<option value="${id}" ${(s.lastSubj||"pharm")===id?"selected":""}>${i} ${n}</option>`).join("")}</select><button class="action p" id="st-go">Start focus</button>`}</div></div>
- <div class="stweek">${wk.map(([d,m])=>`<div><i style="height:${Math.max(4,m/mx*100)}%;background:${m>=s.goal?"#86D3B0":m?"var(--acc,#7FD1C7)":"rgba(255,255,255,.08)"}"></i><small>${d.toLocaleDateString([], {weekday:"narrow"})}</small></div>`).join("")}</div>
+ <div class="stweek">${wk.map(([d,m])=>`<div><i style="height:${Math.max(4,m/mx*100)}%;background:${m>=s.goal?"#86D3B0":m?"var(--acc,#A87FD1)":"rgba(255,255,255,.08)"}"></i><small>${d.toLocaleDateString([], {weekday:"narrow"})}</small></div>`).join("")}</div>
  <div class="foh4"><span>Question of the day</span><span>${SUBJ_NAME(q[0])}</span></div>
  <div class="stq"><p>${esc(q[1])}</p>${q[2].map((o,i)=>`<button class="stopt ${qa?(i===q[3]?"ok":i===qa.a?"no":""):""}" data-qa="${i}" ${qa?"disabled":""}>${"ABCD"[i]}. ${esc(o)}</button>`).join("")}
   ${qa?`<div class="stwhy"><b class="${qa.a===q[3]?"ok":"no"}">${qa.a===q[3]?"Correct.":"Not quite."}</b> ${esc(q[4])}</div><button class="link" id="st-more">Practice more questions →</button>`:""}</div>
@@ -2706,15 +2706,15 @@ function gradeSettings(){const G=GRD();
   root.querySelector("#gs-s").onclick=()=>{G.target=+optVal(root,"gt")||83;G.pass=Math.max(0,Math.min(100,+root.querySelector("#gs-p").value||75));G.grad=root.querySelector("#gs-g").value;save();closeSheet();renderGrades();renderCards();toast("Saved")}})}
 
 const SECTIONS=[
- ["study","Study","linear-gradient(160deg,#4FB5A8,#24766C)","#fff",'<path d="M4 6l8-3 8 3-8 3z"/><path d="M8 8v5c0 1.5 2 3 4 3s4-1.5 4-3V8M20 6v6"/>'],
+ ["study","Study","linear-gradient(160deg,#824FB5,#4D2476)","#fff",'<path d="M4 6l8-3 8 3-8 3z"/><path d="M8 8v5c0 1.5 2 3 4 3s4-1.5 4-3V8M20 6v6"/>'],
  ["grades","Grades","linear-gradient(160deg,#7D8FE0,#4A57A8)","#fff",'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'],
 
- ["journal","Journal","linear-gradient(160deg,#71E4DA,#41B3A4)","#fff",'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5"/>'],
+ ["journal","Journal","linear-gradient(160deg,#AD71E4,#7941B3)","#fff",'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5"/>'],
  ["food","Food","linear-gradient(160deg,#8DBE45,#5A8424)","#fff",'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2 1.5-3 4-3 7h3"/>'],
  ["smoke","Smoke log","linear-gradient(160deg,#8C80E8,#5A4DB8)","#fff",'<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/>'],
  ["@health","Health","linear-gradient(160deg,#D9667A,#9A3448)","#fff",'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M5 12h3l2-3 3 6 2-3h4"/>'],
  ["@vit","Vitamins","linear-gradient(160deg,#4FB58A,#257A58)","#fff",'<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10.2 8.2l4.3 6.2"/>']];
-const QUICK=[["checkin","Check in","linear-gradient(160deg,#A48BE8,#6A50C0)","🙂"],["weigh","Weigh-in","linear-gradient(160deg,#7D8C9A,#4E5C69)","⚖️"],["water","Water","linear-gradient(160deg,#5AA8DE,#2D6E9C)","💧"],["calm","Calm","linear-gradient(160deg,#59B394,#2E7D64)","🧘"]];
+const QUICK=[["checkin","Check in","linear-gradient(160deg,#A48BE8,#6A50C0)","🙂"],["weigh","Weigh-in","linear-gradient(160deg,#7D8C9A,#4E5C69)","⚖️"],["water","Water","linear-gradient(160deg,#5AA8DE,#2D6E9C)","💧"],["calm","Calm","linear-gradient(160deg,#59B394,#4C2E7D)","🧘"]];
 function moreSheet(){
  openSheet(`<h2>More</h2><h3 class="rh">Sections</h3><div class="sclist">${SECTIONS.map(([v,n,bg,fg,ic])=>`<button class="scitem" data-go="${v}"><span class="tile sec" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24">${ic}</svg></span>${n}</button>`).join("")}</div>
  <h3 class="rh">Quick</h3><div class="sclist">${QUICK.map(([q,n,bg,ic])=>`<button class="scitem" data-qk="${q}"><span class="tile sec" style="background:${bg};font-size:22px">${ic}</span>${n}</button>`).join("")}</div>
