@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal Redesign</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap">
+<style>
+:root{--ink:#F6EFE9;--muted:#AFA197;--soft:#DDD0C6;--line:rgba(255,236,220,.11);--line2:rgba(255,236,220,.2);--peach:#EFBC90;--mint:#86D3B0;--rose:#EE8E86;--f:"Work Sans",system-ui,sans-serif;--serif:"Playfair Display",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:#0A0706;color:var(--ink);font:400 14px var(--f);padding:28px 16px 70px}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+h1{text-align:center;font-size:21px;font-weight:600;margin:0 0 4px}.lead{text-align:center;color:var(--muted);font-size:13px;margin:0 auto 26px;max-width:800px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,372px));gap:28px;justify-content:center;align-items:start}
+.cap{font-size:13px;font-weight:700;margin:0 0 4px;display:flex;gap:8px;align-items:center}.tag{font-size:10.5px;font-weight:800;background:var(--peach);color:#2A1606;border-radius:6px;padding:2px 7px}.why{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45;min-height:50px}
+.phone{border-radius:30px;padding:18px 14px 20px;background:radial-gradient(120% 50% at 50% 0%,#2A1A12 0%,#140D0A 55%,#0D0907 100%);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 1px var(--line);min-height:760px}
+.ph{font-size:12.5px;font-weight:600;color:var(--muted)}.pt{font-size:26px;font-weight:700;margin:2px 0 0}
+.lab{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between}.lab b{letter-spacing:0;text-transform:none;font-size:12px;color:var(--soft);font-weight:600}
+/* book colors */
+.c-dreams{--bc:#9C8BE0}.c-ideas{--bc:#E9C46A}.c-notes{--bc:#8FCBF2}.c-emotions{--bc:#EE8E86}.c-gratitude{--bc:#86D3B0}
+/* A · feed */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:14px}.chip{flex:none;border:0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}.chip.on{background:rgba(239,188,144,.16);box-shadow:inset 0 0 0 1.5px var(--peach);color:var(--peach)}.chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bc);margin-right:6px}
+.prompt{margin-top:14px;border-radius:18px;padding:14px;background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px var(--line)}.prompt small{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--peach)}.prompt p{font:italic 500 18px var(--serif);margin:6px 0 10px;line-height:1.35}
+.prompt textarea{width:100%;min-height:64px;resize:none;border:0;border-radius:12px;padding:11px 12px;background:rgba(0,0,0,.25);font-size:14px;line-height:1.5}.prompt .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.prompt .row span{font-size:11.5px;color:var(--muted)}.go{border:0;border-radius:11px;padding:9px 16px;font-weight:700;font-size:13px;background:var(--peach);color:#2A1606}
+.day{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.ent{display:grid;grid-template-columns:4px 1fr;gap:12px;padding:10px 12px 10px 0;border-radius:14px;background:rgba(255,255,255,.035);margin-top:6px;animation:in .3s}.ent>i{border-radius:4px;background:var(--bc)}.ent b{display:block;font-size:14px}.ent p{margin:3px 0 0;font-size:12.5px;color:var(--soft);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ent small{font-size:11px;color:var(--muted)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+/* B · shelf */
+.shelf{display:flex;gap:8px;align-items:flex-end;height:190px;margin-top:16px;padding:0 4px 12px;border-bottom:6px solid #3A2618;box-shadow:0 10px 18px -12px rgba(0,0,0,.8)}
+.book{position:relative;flex:1;border:0;border-radius:6px 10px 10px 6px;padding:10px 6px;color:#fff;writing-mode:vertical-rl;transform:rotate(180deg);font:600 15px var(--serif);letter-spacing:.04em;text-align:left;box-shadow:inset -6px 0 10px rgba(0,0,0,.25),inset 2px 0 0 rgba(255,255,255,.12),0 8px 14px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.9,.25,1.2)}
+.book:hover,.book.on{transform:rotate(180deg) translateY(14px)}.book small{font:700 10px var(--f);opacity:.75;margin-top:8px}
+.book::after{content:"";position:absolute;left:8px;right:8px;top:14px;height:2px;background:rgba(255,255,255,.35)}
+.paper{margin-top:16px;border-radius:6px 14px 14px 6px;padding:16px 16px 16px 26px;background:repeating-linear-gradient(180deg,#F4EBDD 0 27px,#DCCDB6 27px 28px);color:#3A2B1F;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.4)}.paper::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:1.5px;background:rgba(220,90,80,.45)}
+.paper h3{margin:0;font:600 19px/28px var(--serif)}.paper .d{font:600 11px/28px var(--f);color:#8A7560;text-transform:uppercase;letter-spacing:.1em}.paper p{margin:0;font:500 14.5px/28px var(--serif)}
+.pnav{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}.pnav button{border:0;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px;font-weight:700;font-size:12px}
+/* C · prompt-first + streak */
+.streak{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}.streak b{font-size:22px}.streak small{display:block;font-size:11.5px;color:var(--muted)}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-left:auto;width:150px}.heat i{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.06)}.heat i.l1{background:rgba(239,188,144,.35)}.heat i.l2{background:rgba(239,188,144,.65)}.heat i.l3{background:#EFBC90}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qc{border:0;border-radius:18px;padding:13px;text-align:left;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,color-mix(in srgb,var(--bc) 24%,transparent),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bc) 40%,transparent)}
+.qc em{font-style:normal;font-size:20px}.qc b{display:block;font-size:14px;margin-top:6px}.qc small{display:block;font:italic 500 12.5px var(--serif);color:var(--soft);margin-top:4px;line-height:1.35}.qc .n{font:700 10.5px var(--f);color:var(--muted);margin-top:8px}
+.qc.wide{grid-column:1/-1;min-height:0}
+.sheet{margin-top:12px;border-radius:18px;padding:14px;background:#17100C;box-shadow:inset 0 0 0 1px var(--line2);animation:in .3s}.sheet b{font:italic 600 17px var(--serif)}.g3{display:grid;gap:6px;margin-top:10px}.g3 input{border:0;border-bottom:1px dashed var(--line2);background:none;padding:8px 2px;font-size:14px}.g3 input::placeholder{color:#7d6f66}
+.moods{display:flex;justify-content:space-between;margin-top:10px}.moods button{border:0;background:none;font-size:26px;filter:grayscale(.6);opacity:.6;border-radius:12px;padding:4px 6px}.moods button.on{filter:none;opacity:1;background:rgba(238,142,134,.15)}
+</style></head><body>
+<h1>Journal · three new directions</h1>
+<p class="lead">Today's Journal is five mountain tiles and one old teal panel with a "quick note" box. Each of these makes writing feel like journaling. They keep your five books (Dreams, Business ideas, Notes, Emotions, Gratitude) and every entry you've written. Everything is interactive. On Mey's version they'd use his teal.</p>
+<div class="grid">
+ <div><p class="cap"><span class="tag">A</span>One feed + daily prompt</p><p class="why">All your entries in one timeline (Today, Yesterday…) with colored book tags and filter chips. On top, a prompt to answer right there, and it saves to the right book.</p><div class="phone" id="pa"></div></div>
+ <div><p class="cap"><span class="tag">B</span>Notebooks on a shelf</p><p class="why">Each book is a notebook spine on a wooden shelf. Tap one to pull it out and read entries on lined paper, page by page. The most charming of the three.</p><div class="phone" id="pb"></div></div>
+ <div><p class="cap"><span class="tag">C</span>Prompt cards + streak</p><p class="why">A writing streak and a 2-week heat map up top, then a card per book with its own prompt. Gratitude asks for 3 things, Emotions starts with a face, Dreams is a free page.</p><div class="phone" id="pc"></div></div>
+</div>
+<script>
+const B=[["dreams","🌙","Dreams","#5A4A9A"],["ideas","💡","Business ideas","#9A7A2A"],["notes","📝","Notes","#2F6E9A"],["emotions","❤️","Emotions","#9A3A44"],["gratitude","🙏","Gratitude","#2E7D5B"]];
+const E=[{b:"gratitude",t:"3 good things",p:"Hit my water goal · Clean trade on BTC · Dogs fed on time",d:"Today",h:"9:12 PM"},{b:"ideas",t:"Meal-prep delivery for gym people",p:"Weekly boxes matched to a lean-bulk plan. Start with 10 friends, cost it out first.",d:"Today",h:"2:40 PM"},{b:"dreams",t:"Flying over the mountains",p:"Was gliding over snowy peaks, then landed at the old house. Felt calm the whole time.",d:"Yesterday",h:"6:10 AM"},{b:"emotions",t:"Felt flat after the red day",p:"Took the loss personally. Walked it off, felt better by evening.",d:"Yesterday",h:"8:55 PM"},{b:"notes",t:"Hair routine: what's working",p:"Air-dry cream then jelly holds best. Bonnet every night.",d:"Thu",h:"10:02 PM"}];
+const PROMPTS={dreams:"What do you remember from last night?",ideas:"What problem did you notice today that someone would pay to fix?",notes:"Anything worth keeping from today?",emotions:"What's the strongest feeling you had today, and why?",gratitude:"What are 3 things that went right today?"};
+let fa="all",pi=4;
+function A(){const list=E.filter(e=>fa==="all"||e.b===fa),days=[...new Set(list.map(e=>e.d))],pb=B[pi];
+ pa.innerHTML=`<div class="ph">Saturday, November 28</div><div class="pt">Journal</div>
+ <div class="chips"><button class="chip ${fa==="all"?"on":""}" data-f="all">All · ${E.length}</button>${B.map(([k,e,n])=>`<button class="chip c-${k} ${fa===k?"on":""}" data-f="${k}"><i></i>${n}</button>`).join("")}</div>
+ <div class="prompt"><small>${pb[1]} ${pb[2].toUpperCase()} · TODAY'S PROMPT</small><p>${PROMPTS[pb[0]]}</p><textarea placeholder="Start writing…"></textarea><div class="row"><span>↻ <u id="np" style="cursor:pointer">Different prompt</u></span><button class="go">Save</button></div></div>
+ ${days.map(d=>`<div class="day">${d}</div>${list.filter(e=>e.d===d).map(e=>`<div class="ent c-${e.b}"><i></i><span><b>${e.t}</b><p>${e.p}</p><small>${(B.find(x=>x[0]===e.b)||[])[2]} · ${e.h}</small></span></div>`).join("")}`).join("")}`;
+ pa.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fa=b.dataset.f;if(fa!=="all")pi=B.findIndex(x=>x[0]===fa);A()});pa.querySelector("#np").onclick=()=>{pi=(pi+1)%B.length;A()}}
+let ob=0,pg=0;
+function Bf(){const bk=B[ob],L=E.filter(e=>e.b===bk[0]),e=L[pg%Math.max(1,L.length)];
+ pb.innerHTML=`<div class="ph">Saturday, November 28</div><div class="pt">Journal</div>
+ <div class="shelf">${B.map(([k,em,n,c],i)=>`<button class="book ${i===ob?"on":""}" data-b="${i}" style="background:linear-gradient(90deg,${c},color-mix(in srgb,${c} 70%,#000));height:${[150,170,140,160,155][i]}px">${n}<small>${E.filter(x=>x.b===k).length} entries</small></button>`).join("")}</div>
+ <div class="paper"><div class="d">${bk[1]} ${bk[2]}${e?" · "+e.d+", "+e.h:""}</div>${e?`<h3>${e.t}</h3><p>${e.p}</p>`:`<h3>A fresh page</h3><p>${PROMPTS[bk[0]]}</p>`}<p>&nbsp;</p><p>&nbsp;</p></div>
+ <div class="pnav"><button data-p="-1">‹ Older</button><span>${L.length?`Page ${pg%L.length+1} of ${L.length}`:"Empty"}</span><button data-p="1">Newer ›</button></div>
+ <button class="go" style="width:100%;margin-top:12px;padding:13px">✎ Write in ${bk[2]}</button>`;
+ pb.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ob=+b.dataset.b;pg=0;Bf()});pb.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{pg=Math.max(0,pg+ +b.dataset.p);Bf()})}
+let open="",mood=-1;
+function C(){const heat=[0,1,2,0,3,1,0,2,2,1,0,3,2,3];
+ pc.innerHTML=`<div class="ph">Saturday, November 28</div><div class="pt">Journal</div>
+ <div class="streak"><span>🔥</span><span><b>4 days</b><small>writing streak</small></span><div class="heat">${heat.map(h=>`<i class="${h?"l"+h:""}"></i>`).join("")}</div></div>
+ <div class="lab">Write today <b>tap a book</b></div>
+ <div class="cards">${B.map(([k,em,n],i)=>`<button class="qc c-${k} ${k==="gratitude"?"wide":""}" data-o="${k}"><span><em>${em}</em><b>${n}</b><small>${PROMPTS[k]}</small></span><span class="n">${E.filter(x=>x.b===k).length} entries${k==="dreams"?" · last: yesterday":""}</span></button>`).join("")}</div>
+ ${open==="gratitude"?`<div class="sheet"><b>3 things that went right today</b><div class="g3"><input placeholder="1. …"><input placeholder="2. …"><input placeholder="3. …"></div><button class="go" style="margin-top:12px">Save</button></div>`:""}
+ ${open==="emotions"?`<div class="sheet"><b>How are you feeling?</b><div class="moods">${["😞","😕","😐","🙂","😄"].map((m,i)=>`<button class="${mood===i?"on":""}" data-m="${i}">${m}</button>`).join("")}</div>${mood>=0?`<textarea style="width:100%;margin-top:10px;min-height:70px;border:0;border-radius:12px;background:rgba(0,0,0,.25);padding:10px" placeholder="What's behind it?"></textarea><button class="go" style="margin-top:10px">Save</button>`:""}</div>`:""}
+ ${open&&!["gratitude","emotions"].includes(open)?`<div class="sheet"><b>${PROMPTS[open]}</b><textarea style="width:100%;margin-top:10px;min-height:90px;border:0;border-radius:12px;background:rgba(0,0,0,.25);padding:10px" placeholder="Start writing…"></textarea><button class="go" style="margin-top:10px">Save</button></div>`:""}`;
+ pc.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{open=open===b.dataset.o?"":b.dataset.o;mood=-1;C()});pc.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mood=+b.dataset.m;C()})}
+A();Bf();C();
+</script></body></html>
