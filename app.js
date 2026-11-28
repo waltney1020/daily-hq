@@ -961,27 +961,130 @@ function dnDo(el){const k=dkey(),t=tasksFor(k).find(x=>x.id===doNextId);if(!t)re
 $("dnskip").onclick=()=>{const k=dkey(),dd=dayData(k),list=tasksFor(k).filter(x=>!x.optional&&!dd.done[x.id]);if(list.length<2||!doNextId){toast("It's the last one left");return}
  (dd.later=dd.later||{})[doNextId]=true;save();renderToday();renderCards();toast("Moved to the end of today")};
 
-/* ================= journal ================= */
+/* ================= journal =================
+   Home: writing streak + 14-day heat map, a card per book with today's question, then every entry by day.
+   Writing: one page with three looks (Conversation, Notebook, Focus; Settings or the button on the page).
+   Every look has the same features: questions + follow-ups, new question, tags/mood, word meter, saves as you type. */
 const bookName=k=>k==="gratitude"?(S.settings.book5||"Gratitude"):BOOKS.find(b=>b[0]===k)[1];
-let bookArt=null;
-function renderJournal(){if(!bookArt)bookArt=BOOKS.map((b,i)=>{const cv=document.createElement("canvas");paintScene(cv,[2,1,0,4,3][i],560,360,i*17+3);return cv.toDataURL("image/jpeg",.72)});
- $("books").innerHTML=BOOKS.map((b,i)=>`<button class="book ${b[0]===S.ui.book?"on":""}" data-b="${b[0]}" style="background-image:url(${bookArt[i]})"><div class="lab"><b>${esc(bookName(b[0]))}</b><small>${S.journal[b[0]].length} ${S.journal[b[0]].length===1?"entry":"entries"}</small></div></button>`).join("");
- $("books").querySelectorAll(".book").forEach(b=>b.onclick=()=>{S.ui.book=b.dataset.b;save();renderJournal()});
- const k=S.ui.book,hint=BOOKS.find(b=>b[0]===k)[2],list=[...S.journal[k]].sort((a,b)=>b.ts-a.ts);
- $("jpanel").innerHTML=`<div class="row sb"><div><div class="eyebrow">${esc(bookName(k))}</div><div class="h1" style="font-size:30px">${esc(hint)}</div></div><button class="action p" id="newentry">New entry</button></div>
- <form class="add" id="qentry"><input id="ne" placeholder="Quick note… (tap New entry for more room)" aria-label="Quick entry" autocomplete="off"><button class="action">Save</button></form>
- ${list.length?list.map(e=>`<button class="entry" data-id="${e.id}"><h4>${esc(e.title||"Untitled")}</h4>${e.body?`<p>${esc(e.body)}</p>`:""}<div class="when">${whenStr(e.ts)}${e.mood!=null&&e.mood!==""?`<span class="mood">${MOODS[e.mood]}</span>`:""}</div></button>`).join(""):`<div class="empty"><b>Nothing here yet</b>${k==="dreams"?"Write down last night's dream before it fades.":"Your entries will show up here, newest first."}</div>`}`;
- $("newentry").onclick=()=>editEntry(k);$("jpanel").querySelectorAll(".entry").forEach(b=>b.onclick=()=>editEntry(k,b.dataset.id));
- $("qentry").onsubmit=e=>{e.preventDefault();const v=$("ne").value.trim();if(!v)return;S.journal[k].push({id:uid(),title:v.length>60?v.slice(0,57)+"…":v,body:v.length>60?v:"",ts:Date.now()});addXP(5);save();renderJournal();renderCards();toast("Saved · +5 XP")}}
-function editEntry(k,id){const isNew=!id,e=isNew?{id:uid(),title:"",body:"",ts:Date.now(),mood:k==="emotions"?2:null}:S.journal[k].find(x=>x.id===id);if(!e)return;
- openSheet(`<h2>${isNew?"New":"Edit"} ${esc(bookName(k).toLowerCase())} entry</h2><p class="desc">${whenStr(e.ts)}</p>
- ${k==="emotions"?`<div class="field"><label>How do you feel?</label>${opts("mood",MOODS.map((m,i)=>[String(i),m,["😞","😕","😐","🙂","😄"][i]]),String(e.mood??2),"tiles")}</div>`:""}
- <div class="field"><label for="e-t">Title</label><input id="e-t" value="${esc(e.title)}" placeholder="${k==="dreams"?"Flying over the ocean":k==="ideas"?"App for traders":"A few words"}" autocomplete="off"></div>
- <div class="field"><label for="e-b">Write it down</label><textarea id="e-b" placeholder="Everything you remember…">${esc(e.body)}</textarea></div>
- <div class="btns"><button class="action p" id="e-save">${isNew?"Save · +5 XP":"Save changes"}</button>${isNew?"":`<button class="action danger" id="e-del">Delete</button>`}</div>`,
- root=>{bindOpts(root);root.querySelector("#e-save").onclick=()=>{const title=root.querySelector("#e-t").value.trim(),body=root.querySelector("#e-b").value.trim();if(!title&&!body){toast("Write something first");return}
-   Object.assign(e,{title:title||(body.split("\n")[0].slice(0,57)),body,mood:k==="emotions"?+optVal(root,"mood"):null});if(isNew){S.journal[k].push(e);addXP(5)}save();closeSheet();renderJournal();renderCards();toast(isNew?"Saved · +5 XP":"Entry updated")};
-  const d=root.querySelector("#e-del");if(d)d.onclick=()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent="Tap again to delete";return}S.journal[k]=S.journal[k].filter(x=>x.id!==e.id);save();closeSheet();renderJournal();renderCards();toast("Entry deleted")}})}
+const JB={
+ dreams:{em:"🌙",c:"#9C8BE0",p:["What do you remember from last night?","Where were you in the dream, and who was there?","What was the strongest feeling in the dream?"],
+  f:["What part of it stuck with you most?","How did you feel when you woke up?","Does it remind you of anything going on in your life right now?"],
+  q:["Barely anything","It was weird","A nightmare","Someone I know was there"],t:["😌 Calm","😨 Scary","🤯 Wild","🔁 Again","✨ Lucid"]},
+ ideas:{em:"💡",c:"#E9C46A",p:["What problem did you notice today that someone would pay to fix?","What idea keeps coming back to you?","What could you build or sell with what you already know?"],
+  f:["Who would pay for it?","What's the smallest way to test it this week?","What could go wrong?","What's the very first step?"],
+  q:["Something I saw today","An old idea","Not sure yet"],t:["🔥 Excited","💸 Money","🧪 Test it","🕐 Later"]},
+ notes:{em:"📝",c:"#8FCBF2",p:["Anything worth keeping from today?","What did you learn today?","What do you want to remember?"],
+  f:["Why does it matter?","What will you do with it?"],q:["Something I learned","A reminder","A list"],t:["⭐ Important","📚 Learned","✅ To do"]},
+ emotions:{em:"❤️",c:"#EE8E86",p:["What's the strongest feeling you had today, and why?","What's weighing on you right now?","What made you feel good today?"],
+  f:["Where do you feel it in your body?","What would you tell a friend who felt this way?","What's one small thing that would help right now?"],
+  q:["Stressed","Pretty good","Tired","Not sure"],t:[]},
+ gratitude:{em:"🙏",c:"#86D3B0",p:["What's one thing that went right today?"],f:["Nice. What's a second one?","And a third?","Who are you grateful for today?"],
+  q:["Something small","Someone in my life","My health"],t:["👥 People","🏠 Home","💪 Health","🌱 Small things"]}};
+const JEND="Anything else? Tap Done when you're finished.",JFACES=["😞","😕","😐","🙂","😄"],JGOAL=50;
+const JTHEMES=[["chat","Conversation","💬"],["paper","Notebook","📓"],["focus","Focus","✨"]];
+const jtheme=()=>JTHEMES.some(t=>t[0]===S.settings.jtheme)?S.settings.jtheme:"chat";
+const jPrompt=(k,n=0)=>{const p=JB[k].p;return p[(Math.floor(Date.now()/864e5)+n)%p.length]};
+const jWords=t=>(String(t||"").trim().match(/\S+/g)||[]).length;
+const jAll=()=>BOOKS.flatMap(b=>S.journal[b[0]].map(e=>({...e,k:b[0]})));
+function jDays(){const m={};for(const e of jAll()){const d=dkey(new Date(e.ts));m[d]=(m[d]||0)+1}return m}
+function jStreak(){const m=jDays();let n=0;const d=new Date();if(!m[dkey(d)])d.setDate(d.getDate()-1);while(m[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function jDay(ts){const d=new Date(ts),t=new Date(),y=new Date();y.setDate(t.getDate()-1);if(dkey(d)===dkey(t))return"Today";if(dkey(d)===dkey(y))return"Yesterday";
+ return d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric",...(d.getFullYear()!==t.getFullYear()?{year:"numeric"}:{})})}
+function jAgo(ts){const n=Math.round((new Date(dkey()).getTime()-new Date(dkey(new Date(ts))).getTime())/864e5);return n<=0?"today":n===1?"yesterday":n+" days ago"}
+function jRest(e){const b=String(e.body||""),t=String(e.title||"").replace(/…$/,"");let r=b;if(t&&b.startsWith(t))r=b.slice(t.length);else if(!t)r=b;return r.replace(/^…/,"").trim().replace(/\s*\n+\s*/g," · ")}
+let jMore=false;
+function renderJournal(){const el=$("jhome");if(!el)return;
+ const days=jDays(),st=jStreak(),today=dkey(),all=jAll().sort((a,b)=>b.ts-a.ts);
+ const f=S.ui.jf&&(S.ui.jf==="all"||JB[S.ui.jf])?S.ui.jf:"all",list=all.filter(e=>f==="all"||e.k===f),shown=jMore?list:list.slice(0,20);
+ const heat=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const n=days[dkey(d)]||0;return`<i class="${n?"l"+Math.min(3,n):""}${i===13?" td":""}"></i>`}).join("");
+ let lastDay="";
+ el.innerHTML=`<div class="jstreak"><span class="jfl ${days[today]?"on":""}" aria-hidden="true">🔥</span><span class="jst"><b>${st} day${st===1?"":"s"}</b><small>${days[today]?"You wrote today ✓":st?"Write today to keep it going":"Writing streak"}</small></span><div class="jheat" aria-label="Entries over the last 14 days">${heat}</div></div>
+ <div class="jlab">Write today<b>tap a book</b></div>
+ <div class="jcards">${BOOKS.map(([k])=>{const L=S.journal[k],last=L.length?Math.max(...L.map(e=>e.ts)):0,td=L.some(e=>dkey(new Date(e.ts))===today);
+  return`<button class="jcard ${k==="gratitude"?"wide":""} ${td?"done":""}" data-k="${k}" style="--bc:${JB[k].c}"><span><em>${JB[k].em}</em><b>${esc(bookName(k))}</b><small>${esc(k==="gratitude"?"3 things that went right today":jPrompt(k))}</small></span><span class="n">${td?"✓ Today · ":""}${L.length} ${L.length===1?"entry":"entries"}${last&&!td?" · last "+jAgo(last):""}</span></button>`}).join("")}</div>
+ <div class="jlab">Your entries<b>${list.length}</b></div>
+ <div class="jchips"><button type="button" data-f="all" class="${f==="all"?"on":""}">All</button>${BOOKS.map(([k])=>`<button type="button" data-f="${k}" class="${f===k?"on":""}" style="--bc:${JB[k].c}"><i></i>${esc(bookName(k))}</button>`).join("")}</div>
+ <div class="jfeed">${shown.length?shown.map(e=>{const d=jDay(e.ts),h=d!==lastDay?`<div class="jday">${esc(d)}</div>`:"",r=jRest(e);lastDay=d;
+  return h+`<button class="jent" data-k="${e.k}" data-id="${e.id}" style="--bc:${JB[e.k].c}"><i></i><span><b>${e.k==="emotions"&&e.mood!=null&&e.mood!==""?JFACES[e.mood]+" ":""}${esc(e.title||"Untitled")}</b>${r?`<p>${esc(r)}</p>`:""}<small>${esc(bookName(e.k))} · ${new Date(e.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}${(e.tags||[]).length?" · "+e.tags.map(t=>esc(t.split(" ")[0])).join(" "):""}</small></span></button>`}).join("")
+  +(list.length>shown.length?`<button type="button" class="jmore" id="jmore">Show ${list.length-shown.length} more</button>`:""):`<div class="empty"><b>Nothing here yet</b>Tap a book above and answer its question.</div>`}</div>`;
+ el.querySelectorAll(".jcard").forEach(b=>b.onclick=()=>{S.ui.book=b.dataset.k;editEntry(b.dataset.k)});
+ el.querySelectorAll(".jchips button").forEach(b=>b.onclick=()=>{S.ui.jf=b.dataset.f;jMore=false;save();renderJournal()});
+ el.querySelectorAll(".jent").forEach(b=>b.onclick=()=>editEntry(b.dataset.k,b.dataset.id));
+ const m=$("jmore");if(m)m.onclick=()=>{jMore=true;renderJournal()}}
+
+/* ----- the writing page ----- */
+let JW=null,jwTimer=0,jwRec=null;
+function editEntry(k,id,o={}){if(!JB[k])k="notes";const old=id?S.journal[k].find(x=>x.id===id):null;if(id&&!old)return;
+ const turns=old?(old.qa&&old.qa.length?old.qa.map(t=>({q:t.q||null,a:t.a||""})):[{q:null,a:old.title&&old.body&&!old.body.startsWith(old.title.replace(/…$/,""))?old.title+"\n"+old.body:(old.body||old.title||"")}]):[{q:jPrompt(k),a:""}];
+ JW={k,e:old,turns,tags:new Set(old&&old.tags||[]),mood:old?(old.mood??null):(o.mood??null),pn:0,fn:turns.filter(t=>JB[k].f.includes(t.q)).length,ended:turns.some(t=>t.q===JEND),
+  w50:jWords(turns.map(t=>t.a).join(" "))>=JGOAL,editing:-1,sure:false};
+ openSheet(`<div class="jw" id="jw"></div>`,s=>{s.dataset.kind="jw";jwDraw()})}
+function jwNextQ(){const B=JB[JW.k],pool=[...B.p,...B.f],cur=JW.turns.map(t=>t.q);for(let i=0;i<pool.length;i++){const q=pool[(JW.pn+i)%pool.length];if(!cur.includes(q)){JW.pn=(JW.pn+i+1)%pool.length;return q}}JW.pn++;return pool[JW.pn%pool.length]}
+function jwFollow(){const B=JB[JW.k];if(JW.fn<B.f.length)return B.f[JW.fn++];if(!JW.ended){JW.ended=true;return JEND}return null}
+function jwDraw(){const w=$("jw");if(!w||!JW)return;const{k}=JW,th=jtheme(),B=JB[k],SR=window.SpeechRecognition||window.webkitSpeechRecognition,T=JTHEMES.find(t=>t[0]===th);
+ const tagBtns=k==="emotions"?JFACES.map((f,i)=>`<button type="button" data-m="${i}" class="${JW.mood===i?"on":""}" aria-label="${MOODS[i]}">${f}<small>${MOODS[i]}</small></button>`).join(""):B.t.map(t=>`<button type="button" data-t="${esc(t)}" class="${JW.tags.has(t)?"on":""}">${esc(t)}</button>`).join("");
+ const top=`<div class="jwtop"><span class="jwbk"><i></i>${esc(bookName(k))}</span><span class="jwsv" id="jw-sv">${JW.e?"Saved ✓":"Saves as you go"}</span>${JW.e?`<button type="button" class="jwic" id="jw-del" aria-label="Delete entry">🗑</button>`:""}<button type="button" class="jwic" id="jw-th" aria-label="Change the look (now ${T[1]})">${T[2]}</button><button type="button" class="jwdone" id="jw-done">Done</button></div>`;
+ const meter=`<span class="jwwc"><span id="jw-wc"></span><span class="jwm"><i id="jw-m"></i></span></span>`;
+ const tagrow=`<div class="jwtags ${k==="emotions"?"faces":""}"><span>${k==="emotions"?"Feeling":"Tag it"}</span>${tagBtns}</div>`;
+ const mic=SR?`<button type="button" class="jwic jwmic" id="jw-mic" aria-label="Speak instead of typing">🎤</button>`:"";
+ w.className="jw jw-"+th;w.style.setProperty("--bc",B.c);
+ if(th==="chat"){const last=JW.turns[JW.turns.length-1],quick=JW.turns.length===1&&!last.a&&JW.editing<0;
+  w.innerHTML=top+`<div class="jwmsgs" id="jw-body"><div class="jwday">${esc(jDay(JW.e?JW.e.ts:Date.now()))}</div>${JW.turns.map((t,i)=>(t.q?`<div class="jb j">${esc(t.q)}</div>`:"")+(t.a&&i!==JW.editing?`<button type="button" class="jb me" data-i="${i}" aria-label="Edit this answer">${esc(t.a)}</button>`:"")).join("")}</div>
+  ${quick?`<div class="jwquick">${B.q.map(q=>`<button type="button">${esc(q)}</button>`).join("")}</div>`:""}${tagrow}
+  <div class="jwbar"><button type="button" class="jwlink" id="jw-new">↻ New question</button>${meter}</div>
+  <div class="jwcomp">${mic}<textarea id="jw-in" rows="1" placeholder="${JW.editing>=0?"Edit your answer…":"Type your answer…"}" aria-label="Your answer">${JW.editing>=0?esc(JW.turns[JW.editing].a):""}</textarea><button type="button" class="jwsend" id="jw-send" aria-label="Send">↑</button></div>`}
+ else{const dt=new Date(JW.e?JW.e.ts:Date.now());
+  w.innerHTML=top+`<div class="jwpage" id="jw-body">${th==="paper"?`<div class="jwdate">${esc(dt.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))}</div>`:`<small class="jwey">${esc(B.em+" "+bookName(k))} · ${esc(jDay(dt))}</small>`}
+   ${JW.turns.map((t,i)=>`${t.q?`<h3 class="jwq">${esc(t.q)}</h3>`:""}<textarea class="jwa" data-i="${i}" rows="${th==="paper"?3:2}" placeholder="${i===0?(th==="focus"?"Just start. Nobody reads this but you.":"Start writing…"):"Keep going…"}" aria-label="${esc(t.q||"Your entry")}">${esc(t.a)}</textarea>`).join("")}
+   <button type="button" class="jwdeep" id="jw-deep">＋ Go deeper</button></div>
+  ${tagrow}<div class="jwbar">${mic}<button type="button" class="jwlink" id="jw-new">↻ New question</button>${meter}</div>`}
+ jwBind();jwMeter();const b=$("jw-body");if(th==="chat")b.scrollTop=b.scrollHeight}
+const jwGrow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
+function jwBind(){const w=$("jw"),th=jtheme();
+ w.querySelector("#jw-done").onclick=()=>{jwFlush();closeSheet()};
+ w.querySelector("#jw-th").onclick=()=>{const i=JTHEMES.findIndex(t=>t[0]===th),n=JTHEMES[(i+1)%JTHEMES.length];S.settings.jtheme=n[0];save();jwDraw();toast(n[2]+" "+n[1]+" look")};
+ const del=w.querySelector("#jw-del");if(del)del.onclick=()=>{if(!JW.sure){JW.sure=true;del.textContent="Delete?";del.classList.add("sure");setTimeout(()=>{if(del.isConnected){JW.sure=false;del.textContent="🗑";del.classList.remove("sure")}},3000);return}
+  S.journal[JW.k]=S.journal[JW.k].filter(x=>x.id!==JW.e.id);save();JW=null;closeSheet();renderJournal();renderCards();toast("Entry deleted")};
+ w.querySelectorAll(".jwtags [data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;JW.tags.has(t)?JW.tags.delete(t):JW.tags.add(t);b.classList.toggle("on");jwChanged()});
+ w.querySelectorAll(".jwtags [data-m]").forEach(b=>b.onclick=()=>{const m=+b.dataset.m;JW.mood=JW.mood===m?null:m;w.querySelectorAll(".jwtags [data-m]").forEach(x=>x.classList.toggle("on",+x.dataset.m===JW.mood));jwChanged()});
+ w.querySelector("#jw-new").onclick=()=>{const last=JW.turns[JW.turns.length-1],q=jwNextQ();if(last.a.trim()||JW.editing>=0)JW.turns.push({q,a:""});else last.q=q;JW.editing=-1;jwDraw();jwFocus()};
+ const mic=w.querySelector("#jw-mic");if(mic)mic.onclick=()=>jwMic(mic);
+ if(th==="chat"){const inp=w.querySelector("#jw-in"),send=()=>jwSend(inp.value);
+  inp.oninput=()=>{jwGrow(inp);jwMeter()};w.querySelector("#jw-send").onclick=send;
+  inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(hover:hover)").matches){e.preventDefault();send()}};
+  w.querySelectorAll(".jwquick button").forEach(b=>b.onclick=()=>jwSend(b.textContent));
+  w.querySelectorAll(".jb.me").forEach(b=>b.onclick=()=>{JW.editing=+b.dataset.i;jwDraw();jwFocus()});
+  if(JW.editing>=0)jwGrow(inp)}
+ else{w.querySelectorAll(".jwa").forEach(t=>{jwGrow(t);t.oninput=()=>{JW.turns[+t.dataset.i].a=t.value;jwGrow(t);jwChanged()}});
+  w.querySelector("#jw-deep").onclick=()=>{const last=JW.turns[JW.turns.length-1];if(!last.a.trim()){jwFocus();toast("Answer this one first");return}
+   const q=jwFollow()||"What else is on your mind?";JW.turns.push({q,a:""});jwDraw();jwFocus()}}}
+function jwFocus(){const w=$("jw");if(!w)return;const t=jtheme()==="chat"?w.querySelector("#jw-in"):[...w.querySelectorAll(".jwa")].pop();if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}t.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+function jwSend(txt){txt=String(txt||"").trim();if(!txt||!JW)return;
+ if(JW.editing>=0){JW.turns[JW.editing].a=txt;JW.editing=-1;jwChanged(true);jwDraw();return}
+ const last=JW.turns[JW.turns.length-1];if(!last.a.trim())last.a=txt;else JW.turns.push({q:null,a:txt});
+ jwChanged(true);const q=jwFollow();jwDraw();if(!q)return;
+ const body=$("jw-body");body.insertAdjacentHTML("beforeend",`<div class="jtyping"><i></i><i></i><i></i></div>`);body.scrollTop=body.scrollHeight;
+ setTimeout(()=>{if(!JW||!$("jw"))return;JW.turns.push({q,a:""});if(jtheme()==="chat"){const inp=$("jw-in"),keep=inp?inp.value:"",had=document.activeElement===inp;jwDraw();const n=$("jw-in");if(n){n.value=keep;jwGrow(n);if(had)n.focus()}}},RM?0:850)}
+function jwWordCount(){if(!JW)return 0;let t=JW.turns.map(x=>x.a).join(" ");if(jtheme()==="chat"&&JW.editing<0){const i=$("jw-in");if(i)t+=" "+i.value}return jWords(t)}
+function jwMeter(){const n=jwWordCount(),wc=$("jw-wc"),m=$("jw-m");if(wc)wc.textContent=n>=JGOAL?`${n} words ✓`:`${n} / ${JGOAL} words`;if(m)m.style.width=Math.min(100,n/JGOAL*100)+"%";
+ if(n>=JGOAL&&!JW.w50){JW.w50=true;setTimeout(()=>{const s=jStreak();toast(`🔥 ${JGOAL} words! Journal streak: ${s} day${s===1?"":"s"}`)},400)}}
+function jwChanged(now){if(JW)JW.dirty=true;const sv=$("jw-sv");if(sv)sv.textContent="Saving…";jwMeter();clearTimeout(jwTimer);if(now)jwFlush();else jwTimer=setTimeout(jwFlush,600)}
+function jwFlush(){clearTimeout(jwTimer);if(!JW||!JW.dirty)return;JW.dirty=false;const{k}=JW,qa=JW.turns.filter(t=>t.a.trim()).map(t=>({q:t.q,a:t.a.trim()}));
+ if(!qa.length){const sv=$("jw-sv");if(sv)sv.textContent=JW.e?"Saved ✓":"Saves as you go";return}
+ const ans=qa.map(t=>t.a),full=ans.join("\n\n");let title=k==="gratitude"&&ans.length>1?ans.join(" · "):full.split("\n")[0];if(title.length>60)title=title.slice(0,57)+"…";
+ let isNew=false;if(!JW.e){JW.e={id:uid(),ts:Date.now()};S.journal[k].push(JW.e);isNew=true}
+ Object.assign(JW.e,{title,body:full,qa,tags:[...JW.tags],mood:k==="emotions"?JW.mood:null});
+ if(isNew)addXP(5);save();const sv=$("jw-sv");if(sv)sv.textContent=isNew?"Saved ✓ · +5 XP":"Saved ✓";
+ if(isNew&&$("jw")&&!$("jw-del")){const th=$("jw-th");th.insertAdjacentHTML("beforebegin",`<button type="button" class="jwic" id="jw-del" aria-label="Delete entry">🗑</button>`);jwBind()}}
+function jwMic(btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;if(jwRec){jwRec.stop();return}
+ const th=jtheme(),tgt=th==="chat"?$("jw-in"):(document.activeElement&&document.activeElement.classList.contains("jwa")?document.activeElement:[...$("jw").querySelectorAll(".jwa")].pop());if(!tgt)return;
+ const r=new SR();r.lang=navigator.language||"en-US";r.interimResults=false;jwRec=r;btn.classList.add("on");
+ r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(" ").trim();if(!t)return;tgt.value=(tgt.value.trim()?tgt.value.trim()+" ":"")+t;tgt.dispatchEvent(new Event("input"))};
+ r.onend=r.onerror=()=>{jwRec=null;btn.classList.remove("on")};try{r.start()}catch(e){jwRec=null;btn.classList.remove("on")}}
+// whichever way the page closes (Done, back gesture, Esc), save what's there and refresh the Journal
+new MutationObserver(()=>{if($("sheetwrap").hidden&&JW){jwFlush();JW=null;if(jwRec)jwRec.stop();renderJournal();renderCards()}}).observe($("sheetwrap"),{attributes:true,attributeFilter:["hidden"]});
+// Settings: the look tiles apply straight away
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".jthemes .opts button");if(!b)return;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));S.settings.jtheme=b.dataset.v;save()});
 
 /* ================= food ================= */
 const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
@@ -2073,7 +2176,7 @@ function openSettings(focus){const s=S.settings,hidden=Object.keys(ACCTS).reduce
   <div class="pair">${Object.keys(ACCTS).map(a=>`<div class="field"><label for="s-b-${a}">${ACCTS[a]}</label><input id="s-b-${a}" type="number" inputmode="decimal" step="0.01" value="${+s.bank[a]||0}"></div>`).join("")}</div></div>
  <div class="sec"><h3>Quick log defaults</h3><p class="desc">What + Won and + Lost log for each tab. You can edit any trade afterwards.</p>
   ${Object.keys(ACCTS).map(a=>`<div class="pair"><div class="field"><label for="s-s-${a}">${ACCTS[a]} amount ($)</label><input id="s-s-${a}" type="number" inputmode="decimal" step="0.01" value="${+s.stake[a]||0}"></div><div class="field"><label for="s-l-${a}">${ACCTS[a]} market name</label><input id="s-l-${a}" value="${esc(s.label[a])}"></div></div>`).join("")}</div>
- <div class="sec"><h3>Journal</h3><div class="field"><label for="s-b5">Name of your fifth journal section</label><input id="s-b5" value="${esc(s.book5)}"></div></div>
+ <div class="sec"><h3>Journal</h3><div class="field jthemes"><label>How the writing page looks</label>${opts("jtheme",JTHEMES.map(t=>[t[0],t[1],t[2]]),jtheme(),"tiles")}<span class="hint">Same features in each. You can also switch on the writing page.</span></div><div class="field"><label for="s-b5">Name of your fifth journal section</label><input id="s-b5" value="${esc(s.book5)}"></div></div>
  <div class="btns"><button class="action p" id="s-save">Save settings</button></div>
  <div class="sec"><h3>Backup</h3><p class="desc">Save a backup file, or restore one on a new phone.</p>
   <div class="btns" style="margin-top:8px"><button class="action" id="s-exp">Save backup</button><button class="action" id="s-imp">Restore backup</button></div>
@@ -2082,7 +2185,7 @@ function openSettings(focus){const s=S.settings,hidden=Object.keys(ACCTS).reduce
  root=>{if(focus==="wallet")setTimeout(()=>root.querySelector("#s-w").focus(),60);
   root.querySelector("#s-save").onclick=()=>{const w=root.querySelector("#s-w").value.trim();if(w&&!/^0x[a-fA-F0-9]{40}$/.test(w)){root.querySelector("#s-werr").textContent="That doesn't look like a wallet address. It should start with 0x and be 42 characters long.";root.querySelector("#s-werr").style.color="var(--rose)";return}
    const changed=w.toLowerCase()!==s.wallet.toLowerCase(),btcChanged=s.btcOnly!==root.querySelector("#s-btc").checked;s.wallet=w;s.btcOnly=root.querySelector("#s-btc").checked;for(const a in ACCTS){s.bank[a]=+root.querySelector("#s-b-"+a).value||0;s.stake[a]=+root.querySelector("#s-s-"+a).value||0;s.label[a]=root.querySelector("#s-l-"+a).value.trim()||s.label[a]}
-   s.book5=root.querySelector("#s-b5").value.trim()||"Gratitude";if(changed||btcChanged)S.trades.poly=S.trades.poly.filter(t=>t.src!=="sync");save();closeSheet();renderAll();toast("Settings saved");if(w&&(changed||btcChanged||!S.sync.last))sync(true)};
+   s.book5=root.querySelector("#s-b5").value.trim()||"Gratitude";S.settings.jtheme=optVal(root,"jtheme")||jtheme();if(changed||btcChanged)S.trades.poly=S.trades.poly.filter(t=>t.src!=="sync");save();closeSheet();renderAll();toast("Settings saved");if(w&&(changed||btcChanged||!S.sync.last))sync(true)};
   root.querySelector("#s-exp").onclick=exportData;root.querySelector("#s-imp").onclick=()=>$("importfile").click();
   const un=root.querySelector("#s-unhide");if(un)un.onclick=()=>{for(const a in ACCTS)S.trades[a].forEach(t=>delete t.hidden);save();closeSheet();renderAll();toast("Hidden trades restored")};
   const r=root.querySelector("#s-reset");r.onclick=()=>{if(!r.dataset.sure){r.dataset.sure=1;r.textContent="Tap again to erase";root.querySelector("#s-conf").innerHTML=`<div class="confirm">This deletes all trades, tasks, journal entries and settings on this phone. Save a backup first if you might want them back.</div>`;return}
@@ -2393,7 +2496,7 @@ function checkIn(){const st={m:0,why:[],en:3,saved:null};
    box.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;st.why=st.why.includes(w)?st.why.filter(x=>x!==w):[...st.why,w];paint()});
    box.querySelectorAll("[data-en]").forEach(b=>b.onclick=()=>{st.en=+b.dataset.en;paint()});
    const c=box.querySelector("#ci-calm");if(c)c.onclick=()=>{closeSheet();setTimeout(openCalm,450)};
-   const j=box.querySelector("#ci-jr");if(j)j.onclick=()=>{const m=st.m;closeSheet();setTimeout(()=>{if(RO)closeRoom(true);go("journal");S.ui.book="emotions";setTimeout(()=>{editEntry("emotions");const g=$("sheet").querySelector(`.opts[data-name="mood"] [data-v="${m-1}"]`);if(g)g.click()},380)},450)}};
+   const j=box.querySelector("#ci-jr");if(j)j.onclick=()=>{const m=st.m;closeSheet();setTimeout(()=>{if(RO)closeRoom(true);go("journal");S.ui.book="emotions";setTimeout(()=>editEntry("emotions",null,{mood:m-1}),380)},450)}};
   bind();
   sv.onclick=()=>{if(st.saved){closeSheet();return}if(!st.m)return;st.saved={id:uid(),ts:Date.now(),m:st.m,why:[...st.why],en:st.en};HL().moods.push(st.saved);addXP(5);save();if(RO&&RO.kind==="health")setTimeout(()=>drawRoom(),0);
    root.scrollTo({top:0,behavior:RM?"auto":"smooth"});paint();root.querySelector(".desc").textContent="Logged · +5 XP. Here's what might help."}})}
