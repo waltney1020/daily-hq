@@ -1381,3 +1381,26 @@ textarea.jwa,#jw-in{outline:none;box-shadow:none}
 .jw-focus .jwbar{border-top:1px solid var(--line)}
 /* Settings: pick the look */
 .jthemes .opts.tiles button i{font-size:22px}
+
+/* Today's living background (iOS-style, Mey's purple): Mey's favourite: electric neon violet on deep indigo (neon violet, magenta-violet, indigo, deep purple, neon lilac) wander behind the page.
+   The light that follows your finger is the main color here: neon violet.
+   Pre-softened radial gradients moved with transforms only, so it stays cheap. Today only; still under reduced motion. */
+body.v-today .amb{opacity:0}
+body.v-today{--ground:#12052A;--peach:#B866FF;--acc:#B866FF;--peach-ink:#16052E;background:var(--ground)}
+body.v-today .room{background:radial-gradient(closest-side,rgba(190,96,255,.34),rgba(160,60,255,.13) 48%,rgba(160,60,255,0))}
+.tdlight{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+body.v-today .tdlight{display:block;animation:tdin 1.2s ease both}
+.tdlight i{position:absolute;border-radius:50%;will-change:transform;mix-blend-mode:screen;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+.tdlight .l1{width:90vmax;height:90vmax;left:-38vmax;top:-38vmax;background:radial-gradient(circle,rgba(146,48,255,.50) 0%,rgba(146,48,255,.18) 38%,transparent 68%);animation-name:tdd1;animation-duration:19s}
+.tdlight .l2{width:64vmax;height:64vmax;right:-30vmax;top:6vh;background:radial-gradient(circle,rgba(196,64,240,.32) 0%,rgba(196,64,240,.11) 40%,transparent 68%);animation-name:tdd2;animation-duration:23s}
+.tdlight .l3{width:72vmax;height:72vmax;left:-24vmax;bottom:-40vmax;background:radial-gradient(circle,rgba(88,40,226,.40) 0%,rgba(88,40,226,.13) 40%,transparent 68%);animation-name:tdd3;animation-duration:27s}
+.tdlight .l4{width:44vmax;height:44vmax;left:28vw;top:34vh;background:radial-gradient(circle,rgba(226,170,255,.18) 0%,transparent 65%);animation-name:tdd4;animation-duration:17s}
+.tdlight .l5{width:58vmax;height:58vmax;right:-22vmax;bottom:-26vmax;background:radial-gradient(circle,rgba(70,18,168,.55) 0%,rgba(70,18,168,.19) 40%,transparent 68%);animation-name:tdd5;animation-duration:21s}
+.tdlight::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,4,30,0) 0%,rgba(12,4,30,.22) 55%,rgba(12,4,30,.58) 100%)}
+@keyframes tdin{from{opacity:0}}
+@keyframes tdd1{0%{transform:translate(0,0) scale(1)}25%{transform:translate(34vw,10vh) scale(1.1)}50%{transform:translate(18vw,38vh) scale(.92)}75%{transform:translate(46vw,22vh) scale(1.06)}100%{transform:translate(8vw,52vh) scale(1)}}
+@keyframes tdd2{0%{transform:translate(0,0) scale(1)}25%{transform:translate(-30vw,20vh) scale(1.15)}50%{transform:translate(-8vw,44vh) scale(.95)}75%{transform:translate(-44vw,30vh) scale(1.1)}100%{transform:translate(-20vw,6vh) scale(1)}}
+@keyframes tdd3{0%{transform:translate(0,0) scale(1.05)}25%{transform:translate(40vw,-14vh) scale(.92)}50%{transform:translate(14vw,-36vh) scale(1.12)}75%{transform:translate(52vw,-28vh) scale(1)}100%{transform:translate(24vw,-6vh) scale(1.08)}}
+@keyframes tdd4{0%{transform:translate(0,0)}25%{transform:translate(-26vw,16vh)}50%{transform:translate(12vw,-20vh)}75%{transform:translate(-14vw,-6vh)}100%{transform:translate(20vw,14vh)}}
+@keyframes tdd5{0%{transform:translate(0,0) scale(1)}25%{transform:translate(-36vw,-18vh) scale(1.1)}50%{transform:translate(-14vw,-42vh) scale(.9)}75%{transform:translate(-50vw,-8vh) scale(1.05)}100%{transform:translate(-24vw,-30vh) scale(1)}}
+@media (prefers-reduced-motion:reduce){.tdlight i{animation:none!important}}
