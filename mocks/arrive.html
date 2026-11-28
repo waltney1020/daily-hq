@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page Arrival</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--ink:#F6EFE9;--muted:#AFA197;--soft:#DDD0C6;--line:rgba(255,236,220,.11);--peach:#EFBC90;--mint:#86D3B0;--rose:#EE8E86;--f:"Work Sans",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#0A0706;color:var(--ink);font:400 14px var(--f);padding:28px 16px 60px}button{font:inherit;color:inherit;cursor:pointer}
+h1{text-align:center;font-size:20px;font-weight:600;margin:0 0 4px}.lead{text-align:center;color:var(--muted);font-size:13px;margin:0 auto 24px;max-width:760px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,360px));gap:28px;justify-content:center}
+.cap{font-size:13px;font-weight:700;margin:0 0 4px;display:flex;gap:8px;align-items:center}.tag{font-size:10.5px;font-weight:800;background:var(--peach);color:#2A1606;border-radius:6px;padding:2px 7px}.why{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45;min-height:50px}
+.phone{position:relative;height:640px;border-radius:30px;overflow:hidden;background:radial-gradient(120% 60% at 50% 0%,#2A1A12 0%,#140D0A 60%,#0D0907 100%);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 1px var(--line)}
+.pg{position:absolute;inset:0 0 62px;padding:18px 14px;overflow:hidden}
+.dock{position:absolute;left:10px;right:10px;bottom:8px;height:50px;border-radius:18px;background:rgba(20,13,10,.9);box-shadow:inset 0 0 0 1px var(--line);display:flex;z-index:5}
+.dock button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted)}.dock button i{font-style:normal;font-size:16px}.dock button.on{color:var(--peach)}
+.date{font-size:12px;font-weight:600;color:var(--muted)}.hello{font-size:23px;font-weight:700;margin:2px 0 0}
+/* home */
+.hcard{margin-top:16px;height:330px;border-radius:24px;background:linear-gradient(170deg,#3A2A55,#1A1428);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:18px}.hcard b{font-size:24px;line-height:1.15}.hcard small{color:var(--soft)}
+/* money */
+.mbig{margin-top:22px;font-size:40px;font-weight:800}.mbars{display:flex;align-items:flex-end;gap:6px;height:140px;margin-top:20px}.mbars i{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#86D3B0,#3E8A73)}
+/* today */
+.wk{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;padding:5px;border-radius:16px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--line)}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border-radius:12px}.wd small{font-size:9.5px;font-weight:700;color:var(--muted)}.wd.t{background:rgba(239,188,144,.13)}.wd.t small{color:var(--peach)}
+.rg{position:relative;width:32px;height:32px}.rg svg{width:32px;height:32px;transform:rotate(-90deg)}.rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700}
+.hs{margin-top:12px;display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;padding:11px;border-radius:18px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--line)}
+.big{position:relative;width:62px;height:62px}.big svg{width:62px;height:62px;transform:rotate(-90deg)}.big b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:800;color:#EFA98A}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bars span{font-size:10.5px;color:var(--soft)}.bars i{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}.bars i em{display:block;height:100%;border-radius:4px}
+.hb{display:flex;gap:2px;margin-top:14px}.hb span{width:22px;height:22px;border-radius:4px;background:#C9632B;box-shadow:inset 0 0 0 2px #2B140A}.hb span.e{background:#2E211B}
+.gl{display:flex;gap:4px;margin-top:12px}.gl span{flex:1;height:26px;border-radius:4px 4px 8px 8px;border:1.5px solid rgba(143,203,242,.35)}.gl span.f{background:linear-gradient(180deg,#9FD4F7,#5FA8DA)}
+.tt{margin-top:16px;font-size:21px;font-weight:700}.tb{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:8px}.tb i{display:block;width:35%;height:100%;border-radius:4px;background:var(--peach)}
+.task{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13px}.task i{width:16px;height:16px;border-radius:50%;border:1.6px solid rgba(255,255,255,.3)}.task small{color:var(--muted);width:40px;text-align:right;font-size:11px}
+.replay{display:block;margin:10px auto 0;border:0;background:none;color:var(--peach);font-weight:600;font-size:12.5px}
+</style></head><body>
+<h1>Arriving at Today · three animations</h1>
+<p class="lead">Use each phone's dock: go to Home or Money, then tap <b>Today</b> to watch it arrive. All three end in the same place. They differ in how they get there. Reduced-motion settings would skip straight to the end.</p>
+<div class="grid">
+ <div><p class="cap"><span class="tag">A</span>Rings sweep in</p><p class="why">The page fades in while each part rises in a quick wave. The week rings and the body ring draw themselves from empty to your real progress, and the score counts up.</p><div class="phone" id="A"></div><button class="replay" data-r="A">↻ Replay arrival</button></div>
+ <div><p class="cap"><span class="tag">B</span>Slide from where you came</p><p class="why">Today slides in from the side of the tab you left (from the right if you were on Home, from the left if you were on Money), and the old page drifts out the other way. Sections follow a beat behind for depth.</p><div class="phone" id="B"></div><button class="replay" data-r="B">↻ Replay arrival</button></div>
+ <div><p class="cap"><span class="tag">C</span>Grow from the tab</p><p class="why">Like the full pages: Today grows out of the Today button in a circle, then the content settles in. It matches the rest of the app's "grow from what you tapped" feel.</p><div class="phone" id="C"></div><button class="replay" data-r="C">↻ Replay arrival</button></div>
+</div>
+<script>
+const ORDER=["home","today","money"],PCT=[.35,0,0,0,0,0,0],DAYS=[["Sat",28],["Sun",29],["Mon",30],["Tue",1],["Wed",2],["Thu",3],["Fri",4]];
+const ring=(r,p,sw,col)=>{const C=2*Math.PI*r;return`<circle cx="${r+sw}" cy="${r+sw}" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="${sw}"/>${p>0?`<circle class="p" data-p="${p}" data-c="${C}" cx="${r+sw}" cy="${r+sw}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${p*C} ${C}"/>`:""}`};
+const pages={
+ home:`<div class="date">Saturday, November 28</div><div class="hello">Good morning, James</div><div class="hcard"><small>JOURNAL · DREAMS</small><b>Write down last night's dream</b></div>`,
+ money:`<div class="date">Money</div><div class="hello">November</div><div class="mbig">$412.80</div><div class="mbars">${[40,70,30,90,55,20,65].map(h=>`<i style="height:${h}%"></i>`).join("")}</div>`,
+ today:`<div class="date s">Saturday, November 28 · 9:38</div><div class="hello s">Good morning, James</div>
+  <div class="wk s">${DAYS.map(([d,n],i)=>`<div class="wd ${i?"":"t"}"><small>${d}</small><span class="rg"><svg viewBox="0 0 32 32">${ring(13,PCT[i],3,"#EFBC90")}</svg><b>${n}</b></span></div>`).join("")}</div>
+  <div class="hs s"><span class="big"><svg viewBox="0 0 62 62">${ring(26,.35,5,"#EFA98A")}</svg><b class="cnt" data-to="35">35</b></span><div class="bars">${[["💧 Water",.13,"#EE8E86"],["🍗 Fuel",.3,"#EFA98A"],["🙂 Mood",0,"#E9C46A"],["💊 Vitamins",0,"#86D3B0"]].map(([n,v,c])=>`<span>${n}<i><em class="bw" data-w="${v*100}" style="width:${v*100}%;background:${c}"></em></i></span>`).join("")}</div></div>
+  <div class="hb s">${[...Array(10)].map((_,i)=>`<span class="${i>2?"e":""}"></span>`).join("")}</div>
+  <div class="gl s">${[...Array(8)].map((_,i)=>`<span class="${i<1?"f":""}"></span>`).join("")}</div>
+  <div class="tt s">Today</div><div class="tb s"><i></i></div>
+  ${[["6:00","Wake up and review markets"],["6:05","Morning weigh-in"],["6:15","Starter workout"]].map(([t,n])=>`<div class="task s"><small>${t}</small><i></i>${n}</div>`).join("")}`};
+const state={A:"today",B:"today",C:"today"};
+function build(id){const ph=document.getElementById(id);ph.innerHTML=`<div class="pg" data-v="${state[id]}">${pages[state[id]]}</div><div class="dock">${[["home","⌂","Home"],["today","☰","Today"],["money","▭","Money"]].map(([v,i,n])=>`<button data-go="${v}" class="${state[id]===v?"on":""}"><i>${i}</i>${n}</button>`).join("")}</div>`;
+ ph.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>nav(id,b.dataset.go,b))}
+function sweepRings(root,delay=0){root.querySelectorAll("circle.p").forEach((c,i)=>{const p=+c.dataset.p,C=+c.dataset.c;c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${p*C} ${C}`}],{duration:900,delay:delay+i*45,easing:"cubic-bezier(.2,.9,.25,1)",fill:"backwards"})});
+ root.querySelectorAll(".bw").forEach((e,i)=>e.animate([{width:"0%"},{width:e.dataset.w+"%"}],{duration:800,delay:delay+200+i*60,easing:"cubic-bezier(.2,.9,.25,1)",fill:"backwards"}));
+ root.querySelectorAll(".cnt").forEach(e=>{const to=+e.dataset.to,t0=performance.now()+delay;const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/900));e.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};e.textContent="0";requestAnimationFrame(f)})}
+function cascade(root,delay=0,dy=14){[...root.querySelectorAll(".s")].forEach((e,i)=>e.animate([{opacity:0,transform:`translateY(${dy}px)`},{opacity:1,transform:"none"}],{duration:480,delay:delay+i*45,easing:"cubic-bezier(.2,.9,.25,1)",fill:"backwards"}))}
+function nav(id,to,btn){const from=state[id];if(from===to)return;const ph=document.getElementById(id),old=ph.querySelector(".pg");state[id]=to;
+ const nw=document.createElement("div");nw.className="pg";nw.dataset.v=to;nw.innerHTML=pages[to];ph.insertBefore(nw,ph.querySelector(".dock"));ph.querySelectorAll(".dock button").forEach(b=>b.classList.toggle("on",b.dataset.go===to));
+ const done=()=>old.remove();
+ if(id==="A"){old.animate([{opacity:1},{opacity:0}],{duration:180,fill:"forwards"}).onfinish=done;nw.animate([{opacity:0},{opacity:1}],{duration:260});if(to==="today"){cascade(nw,60);sweepRings(nw,150)}}
+ if(id==="B"){const dir=ORDER.indexOf(to)>ORDER.indexOf(from)?1:-1;old.animate([{transform:"none",opacity:1},{transform:`translateX(${-dir*30}%)`,opacity:0}],{duration:420,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"}).onfinish=done;
+  nw.animate([{transform:`translateX(${dir*100}%)`},{transform:"none"}],{duration:480,easing:"cubic-bezier(.32,.72,0,1)"});if(to==="today"){[...nw.querySelectorAll(".s")].forEach((e,i)=>e.animate([{transform:`translateX(${dir*40}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:560,delay:i*30,easing:"cubic-bezier(.2,.9,.25,1)",fill:"backwards"}))}}
+ if(id==="C"){const r=btn.getBoundingClientRect(),p=ph.getBoundingClientRect(),cx=r.left+r.width/2-p.left,cy=r.top+r.height/2-p.top;nw.style.zIndex=2;nw.style.background="radial-gradient(120% 60% at 50% 0%,#2A1A12 0%,#140D0A 60%,#0D0907 100%)";nw.style.inset="0";nw.style.paddingBottom="80px";
+  nw.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(${Math.hypot(p.width,p.height)}px at ${cx}px ${cy}px)`}],{duration:620,easing:"cubic-bezier(.32,.72,0,1)"}).onfinish=done;
+  if(to==="today"){cascade(nw,220,18);sweepRings(nw,300)}}}
+["A","B","C"].forEach(build);
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const id=b.dataset.r;state[id]="home";build(id);setTimeout(()=>{const t=document.querySelector(`#${id} [data-go="today"]`);nav(id,"today",t)},350)});
+setTimeout(()=>document.querySelectorAll("[data-r]").forEach((b,i)=>setTimeout(()=>b.click(),i*300)),500);
+</script></body></html>
