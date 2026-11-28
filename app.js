@@ -418,7 +418,7 @@ function closeRoom(instant){const el=$("troom");if(!el||!el.classList.contains("
  el.animate([{clipPath:"inset(0px 0px 0px 0px round 0px)"},{clipPath:roomClip(r)}],{duration:560,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"}).onfinish=fin;
  setTimeout(fin,700)} // backup: never leave the room stuck on screen if the animation is paused
 function roomCelebrate(){roomFlash("✓","Done","+10 XP",true)}
-function drawRoom(){if(!RO)return;if(RO.kind==="water")return drawWaterRoom();if(RO.kind==="streak")return drawStreakRoom();if(RO.kind==="food")return drawFoodRoom();const {id,k}=RO,t=tasksFor(k).find(x=>x.id===id);if(!t){closeRoom(true);return}
+function drawRoom(){if(!RO)return;if(RO.kind==="water")return drawWaterRoom();if(RO.kind==="streak")return drawStreakRoom();if(RO.kind==="food")return drawFoodRoom();if(RO.kind==="health")return drawHealthRoom();const {id,k}=RO,t=tasksFor(k).find(x=>x.id===id);if(!t){closeRoom(true);return}
  const dd=dayData(k),steps=stepList(k,t),sk=stepKey(k,t),s=(dd.steps||{})[sk]||{},n=stepsDone(k,t),total=steps.length,isDone=!!dd.done[id],pct=isDone?100:total?Math.round(n/total*100):0,RC=94.25;
  const adh=t.g==="Hair care"?{...adherence(x=>x.g==="Hair care",S.hairStart),label:"Hair routine",target:" Target 85–100%."}:isSkin(t)?{...adherence(isSkin,S.skinStart),label:"Skin routines",target:""}:t.main?{...adherence(x=>!!x.main,S.fitStart),label:"Main workouts",target:" Target: 5 a week."}:null;
  const lr=t.link&&ROLE_LABEL[t.link]?recipeFor(t.link,k):null,phase=phaseFor(t,k)||(lr?[0,0,"Week "+mealWeek(k)+" · "+MENU_THEMES[mealWeek(k)-1]+": "+lr.name]:null),minDone=dd.minDone&&dd.minDone[id];
@@ -875,30 +875,52 @@ function timeChips(cur){const m=tmin(cur||"");const list=m<9998?[m-30,m,m+30].ma
 function bindTimeChips(root,sel){const inp=root.querySelector(sel),g=root.querySelector(".tchips");if(!g||!inp)return;
  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));inp.value=b.dataset.v});
  inp.addEventListener("input",()=>g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.v===inp.value.trim())))}
+// Edit task reads like a sentence ("Weekdays at 6:00 AM, in my morning list"): tap a highlighted part to change it.
+// Live preview of the row as it'll look on Today, steps as an editable list, and switches for heads-up and optional.
+const WHEN_OPTS=[["daily","Every day"],["wkd","Weekdays"],["wke","Weekends"],["days","Certain days…"],["once","Today only"]];
 function editTask(id){const k=dkey(),r=S.routine.find(x=>x.id===id),ex=dayData(k).extra.find(x=>x.id===id),t=r||ex;if(!t)return;
- const weekly=!!(r&&r.dow&&r.dow.length&&r.dow.length<7),sel=new Set(weekly?r.dow:[dowOf(k)]);
- openSheet(`<h2>Edit task</h2><p class="desc">${r?(weekly?"Repeats on "+esc(repLabel(r))+".":"Part of your daily routine."):"Today only."}</p>
- <div class="field"><label for="t-t">Task</label><input id="t-t" value="${esc(t.t)}" autocomplete="off"></div>
- <div class="field"><label>Part of the day</label>${opts("g",GROUPS.map(x=>[x,x,GICON[x]||"•"]),t.g||"Anytime","tiles g3")}</div>
- <div class="field"><label for="t-time">Time</label>${timeChips(t.time)}<input id="t-time" value="${esc(t.time||"")}" placeholder="Or type a time, like 6:30 AM" autocomplete="off"></div>
- <div class="field"><label>Repeat</label>${opts("rep",[["daily","Every day"],["weekly","Certain days"],["once","Today only"]],r?(weekly?"weekly":"daily"):"once")}</div>
- <div class="field" id="t-days" ${weekly?"":"hidden"}><div class="opts days dots">${DOW.map((d,i)=>`<button type="button" data-d="${i}" class="${sel.has(i)?"on":""}" aria-label="${d}">${d[0]}</button>`).join("")}</div><span class="hint" id="t-dayh"></span></div>
- <button type="button" class="tog ${t.optional?"on":""}" id="t-opt" aria-pressed="${!!t.optional}"><span>Optional<small>Doesn't count toward your streak</small></span><i></i></button>
- <div class="field" id="t-stepsf" ${(t.steps||[]).length?"":"hidden"}><label for="t-steps">Checklist steps · one per line</label><textarea id="t-steps" style="min-height:110px" placeholder="Wash with shampoo&#10;Apply conditioner">${esc((t.steps||[]).join("\n"))}</textarea></div>
- <div class="field" id="t-notef" ${t.note?"":"hidden"}><label for="t-note">Note</label><textarea id="t-note" style="min-height:70px">${esc(t.note||"")}</textarea></div>
- <div class="addrow">${(t.steps||[]).length?"":`<button type="button" class="addl" data-show="t-stepsf">+ Checklist steps</button>`}${t.note?"":`<button type="button" class="addl" data-show="t-notef">+ Note</button>`}</div>
- <div class="btns"><button class="action p" id="t-save">Save</button><button class="action danger" id="t-del">${r?"Remove from routine":"Delete"}</button></div>`,
- root=>{bindOpts(root,(n,v)=>{if(n==="rep")root.querySelector("#t-days").hidden=v!=="weekly"});
-  const dayH=()=>{const on=[...root.querySelectorAll(".days button.on")].map(b=>+b.dataset.d),h=root.querySelector("#t-dayh");h.textContent=on.length===7?"Every day":on.length===5&&!on.includes(0)&&!on.includes(6)?"Weekdays":on.length===2&&on.includes(0)&&on.includes(6)?"Weekends":on.length?on.length+(on.length===1?" day":" days")+" a week":"Pick at least one day"};dayH();
-  root.querySelectorAll(".days button").forEach(b=>b.onclick=()=>{b.classList.toggle("on");dayH()});
-  bindTimeChips(root,"#t-time");const og=root.querySelector("#t-opt");og.onclick=()=>{og.classList.toggle("on");og.setAttribute("aria-pressed",og.classList.contains("on"))};
-  root.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const f=root.querySelector("#"+b.dataset.show);f.hidden=false;b.remove();const ta=f.querySelector("textarea");if(ta)ta.focus()});
-  root.querySelector("#t-save").onclick=()=>{const nt={...t,id:t.id,t:root.querySelector("#t-t").value.trim()||t.t,time:root.querySelector("#t-time").value.trim(),g:optVal(root,"g")};const rep=optVal(root,"rep");
-   for(const f of ["dow","steps","note","optional","rep"])delete nt[f];
-   const steps=root.querySelector("#t-steps").value.split("\n").map(x=>x.trim()).filter(Boolean),note=root.querySelector("#t-note").value.trim();if(steps.length)nt.steps=steps;if(note)nt.note=note;if(root.querySelector("#t-opt").classList.contains("on"))nt.optional=true;
-   const days=[...root.querySelectorAll(".days button.on")].map(b=>+b.dataset.d);if(rep==="weekly"){if(!days.length){toast("Pick at least one day");return}if(days.length<7)nt.dow=days}
-   S.routine=S.routine.filter(x=>x.id!==id);const dd=dayData(k);dd.extra=dd.extra.filter(x=>x.id!==id);if(rep==="once")dd.extra.push(nt);else S.routine.push(nt);save();closeSheet();renderToday();renderWeek();renderCards();toast("Task saved")};
-  root.querySelector("#t-del").onclick=()=>{S.routine=S.routine.filter(x=>x.id!==id);const dd=dayData(k);dd.extra=dd.extra.filter(x=>x.id!==id);delete dd.done[id];save();closeSheet();renderToday();renderWeek();renderCards();toast("Task removed")}})}
+ const weekly=!!(r&&r.dow&&r.dow.length&&r.dow.length<7);
+ const st={name:t.t,time:t.time||"",g:t.g||"Anytime",rep:r?(weekly?"weekly":"daily"):"once",days:new Set(weekly?r.dow:[dowOf(k)]),steps:[...(t.steps||[])],note:t.note||"",opt:!!t.optional,pre:!!t.pre,open:"",noteOpen:!!t.note};
+ const sameSet=(a,b)=>a.size===b.length&&b.every(x=>a.has(x));
+ const whenLab=()=>st.rep==="once"?"Today only":st.rep==="daily"?"Every day":sameSet(st.days,[1,2,3,4,5])?"Weekdays":sameSet(st.days,[0,6])?"Weekends":st.days.size===1?DOWL[[...st.days][0]]:[...st.days].sort().map(d=>DOW[d]).join(" · ");
+ const whenKey=()=>st.rep==="once"?"once":st.rep==="daily"?"daily":sameSet(st.days,[1,2,3,4,5])?"wkd":sameSet(st.days,[0,6])?"wke":"days";
+ const u=(o,v)=>`<button type="button" class="tsw ${st.open===o?"on":""}" data-o="${o}">${esc(v)}</button>`;
+ const panel=()=>{if(st.open==="when")return`<div class="tpick"><div class="opts tiles g3">${WHEN_OPTS.map(([v,l])=>`<button type="button" data-wh="${v}" class="${whenKey()===v?"on":""}">${l}</button>`).join("")}</div>
+   ${st.rep==="weekly"?`<div class="opts days dots" style="margin-top:10px">${DOW.map((d,i)=>`<button type="button" data-d="${i}" class="${st.days.has(i)?"on":""}" aria-label="${d}">${d[0]}</button>`).join("")}</div>`:""}</div>`;
+  if(st.open==="time")return`<div class="tpick">${timeChips(st.time)}<input id="t-time" value="${esc(st.time)}" placeholder="Or type a time, like 6:30 AM" autocomplete="off"></div>`;
+  if(st.open==="part")return`<div class="tpick"><div class="opts tiles g3">${GROUPS.map(x=>`<button type="button" data-pt="${esc(x)}" class="${st.g===x?"on":""}"><i aria-hidden="true">${GICON[x]||"•"}</i>${esc(x)}</button>`).join("")}</div></div>`;return""};
+ const body=()=>`<input class="tname" id="t-t" value="${esc(st.name)}" aria-label="Task name" autocomplete="off">
+  <div class="tsent">${u("when",whenLab())} ${st.time?"at":"at"} ${u("time",st.time||"any time")},<br>in my ${u("part",st.g.toLowerCase())} list.</div>${panel()}
+  <div class="lflab">Looks like this on Today</div><div class="tprev"><span class="tm">${st.time?esc(st.time.replace(/ ?([AP]M)/i,(m,a)=>a.toLowerCase())):"—"}</span><span class="ck"></span><span><b>${esc(st.name||"Untitled task")}</b><small>${[st.steps.length?"0/"+st.steps.length+" steps":"",st.opt?"optional":"",GICON[st.g]+" "+st.g].filter(Boolean).join(" · ")}</small></span></div>
+  <div class="lflab">Steps<b>${st.steps.length?"tap ↑ to move up":"optional"}</b></div><div class="tsteps">${st.steps.map((x,i)=>`<div class="tst"><span class="n">${i+1}</span><input value="${esc(x)}" data-si="${i}" aria-label="Step ${i+1}"><button type="button" data-up="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button type="button" data-rm="${i}" aria-label="Remove step">×</button></div>`).join("")}</div>
+  <div class="taddst"><input id="t-ns" placeholder="Add a step" autocomplete="off"><button type="button" id="t-ad">Add</button></div>
+  ${st.noteOpen?`<div class="field"><label for="t-note">Note</label><textarea id="t-note" style="min-height:70px">${esc(st.note)}</textarea></div>`:`<button type="button" class="addl" id="t-nb">+ Note</button>`}
+  <button type="button" class="tog ${st.pre?"on":""}" data-tg="pre"><span>Heads-up 10 min before<small>${st.time?"Buzz at "+esc(fmtMin(tmin(st.time)-10)):"Needs a time"}</small></span><i></i></button>
+  <button type="button" class="tog ${st.opt?"on":""}" data-tg="opt"><span>Optional<small>Won't break your streak</small></span><i></i></button>`;
+ openSheet(`<h2>Edit task</h2><div id="t-b">${body()}</div><div class="btns"><button class="action p" id="t-save">Save</button><button class="action danger" id="t-del">${r?"Remove from routine":"Delete"}</button></div>`,root=>{
+  const box=root.querySelector("#t-b");
+  const keep=()=>{const n=box.querySelector("#t-t");if(n)st.name=n.value;box.querySelectorAll("[data-si]").forEach(i=>st.steps[+i.dataset.si]=i.value);const nt=box.querySelector("#t-note");if(nt)st.note=nt.value;const ti=box.querySelector("#t-time");if(ti)st.time=ti.value.trim()};
+  const paint=()=>{const y=root.scrollTop;box.innerHTML=body();root.scrollTop=y;bind()};
+  const bind=()=>{box.querySelector("#t-t").oninput=e=>{st.name=e.target.value;const b=box.querySelector(".tprev b");if(b)b.textContent=st.name||"Untitled task"};
+   box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{keep();st.open=st.open===b.dataset.o?"":b.dataset.o;paint()});
+   box.querySelectorAll("[data-wh]").forEach(b=>b.onclick=()=>{keep();const v=b.dataset.wh;if(v==="daily")st.rep="daily";if(v==="once")st.rep="once";if(v==="wkd"){st.rep="weekly";st.days=new Set([1,2,3,4,5])}if(v==="wke"){st.rep="weekly";st.days=new Set([0,6])}if(v==="days"){st.rep="weekly";if(!st.days.size)st.days.add(dowOf(k))}if(v!=="days")st.open="";paint()});
+   box.querySelectorAll(".tpick [data-d]").forEach(b=>b.onclick=()=>{keep();const d=+b.dataset.d;st.days.has(d)?st.days.delete(d):st.days.add(d);if(st.days.size===7)st.rep="daily";paint()});
+   box.querySelectorAll(".tpick [data-pt]").forEach(b=>b.onclick=()=>{keep();st.g=b.dataset.pt;st.open="";paint()});
+   const tc=box.querySelector(".tchips");if(tc)tc.querySelectorAll("button").forEach(b=>b.onclick=()=>{keep();st.time=b.dataset.v;st.open="";paint()});
+   const ti=box.querySelector("#t-time");if(ti){ti.onchange=()=>{keep();paint()};ti.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();keep();st.open="";paint()}}}
+   box.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{keep();const i=+b.dataset.up;if(i>0){[st.steps[i-1],st.steps[i]]=[st.steps[i],st.steps[i-1]];paint()}});
+   box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{keep();st.steps.splice(+b.dataset.rm,1);paint()});
+   const add=()=>{keep();const n=box.querySelector("#t-ns"),v=n.value.trim();if(!v)return;st.steps.push(v);paint();const n2=box.querySelector("#t-ns");if(n2)n2.focus()};
+   box.querySelector("#t-ad").onclick=add;box.querySelector("#t-ns").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
+   const nb=box.querySelector("#t-nb");if(nb)nb.onclick=()=>{keep();st.noteOpen=true;paint();const ta=box.querySelector("#t-note");if(ta)ta.focus()};
+   box.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{keep();st[b.dataset.tg]=!st[b.dataset.tg];paint()})};
+  bind();
+  root.querySelector("#t-save").onclick=()=>{keep();if(st.time&&tmin(st.time)>=9998){toast("Use a time like 6:30 AM");st.open="time";paint();return}
+   const nt={...t,id:t.id,t:st.name.trim()||t.t,time:st.time,g:st.g};for(const f of ["dow","steps","note","optional","rep","pre"])delete nt[f];
+   const steps=st.steps.map(x=>x.trim()).filter(Boolean);if(steps.length)nt.steps=steps;if(st.note.trim())nt.note=st.note.trim();if(st.opt)nt.optional=true;if(st.pre&&st.time)nt.pre=10;
+   if(st.rep==="weekly"){if(!st.days.size){toast("Pick at least one day");return}if(st.days.size<7)nt.dow=[...st.days].sort()}
+   S.routine=S.routine.filter(x=>x.id!==id);const dd=dayData(k);dd.extra=dd.extra.filter(x=>x.id!==id);if(st.rep==="once")dd.extra.push(nt);else S.routine.push(nt);save();closeSheet();renderToday();renderWeek();renderCards();scheduleSoon();toast("Task saved")};
+  root.querySelector("#t-del").onclick=()=>{const b=root.querySelector("#t-del");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to remove";return}S.routine=S.routine.filter(x=>x.id!==id);const dd=dayData(k);dd.extra=dd.extra.filter(x=>x.id!==id);delete dd.done[id];save();closeSheet();renderToday();renderWeek();renderCards();toast("Task removed")}})}
 $("addf").onsubmit=e=>{e.preventDefault();const v=$("nt").value.trim();if(!v)return;const rep=$("rep").value,wd=dowOf(dkey()),t={id:uid(),t:v,time:"",g:rep==="weekly"?"Weekly":"Anytime"};
  if(rep==="once")dayData(dkey()).extra.push(t);else{if(rep==="weekly")t.dow=[wd];S.routine.push(t)}
  const dd=dayData(dkey());dd.complete=isComplete(dkey());$("nt").value="";save();renderToday();renderWeek();renderCards();toast(rep==="daily"?"Added to your routine":rep==="weekly"?"Added for every "+DOWL[wd].slice(0,-1):"Added for today")};
@@ -1095,7 +1117,7 @@ function buildNotifs(){const N=nset(),out=[],now=Date.now()+5000;
    if(N.start&&start>now&&t.st!=="pre")out.push({id:nid(k+t.id+"s"),title:"Now: "+t.t,body:`${t.time}${steps}.${nx?` Up next: ${nx.t} at ${nx.time}.`:" Last timed task today."}`,schedule:{at:start,allowWhileIdle:true},channelId:"tasks",actionTypeId:"TASK",extra});
    const PRE=t.pre||N.pre;if(PRE>0){const pre=atDate(k,t.T-PRE);if(pre>now&&t.st!=="pre")out.push({id:nid(k+t.id+"p"),title:`In ${PRE} min: ${t.t}`,body:`Starts at ${t.time}${steps}.`,schedule:{at:pre,allowWhileIdle:true},channelId:"tasks",actionTypeId:"TASK",extra})}
    const dl=atDate(k,t.dl);if(N.missed&&!t.optional&&t.st!=="pre"&&dl>now)out.push({id:nid(k+t.id+"m"),title:"Missed: "+t.t,body:`Planned for ${t.time}. Tap Done if you did it, or check it off late in Today.`,schedule:{at:dl,allowWhileIdle:true},channelId:"missed",actionTypeId:"MISSED",extra})}
-  if(i===0&&typeof foodNotifs==="function")out.push(...foodNotifs(now));
+  if(i===0&&typeof foodNotifs==="function")out.push(...foodNotifs(now));if(i===0&&typeof vitNotifs==="function")out.push(...vitNotifs(now));
   if(N.water&&!(i===0&&waterToday()>=W().goal)){for(let m=tmin(W().start);m<=tmin(W().end);m+=W().every){const at=atDate(k,m);if(at>now)out.push({id:nid(k+"w"+m),title:"💧 Time for water",body:`Log ${W().step} ml. Goal ${fmtL(W().goal)} today.`,schedule:{at,allowWhileIdle:true},channelId:"water",actionTypeId:"WATER",extra:{k,kind:"water"}})}}}
  out.sort((a,b)=>a.schedule.at-b.schedule.at);return out.slice(0,400)}
 async function scheduleNative(){if(!LN)return;try{const list=buildNotifs();const p=await LN.getPending();
@@ -1110,6 +1132,7 @@ async function nativeInit(){if(!LN)return;try{
  nativeReady=true;await scheduleNative()}catch(e){console.warn("native init failed",e)}}
 function handleNotif(ev){const n=ev.notification||{},x=n.extra||{},a=ev.actionId;closeSheet();orbit(false);
  if(x.kind==="food"){go("today");setTimeout(()=>openFood("me"),450);return}
+ if(x.kind==="vit"){go("today");setTimeout(()=>openHealth("vit"),450);return}
  if(x.kind==="water"){if(a==="log")addWater(W().step);else{go("today");openWater()}return}
  if(!x.id)return;const dd=dayData(x.k),t=tasksFor(x.k).find(y=>y.id===x.id);
  if(a==="done"){if(!dd.done[x.id])toggleTask(x.id,null,x.k);go("today");toast("Checked off: "+(t?t.t:"task"));return}
@@ -2196,16 +2219,199 @@ $("qlog").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.datas
  if(q==="task"){go("today");setTimeout(()=>{$("nt").scrollIntoView({block:"center"});$("nt").focus()},350)}
  if(q==="puff"){const X=SM();if(X.active){X.active.puffs++;save();toast(`Puff logged · ${X.active.puffs} this session`)}else{startSmoke(S.ui.smokeLimit??5);SM().active.puffs=1;save()}go("smoke")}
  if(q==="calm")openCalm()});
+/* ================= Health · "Human OS" =================
+   One page that reads everything already logged (water, food and the hunger bar, main workouts, smoke sessions,
+   weight) plus two new logs: quick mood check-ins and vitamins. Each body system gets a 0–100 score that moves
+   with your logs, drawn on an original body figure. Not medical advice: it mirrors habits, nothing more. */
+const HL=()=>{const h=S.health||(S.health={});h.moods=h.moods||[];h.vit=h.vit||{list:[],log:{},remind:true,times:{Morning:"8:00 AM",Evening:"9:30 PM"}};h.vit.list=h.vit.list||[];h.vit.log=h.vit.log||{};h.vit.times=h.vit.times||{Morning:"8:00 AM",Evening:"9:30 PM"};if(h.vit.remind===undefined)h.vit.remind=true;return h};
+const MFACE=["😞","😕","😐","🙂","😄"],MNAME=["Low","Meh","Okay","Good","Great"],ENAME=["Drained","Low","Okay","Good","Wired"];
+const HCOL=v=>v>=75?"#86D3B0":v>=50?"#E9C46A":v>=30?"#EFA98A":"#EE8E86";
+const hclamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+// every mood reading for a day: quick check-ins (1–5) plus Emotions journal entries (stored 0–4)
+function moodsOn(k){const h=HL(),c=h.moods.filter(m=>dkey(new Date(m.ts))===k).map(m=>({m:m.m,en:m.en,ts:m.ts}));
+ (S.journal.emotions||[]).filter(e=>e.mood!==null&&e.mood!==undefined&&dkey(new Date(e.ts))===k).forEach(e=>c.push({m:+e.mood+1,en:null,ts:e.ts}));return c}
+const avgOf=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+function dayFacts(k){const sm=SM().sessions.filter(s=>dkey(new Date(s.start))===k),w=(waterLog(k)||[]).reduce((s,x)=>s+(+x.ml||+x||0),0),dd=S.days[k]||{done:{}};
+ const main=tasksFor(k).filter(t=>t.main),wo=main.filter(t=>dd.done&&dd.done[t.id]).length,cardio=tasksFor(k).filter(t=>/walk|cardio|run\b|bike/i.test(t.t)&&dd.done&&dd.done[t.id]).length;
+ const ms=moodsOn(k);return{smoke:sm.length,puffs:sm.reduce((s,x)=>s+(x.puffs||0),0),water:w,workout:wo,cardio,mood:avgOf(ms.map(x=>x.m)),energy:avgOf(ms.filter(x=>x.en).map(x=>x.en)),kcal:foodTotals(k).kcal}}
+function vitToday(k=dkey()){const V=HL().vit,log=V.log[k]||{};return{total:V.list.length,taken:V.list.filter(v=>log[v.id]).length,log}}
+function healthSystems(){const k=dkey(),f=dayFacts(k),wg=W().goal,now=Date.now(),X=SM();
+ const last=X.sessions.length?Math.max(...X.sessions.map(s=>s.end||s.start)):0,hrsClean=last?(now-last)/36e5:48;
+ let wk=0,wo7=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const ff=i?dayFacts(dkey(d)):f;wk+=ff.puffs;wo7+=ff.workout}
+ const hyd=hclamp(f.water/wg*100),fuel=hclamp(hungerLevel()/20*60+Math.min(1,f.kcal/FO().goal.kcal)*40);
+ const muscle=hclamp(Math.min(1,wo7/5)*75+(f.workout?25:0));
+ const lungs=hclamp(100-Math.max(0,f.smoke*10+f.puffs*1.5-hrsClean*3)-Math.min(25,wk/7*2));
+ const heart=hclamp(lungs*.4+hyd*.3+(f.cardio||f.workout?100:muscle)*.3);
+ const recent=[];for(let i=0;i<3&&!recent.length;i++){const d=new Date();d.setDate(d.getDate()-i);recent.push(...moodsOn(dkey(d)))}
+ const mAvg=avgOf(recent.map(x=>x.m)),eAvg=avgOf(recent.filter(x=>x.en).map(x=>x.en));
+ const mind=mAvg===null?null:hclamp(((mAvg-1)/4*70)+((eAvg??3)-1)/4*30);
+ const vt=vitToday(),vit=vt.total?hclamp(vt.taken/vt.total*100):null;
+ const wl=(f.water/1000).toFixed(1).replace(".0",""),mealsN=eatLog(k).length;
+ return[
+  {k:"hyd",i:"💧",n:"Hydration",v:hyd,d:`${wl} of ${(wg/1000).toFixed(1).replace(".0","")} L`},
+  {k:"fuel",i:"🍗",n:"Fuel",v:fuel,d:`${f.kcal.toLocaleString()} kcal · ${mealsN} logged`},
+  {k:"mus",i:"💪",n:"Muscle",v:muscle,d:`${f.workout?"Worked out today · ":""}${wo7} workout${wo7===1?"":"s"} this week`},
+  {k:"lung",i:"🫁",n:"Lungs",v:lungs,d:f.smoke?`${f.smoke} session${f.smoke>1?"s":""} · ${f.puffs} puffs today`:last?`Smoke-free ${hrsClean<48?Math.floor(hrsClean)+" h":Math.floor(hrsClean/24)+" days"}`:"Clear"},
+  {k:"heart",i:"❤️",n:"Heart",v:heart,d:"Lungs, water and movement"},
+  {k:"mind",i:"🧠",n:"Mind",v:mind,d:mAvg===null?"Check in to light this up":`Mood ${MNAME[Math.round(mAvg)-1]}${eAvg?" · energy "+ENAME[Math.round(eAvg)-1].toLowerCase():""}`},
+  {k:"vit",i:"💊",n:"Vitamins",v:vit,d:vt.total?`${vt.taken} of ${vt.total} taken`:"Add your vitamins to track them"}]}
+function healthScore(sy=healthSystems()){const v=sy.filter(s=>s.v!==null);return v.length?Math.round(avgOf(v.map(s=>s.v))):0}
+// original body figure: muscles tint arms/legs, the torso fills with water, organs glow by their score
+function bodySvg(sy){const g=Object.fromEntries(sy.map(s=>[s.k,s.v===null?40:s.v])),off=s=>sy.find(x=>x.k===s).v===null,wl=Math.min(1,g.hyd/100),glow=v=>`drop-shadow(0 0 ${3+v/14}px ${HCOL(v)})`,mo=.16+g.mus/170;
+ const lim=(d)=>`<path d="${d}" fill="${HCOL(g.mus)}" opacity="${mo.toFixed(2)}"/>`;
+ return`<svg class="hbody" viewBox="0 0 150 270" role="img" aria-label="Body, score ${healthScore(sy)}">
+ <defs><clipPath id="hbt"><path d="M48 70 Q75 62 102 70 L106 150 Q75 162 44 150Z"/></clipPath><linearGradient id="hbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD4F7" stop-opacity=".5"/><stop offset="1" stop-color="#4A8FC4" stop-opacity=".72"/></linearGradient></defs>
+ <g fill="#2A1D15" stroke="rgba(255,236,220,.2)" stroke-width="1.2"><circle cx="75" cy="34" r="20"/><path d="M68 52h14v12H68z"/><path d="M48 70 Q75 62 102 70 L106 150 Q75 162 44 150Z"/>
+  <path d="M48 72 Q34 78 30 100 L24 150 Q22 158 30 158 L36 112 Q40 92 50 88Z"/><path d="M102 72 Q116 78 120 100 L126 150 Q128 158 120 158 L114 112 Q110 92 100 88Z"/><path d="M50 154 Q60 160 72 158 L70 250 Q66 258 58 254 Z"/><path d="M100 154 Q90 160 78 158 L80 250 Q84 258 92 254 Z"/></g>
+ ${lim("M48 72 Q34 78 30 100 L24 150 Q22 158 30 158 L36 112 Q40 92 50 88Z")}${lim("M102 72 Q116 78 120 100 L126 150 Q128 158 120 158 L114 112 Q110 92 100 88Z")}${lim("M50 154 Q60 160 72 158 L70 250 Q66 258 58 254 Z")}${lim("M100 154 Q90 160 78 158 L80 250 Q84 258 92 254 Z")}
+ <rect class="hbwater" clip-path="url(#hbt)" x="40" y="${(160-wl*96).toFixed(1)}" width="70" height="${(wl*96+4).toFixed(1)}" fill="url(#hbw)"/>
+ <circle cx="75" cy="30" r="9" fill="${off("mind")?"#4A3A30":HCOL(g.mind)}" opacity=".88" style="filter:${off("mind")?"none":glow(g.mind)}"/>
+ <ellipse cx="64" cy="94" rx="9" ry="15" fill="${HCOL(g.lung)}" opacity=".8" style="filter:${glow(g.lung)}"/><ellipse cx="86" cy="94" rx="9" ry="15" fill="${HCOL(g.lung)}" opacity=".8" style="filter:${glow(g.lung)}"/>
+ <path d="M75 104 c-6 -7 -14 -2 -10 5 l10 9 l10 -9 c4 -7 -4 -12 -10 -5z" fill="${HCOL(g.heart)}" style="filter:${glow(g.heart)}"/>
+ <ellipse cx="75" cy="132" rx="13" ry="9" fill="${HCOL(g.fuel)}" opacity=".82" style="filter:${glow(g.fuel)}"/>
+ ${off("vit")?"":`<circle cx="118" cy="62" r="8" fill="${HCOL(g.vit)}" opacity=".9" style="filter:${glow(g.vit)}"/><text x="118" y="65.5" font-size="8.5" text-anchor="middle">💊</text>`}
+ ${g.lung<70?`<g fill="#6B5A4E" opacity="${((70-g.lung)/90).toFixed(2)}"><circle cx="58" cy="86" r="3"/><circle cx="90" cy="100" r="2.5"/><circle cx="68" cy="104" r="2"/><circle cx="84" cy="84" r="2"/></g>`:""}</svg>`}
+function healthFeed(){const k=dkey(),f=dayFacts(k),out=[],wg=W().goal,vt=vitToday();
+ if(f.water)out.push(["💧",`Drank ${(f.water/1000).toFixed(1).replace(".0","")} L`,`+${hclamp(f.water/wg*100)} hydration`,1]);
+ eatLog(k).slice().sort((a,b)=>a.ts-b.ts).slice(-3).forEach(e=>out.push(["🍽️",`${e.name}${e.kcal?" · "+e.kcal+" kcal":""}`,"fuel",1]));
+ if(f.workout)out.push(["💪",`${f.workout} workout${f.workout>1?"s":""} done`,"+ muscle, heart",1]);
+ if(f.smoke)out.push(["💨",`${f.smoke} smoke session${f.smoke>1?"s":""} · ${f.puffs} puffs`,"− lungs, heart",0]);
+ if(vt.taken)out.push(["💊",`${vt.taken} vitamin${vt.taken>1?"s":""} taken`,"+ vitamins",1]);
+ moodsOn(k).slice(-2).forEach(m=>out.push([MFACE[m.m-1],`Felt ${MNAME[m.m-1].toLowerCase()}`,"mind",m.m>=3?1:0]));
+ return out}
+function openHealth(tab="body",from){const el=$("troom");if(!el)return;roomGen++;el.getAnimations().forEach(a=>a.cancel());
+ const src=from&&from.getBoundingClientRect?from:null;RO={kind:"health",tab,origin:()=>{const r=src&&src.isConnected&&src.offsetParent!==null&&src.getBoundingClientRect();return r&&r.width&&r.bottom>0&&r.top<innerHeight?r:null}};
+ const P=PAL[3];el.style.setProperty("--acc",P.road[0]);el.style.setProperty("--tbg",P.sky[0]);el.classList.remove("water");
+ const d=Math.min(2,devicePixelRatio||1);paintScene($("trcv"),3,Math.round(Math.min(1800,innerWidth*d)),Math.round(340*d),61);drawRoom();roomShow(RO.origin())}
+function drawHealthRoom(){const R=$("troom"),tab=RO.tab||"body";let body="";
+ if(tab==="body"){const sy=healthSystems(),sc=healthScore(sy),feed=healthFeed(),ws=weightStats(),st=smokeStats();
+  body=`<div class="hbwrap">${bodySvg(sy)}<div><div class="hscore"><b style="color:${HCOL(sc)}">${sc}</b><small>body score today</small></div>
+   <div class="hsys">${sy.map(s=>`<button class="hsy" data-sy="${s.k}"><i aria-hidden="true">${s.i}</i><span class="hbar"><em style="width:${s.v??0}%;background:${s.v===null?"transparent":HCOL(s.v)}"></em></span><b>${s.v===null?"–":s.v}</b><small>${esc(s.n)} · ${esc(s.d)}</small></button>`).join("")}</div></div></div>
+   <div class="hacts"><button data-ha="water">💧 +${W().step} ml</button><button data-ha="eat">🍽️ Ate</button><button data-ha="mood">🙂 Check in</button><button data-ha="vit">💊 Vitamins</button><button data-ha="smoke">💨 Smoke</button></div>
+   <div class="foh4"><span>What moved it today</span></div>${feed.length?`<div class="hfeed">${feed.map(([i,t,e,p])=>`<div><i>${i}</i><span>${esc(t)}</span><small class="${p?"p":"m"}">${esc(e)}</small></div>`).join("")}</div>`:`<p class="trmin">Nothing logged yet today. Water, food, a workout or a check-in will start moving it.</p>`}
+   <div class="foh4"><span>Body</span></div><div class="htwo">
+    <button class="hmini" id="h-wt"><small>Weight${ws&&ws.a7?" · 7-day avg":""}</small><b>${ws?(ws.a7?ws.a7.toFixed(1):ws.last[1])+" lb":"–"}</b><span class="${ws&&ws.tone==="up"?"up":""}">${ws?ws.a7!==null&&ws.p7!==null?((ws.a7-ws.p7)>=0?"▲ ":"▼ ")+Math.abs(ws.a7-ws.p7).toFixed(1)+" lb vs last week":"Log daily for a trend":"Tap to weigh in"}</span></button>
+    <button class="hmini" id="h-sm"><small>Smoke-free</small><b>${st.last?sinceStr(Date.now()-st.last):"–"}</b><span>${st.today.n?st.today.n+" today · "+st.today.p+" puffs":"None today"}</span></button></div>
+   <p class="trmin">Scores mirror your own logs to show patterns. They aren't medical advice.</p>`}
+ if(tab==="mood")body=moodTab();
+ if(tab==="vit")body=vitTab();
+ $("trs").innerHTML=`<div class="trbar"><button class="trib" id="tr-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span class="treb">Health</span><span style="width:44px"></span></div>
+ <div class="trin"><div class="fotitle">${tab==="body"?"Human OS":tab==="mood"?"Mood &amp; energy":"Vitamins"}</div><div class="fotabs" role="tablist">${[["body","Body"],["mood","Mood"],["vit","Vitamins"]].map(([t,n])=>`<button role="tab" data-ht="${t}" class="${t===tab?"on":""}" aria-selected="${t===tab}">${n}</button>`).join("")}</div><div class="fobody">${body}</div></div>`;
+ $("trfoot").innerHTML="";const q=s=>R.querySelector(s);q("#tr-back").onclick=()=>closeRoom();
+ R.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{RO.tab=b.dataset.ht;drawRoom();$("trs").scrollTo({top:Math.min($("trs").scrollTop,170)})});
+ R.querySelectorAll("[data-ha]").forEach(b=>b.onclick=()=>{const a=b.dataset.ha;if(a==="water"){addWater(W().step,b);drawRoom()}if(a==="eat")editMeal();if(a==="mood")checkIn();if(a==="vit"){RO.tab="vit";drawRoom()}if(a==="smoke")editSmoke()});
+ R.querySelectorAll("[data-sy]").forEach(b=>b.onclick=()=>{const s=b.dataset.sy;if(s==="hyd")openWater(b);else if(s==="fuel")openFood("me",b);else if(s==="mind"){RO.tab="mood";drawRoom()}else if(s==="vit"){RO.tab="vit";drawRoom()}else if(s==="lung"){closeRoom(true);go("smoke")}else toast(s==="mus"?"Main workouts this week feed Muscle. Tick them off in Today.":"Heart blends your lungs, water and movement.")});
+ const wt=q("#h-wt");if(wt)wt.onclick=()=>weighSheet();const sm=q("#h-sm");if(sm)sm.onclick=()=>{closeRoom(true);go("smoke")};
+ bindMoodTab(R);bindVitTab(R)}
+/* ---- mood & energy ---- */
+function moodTab(){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dkey(d),ms=moodsOn(k);return{d,k,m:avgOf(ms.map(x=>x.m)),e:avgOf(ms.filter(x=>x.en).map(x=>x.en))}});
+ const W2=300,H=124,X=i=>16+i*(W2-32)/6,Y=v=>H-16-(v-1)/4*(H-38);
+ const path=key=>{const p=days.map((d,i)=>d[key]===null?null:[X(i),Y(d[key])]);let s="",prev=null;p.forEach(q=>{if(!q){prev=null;return}s+=prev?`C${((prev[0]+q[0])/2).toFixed(1)} ${prev[1].toFixed(1)} ${((prev[0]+q[0])/2).toFixed(1)} ${q[1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`:`M${q[0].toFixed(1)} ${q[1].toFixed(1)}`;prev=q});return s};
+ const all30=[];for(let i=0;i<30;i++){const d=new Date();d.setDate(d.getDate()-i);all30.push(...moodsOn(dkey(d)))}const cnt=[0,0,0,0,0];all30.forEach(x=>cnt[x.m-1]++);const mx=Math.max(1,...cnt);
+ const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1),pad=(first.getDay()+6)%7,dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+ const ins=moodInsight(),any=days.some(d=>d.m!==null);
+ return`<button class="hcheck" id="h-ci"><span><b>How are you right now?</b><small>5-second check-in · gets you advice</small></span><em>${MFACE.join("")}</em></button>
+ <div class="foh4"><span>Your frequency · last 7 days</span></div><div class="hcard">${any?`<svg class="hwave" viewBox="0 0 ${W2} ${H}" aria-label="Mood and energy over the last 7 days">${[1,2,3,4,5].map(v=>`<line x1="0" x2="${W2}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.05)"/>`).join("")}
+   <path d="${path("e")}" fill="none" stroke="#EFBC90" stroke-width="2.5" stroke-linecap="round"/><path d="${path("m")}" fill="none" stroke="#B7A3E0" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+   ${days.map((d,i)=>d.m===null?"":`<text x="${X(i)}" y="${Y(d.m)-8}" font-size="12" text-anchor="middle">${MFACE[Math.round(d.m)-1]}</text>`).join("")}
+   ${days.map((d,i)=>`<text x="${X(i)}" y="${H-2}" font-size="9" fill="#AFA197" text-anchor="middle">${d.d.toLocaleDateString([], {weekday:"short"})}</text>`).join("")}</svg>
+   <div class="hleg"><span><i style="background:#EFBC90"></i>Energy</span><span><i style="background:#B7A3E0"></i>Mood</span></div>`:`<p class="trmin" style="margin:0">Check in a few times and your mood and energy wave shows up here.</p>`}</div>
+ ${ins?`<div class="hins"><b>Pattern:</b> ${esc(ins)}</div>`:""}
+ <div class="foh4"><span>How often · last 30 days</span><span>${all30.length} check-in${all30.length===1?"":"s"}</span></div><div class="hcard hfreq">${MNAME.map((n,i)=>`<div><span>${MFACE[i]}</span><span>${n}</span><i><em style="width:${cnt[i]/mx*100}%;background:${["#EE8E86","#EFA98A","#E9C46A","#B8D7A0","#86D3B0"][i]}"></em></i><b>${cnt[i]}</b></div>`).join("")}</div>
+ <div class="foh4"><span>${today.toLocaleDateString([], {month:"long"})}</span></div><div class="hcard"><div class="hcal">${["M","T","W","T","F","S","S"].map(d=>`<span class="h">${d}</span>`).join("")}${"<span></span>".repeat(pad)}${[...Array(dim)].map((_,i)=>{const d=new Date(today.getFullYear(),today.getMonth(),i+1),m=avgOf(moodsOn(dkey(d)).map(x=>x.m));return`<span class="${dkey(d)===dkey()?"t":""}">${m!==null?MFACE[Math.round(m)-1]:d>today?"":`<small>${i+1}</small>`}</span>`}).join("")}</div></div>
+ <p class="trmin">Moods come from check-ins here and from your Emotions journal.</p>`}
+// compares your mood/energy on days with and without a habit; only speaks up with enough days on both sides
+function moodInsight(){const rows=[];for(let i=1;i<=30;i++){const d=new Date();d.setDate(d.getDate()-i);const f=dayFacts(dkey(d));if(f.mood!==null)rows.push(f)}if(rows.length<6)return"";
+ const tests=[["smoke",r=>r.smoke>=2,"on days with 2+ smoke sessions"],["water",r=>r.water<2000,"on days under 2 L of water"],["workout",r=>r.workout>0,"on workout days"],["food",r=>r.kcal<1500,"on days you ate under 1,500 kcal"]];let best=null;
+ for(const[,fn,label]of tests){const a=rows.filter(fn),b=rows.filter(r=>!fn(r));if(a.length<3||b.length<3)continue;const ma=avgOf(a.map(r=>r.mood)),mb=avgOf(b.map(r=>r.mood)),d=ma-mb;if(!best||Math.abs(d)>Math.abs(best.d))best={d,label}}
+ if(!best||Math.abs(best.d)<.4)return"";return`your mood runs about ${Math.abs(best.d).toFixed(1)} step${Math.abs(best.d)>=1.5?"s":""} ${best.d>0?"higher":"lower"} ${best.label}.`}
+function bindMoodTab(R){const c=R.querySelector("#h-ci");if(c)c.onclick=()=>checkIn()}
+/* ---- quick check-in + advice ---- */
+const CI_WHY=["Sleep","Work","Trading","Money","People","Health","Smoking","Food","Nothing specific"];
+const CI_ADV={1:["Rough one. Go easy on yourself.","Low moods pass, and they pass faster when the basics are covered.",["Drink a full glass of water and eat something real","Get 10 minutes outside or near a window","Text one person, even just \"hey\""]],
+ 2:["A bit flat today.","Small wins move the needle fastest.",["Pick one small task and finish it","A 10-minute walk lifts energy for about an hour","Put your phone down for 20 minutes"]],
+ 3:["Steady. That's good.","Use the calm to set up tomorrow.",["Prep tomorrow's first task now","Check your water: are you on pace?"]],
+ 4:["Nice, ride it.","Good days are a great time to do the hard thing.",["Knock out the task you've been avoiding","Note what made today good"]],
+ 5:["Great day! 🎉","Write down what worked so you can repeat it.",["Add a quick journal line about why","Share it with someone"]]};
+const CI_WHYTIP={Sleep:"Low on sleep? Aim for lights-out 30 minutes earlier tonight and keep screens out of bed.",Trading:"After a rough trade, step away 15 minutes before the next one. Don't revenge trade.",Smoking:"Cravings and low moods feed each other. The 2-minute calm screen helps.",Work:"Write down the 3 things stressing you, then pick just one to act on.",Money:"Open Money and look at one number. Facing it is usually lighter than avoiding it.",People:"It's okay to take space. A short walk can reset how you respond.",Health:"Log water and a meal. Basics first, then reassess.",Food:"Haven't eaten in a while? Eat first. Hunger feels a lot like a bad mood."};
+function checkIn(){const st={m:0,why:[],en:3,saved:null};
+ const body=()=>{if(st.saved){const[h,p,l]=CI_ADV[st.m],extra=st.why.filter(w=>CI_WHYTIP[w]).slice(0,2).map(w=>CI_WHYTIP[w]),f=dayFacts(dkey()),wg=W().goal;
+   if(st.en<=2&&f.water<wg*.4)extra.push("Your water is low for this time of day. Even mild dehydration drains energy.");if(st.en<=2&&hungerLevel()<6)extra.push("Your hunger bar is low. Eating something with protein usually lifts energy within the hour.");
+   const lows=HL().moods.slice(-5).filter(x=>x.m<=2).length;
+   return`<div class="ciface">${MFACE[st.m-1]}</div><div class="ciadv"><h4>${esc(h)}</h4><p>${esc(p)}</p><ul>${[...l,...extra].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    ${lows>=3?`<p class="cinote">You've checked in low a few times lately. Talking to someone you trust, or a professional, really helps. You don't have to carry it alone.</p>`:""}
+    <div class="ciacts">${st.m<=2||st.why.includes("Smoking")?`<button type="button" id="ci-calm">🧘 2-min calm</button>`:""}<button type="button" id="ci-jr">📝 Journal it</button></div>`}
+  return`<div class="cifaces">${MFACE.map((e,i)=>`<button type="button" class="ciface-b ${st.m===i+1?"on":""}" data-m="${i+1}" aria-pressed="${st.m===i+1}"><i aria-hidden="true">${e}</i><small>${MNAME[i]}</small></button>`).join("")}</div>
+  ${st.m?`<div class="lflab">What's behind it?<b>optional</b></div><div class="cichips">${CI_WHY.map(w=>`<button type="button" class="${st.why.includes(w)?"on":""}" data-w="${w}">${w}</button>`).join("")}</div>
+  <div class="lflab">Energy<b>${ENAME[st.en-1]}</b></div><div class="dci-batt">${[1,2,3,4,5].map(n=>`<button type="button" data-en="${n}" class="${st.en>=n?"f":""}" style="${st.en>=n?"background:"+DCI_EN[st.en-1]:""}" aria-label="Energy ${n} of 5">${["🪫","","","","⚡"][n-1]||n}</button>`).join("")}</div><div class="dci-bl"><span>Drained</span><span>Wired</span></div>`:`<p class="hint" style="text-align:center;margin-top:14px">Tap the face that fits.</p>`}`};
+ openSheet(`<h2>How are you?</h2><p class="desc">Takes 5 seconds. It feeds your Mood &amp; energy chart.</p><div id="ci-b">${body()}</div><div class="btns"><button class="action p" id="ci-s" disabled>Log it</button></div>`,root=>{
+  const box=root.querySelector("#ci-b"),sv=root.querySelector("#ci-s");
+  const paint=()=>{box.innerHTML=body();sv.disabled=!st.m;sv.textContent=st.saved?"Done":"Log it";bind()};
+  const bind=()=>{box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{st.m=+b.dataset.m;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}paint()});
+   box.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;st.why=st.why.includes(w)?st.why.filter(x=>x!==w):[...st.why,w];paint()});
+   box.querySelectorAll("[data-en]").forEach(b=>b.onclick=()=>{st.en=+b.dataset.en;paint()});
+   const c=box.querySelector("#ci-calm");if(c)c.onclick=()=>{closeSheet();setTimeout(openCalm,450)};
+   const j=box.querySelector("#ci-jr");if(j)j.onclick=()=>{const m=st.m;closeSheet();setTimeout(()=>{if(RO)closeRoom(true);go("journal");S.ui.book="emotions";setTimeout(()=>{editEntry("emotions");const g=$("sheet").querySelector(`.opts[data-name="mood"] [data-v="${m-1}"]`);if(g)g.click()},380)},450)}};
+  bind();
+  sv.onclick=()=>{if(st.saved){closeSheet();return}if(!st.m)return;st.saved={id:uid(),ts:Date.now(),m:st.m,why:[...st.why],en:st.en};HL().moods.push(st.saved);addXP(5);save();if(RO&&RO.kind==="health")setTimeout(()=>drawRoom(),0);
+   root.scrollTo({top:0,behavior:RM?"auto":"smooth"});paint();root.querySelector(".desc").textContent="Logged · +5 XP. Here's what might help."}})}
+/* ---- vitamins ---- */
+const VIT_PRESETS=[["☀️","Vitamin D3","1 softgel","Morning"],["🐟","Omega-3 (fish oil)","1–2 softgels","Morning"],["🟢","Multivitamin","1 tablet","Morning"],["🌙","Magnesium","1 capsule","Evening"],["🔴","Vitamin B12","1 tablet","Morning"],["🍊","Vitamin C","1 tablet","Morning"],["⚪","Zinc","1 tablet","Evening"],["💪","Creatine","5 g in a drink","Morning"]];
+function vitStreak(){const V=HL().vit;if(!V.list.length)return 0;const first=V.list.reduce((m,v)=>v.since&&v.since<m?v.since:m,dkey());let n=0;for(let i=0;i<400;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);if(k<first)break;const l=V.log[k]||{},need=V.list.filter(v=>!v.since||v.since<=k);if(need.length&&need.every(v=>l[v.id]))n++;else if(i)break}return n}
+function vitTab(){const V=HL().vit,k=dkey(),t=vitToday(k),C=2*Math.PI*26,stk=vitStreak();
+ if(!V.list.length)return`<div class="hcard" style="text-align:center;padding:18px 14px"><div style="font-size:34px">💊</div><b style="display:block;margin-top:6px">Start your vitamins</b><p class="trmin" style="margin-top:4px">Tap the ones you take or plan to take. You can change doses and times after.</p></div>
+  <div class="vpre">${VIT_PRESETS.map((p,i)=>`<button data-vp="${i}"><i>${p[0]}</i><b>${esc(p[1])}</b><small>${p[3]}</small></button>`).join("")}</div><button class="fowide" id="v-new">+ Something else</button>
+  <p class="trmin">New to a supplement? Check the dose with a pharmacist or doctor, especially alongside other medication. The app only tracks and reminds.</p>`;
+ const dots=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const l=V.log[dkey(d)]||{};return V.list.every(v=>l[v.id])?"f":V.list.some(v=>l[v.id])?"h":""});
+ return`<div class="hcard vring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="#86D3B0" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(t.taken/t.total*C).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${t.taken} of ${t.total} today</b><small>${stk?stk+"-day streak · all taken":"Take them all to start a streak"}</small><div class="vdots">${dots.map(c=>`<i class="${c}"></i>`).join("")}</div></div></div>
+ ${["Morning","Evening"].map(g=>{const L=V.list.filter(v=>v.g===g);return L.length?`<div class="foh4"><span>${g==="Morning"?"🌅 Morning":"🌙 Evening"}</span><span>${V.remind?"Reminder "+esc(V.times[g]):"No reminder"}</span></div>${L.map(v=>`<div class="vrow"><button class="vic" data-ve="${v.id}" aria-label="Edit ${esc(v.n)}" style="background:${v.c||"#2A2018"}">${esc(v.e||"💊")}</button><span><b>${esc(v.n)}</b><small>${esc(v.dose||"")}${v.food?" · with food":""}</small></span><button class="vtake ${t.log[v.id]?"on":""}" data-vt="${v.id}" aria-pressed="${!!t.log[v.id]}">${t.log[v.id]?"✓ "+timeStr(t.log[v.id]):"Take"}</button></div>`).join("")}`:""}).join("")}
+ <div class="fotwo"><button class="fowide" id="v-new">+ Add a vitamin</button><button class="fowide" id="v-rem">${V.remind?"🔔 Reminders on":"🔕 Reminders off"}</button></div>
+ <p class="trmin">Check doses with a pharmacist or doctor before starting something new. The app only tracks and reminds.</p>`}
+function bindVitTab(R){const V=HL().vit,k=dkey();
+ R.querySelectorAll("[data-vt]").forEach(b=>b.onclick=()=>{const l=V.log[k]||(V.log[k]={}),id=b.dataset.vt;if(l[id])delete l[id];else{l[id]=Date.now();try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}const t=vitToday(k);if(t.taken===t.total){earnOnce&&earnOnce(10,"Took all your vitamins","vit:"+k);toast("All vitamins taken 💊")}}save();drawRoom();scheduleSoon()});
+ R.querySelectorAll("[data-vp]").forEach(b=>b.onclick=()=>{const p=VIT_PRESETS[+b.dataset.vp];editVit(null,{e:p[0],n:p[1],dose:p[2],g:p[3]})});
+ R.querySelectorAll("[data-ve]").forEach(b=>b.onclick=()=>editVit(b.dataset.ve));
+ const nw=R.querySelector("#v-new");if(nw)nw.onclick=()=>editVit();const rm=R.querySelector("#v-rem");if(rm)rm.onclick=()=>vitRemindSheet()}
+function editVit(id,preset={}){const V=HL().vit,isNew=!id,v=isNew?{id:uid(),e:"💊",n:"",dose:"",g:"Morning",food:true,since:dkey(),...preset}:V.list.find(x=>x.id===id);if(!v)return;
+ const EMO=["💊","☀️","🐟","🟢","🌙","🔴","🍊","⚪","💪","🧪"];
+ openSheet(`<h2>${isNew?"Add a vitamin":"Edit vitamin"}</h2><p class="desc">Check the dose with a pharmacist or doctor if it's new to you.</p>
+ <div class="field"><label>Icon</label>${opts("ve",EMO.map(e=>[e,"",e]),v.e,"tiles vemo")}</div>
+ <div class="field"><label for="v-n">Name</label><input id="v-n" value="${esc(v.n)}" placeholder="Vitamin D3" autocomplete="off"></div>
+ <div class="field"><label for="v-d">Dose</label><input id="v-d" value="${esc(v.dose||"")}" placeholder="1 softgel, 2,000 IU…" autocomplete="off"></div>
+ <div class="field"><label>When</label>${opts("vg",[["Morning","Morning","🌅"],["Evening","Evening","🌙"]],v.g,"tiles")}</div>
+ <button type="button" class="tog ${v.food?"on":""}" id="v-f"><span>Take with food<small>Shown as a reminder next to it</small></span><i></i></button>
+ <div class="btns"><button class="action p" id="v-s">${isNew?"Add":"Save"}</button>${isNew?"":`<button class="action danger" id="v-x">Remove</button>`}</div>`,root=>{bindOpts(root);
+  const f=root.querySelector("#v-f");f.onclick=()=>f.classList.toggle("on");
+  root.querySelector("#v-s").onclick=()=>{const n=root.querySelector("#v-n").value.trim();if(!n){toast("Give it a name");return}Object.assign(v,{n,dose:root.querySelector("#v-d").value.trim(),e:optVal(root,"ve")||"💊",g:optVal(root,"vg")||"Morning",food:f.classList.contains("on")});
+   if(isNew)V.list.push(v);save();closeSheet();scheduleSoon();if(RO&&RO.kind==="health"){RO.tab="vit";setTimeout(()=>drawRoom(),0)}toast(isNew?n+" added":"Saved")};
+  const x=root.querySelector("#v-x");if(x)x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent="Tap again to remove";return}V.list=V.list.filter(y=>y.id!==v.id);save();closeSheet();scheduleSoon();toast("Removed")}})}
+function vitRemindSheet(){const V=HL().vit;
+ openSheet(`<h2>Vitamin reminders</h2><p class="desc">One buzz per group, only if you haven't taken them yet.</p>
+ <button type="button" class="tog ${V.remind?"on":""}" id="vr-on"><span>Remind me<small>Morning and evening</small></span><i></i></button>
+ <div class="pair"><div class="field"><label for="vr-m">Morning</label><input id="vr-m" value="${esc(V.times.Morning)}"></div><div class="field"><label for="vr-e">Evening</label><input id="vr-e" value="${esc(V.times.Evening)}"></div></div>
+ <div class="btns"><button class="action p" id="vr-s">Save</button></div>`,root=>{const t=root.querySelector("#vr-on");t.onclick=()=>t.classList.toggle("on");
+  root.querySelector("#vr-s").onclick=()=>{const m=root.querySelector("#vr-m").value.trim(),e=root.querySelector("#vr-e").value.trim();if(tmin(m)>=9998||tmin(e)>=9998){toast("Use a time like 8:00 AM");return}V.remind=t.classList.contains("on");V.times={Morning:m,Evening:e};save();closeSheet();scheduleSoon();toast(V.remind?"Vitamin reminders on":"Vitamin reminders off")}})}
+function vitNotifs(now){const V=HL().vit;if(!V.remind||!V.list.length)return[];const out=[];
+ for(let i=0;i<2;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dkey(d),log=V.log[k]||{};
+  for(const g of["Morning","Evening"]){const L=V.list.filter(v=>v.g===g&&!log[v.id]);if(!L.length)continue;const at=atDate(k,tmin(V.times[g]));if(+at<=now)continue;
+   out.push({id:nid(k+"vit"+g),title:`💊 ${g} vitamins`,body:L.map(v=>v.n).join(", ")+(L.some(v=>v.food)?" · with food":""),schedule:{at,allowWhileIdle:true},channelId:"tasks",extra:{k,kind:"vit"}})}}
+ return out}
+
 /* More sheet */
 const SECTIONS=[["trades","Trades","linear-gradient(160deg,#2BB08C,#167A62)","#fff",'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>'],
  ["journal","Journal","linear-gradient(160deg,#E9A46C,#B86E3C)","#fff",'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5"/>'],
  ["food","Food","linear-gradient(160deg,#8DBE45,#5A8424)","#fff",'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2 1.5-3 4-3 7h3"/>'],
- ["smoke","Smoke log","linear-gradient(160deg,#8C80E8,#5A4DB8)","#fff",'<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/>']];
+ ["smoke","Smoke log","linear-gradient(160deg,#8C80E8,#5A4DB8)","#fff",'<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/>'],
+ ["@health","Health","linear-gradient(160deg,#D9667A,#9A3448)","#fff",'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M5 12h3l2-3 3 6 2-3h4"/>'],
+ ["@vit","Vitamins","linear-gradient(160deg,#4FB58A,#257A58)","#fff",'<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10.2 8.2l4.3 6.2"/>']];
+const QUICK=[["checkin","Check in","linear-gradient(160deg,#A48BE8,#6A50C0)","🙂"],["weigh","Weigh-in","linear-gradient(160deg,#7D8C9A,#4E5C69)","⚖️"],["water","Water","linear-gradient(160deg,#5AA8DE,#2D6E9C)","💧"],["calm","Calm","linear-gradient(160deg,#59B394,#2E7D64)","🧘"]];
 function moreSheet(){
  openSheet(`<h2>More</h2><h3 class="rh">Sections</h3><div class="sclist">${SECTIONS.map(([v,n,bg,fg,ic])=>`<button class="scitem" data-go="${v}"><span class="tile sec" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24">${ic}</svg></span>${n}</button>`).join("")}</div>
+ <h3 class="rh">Quick</h3><div class="sclist">${QUICK.map(([q,n,bg,ic])=>`<button class="scitem" data-qk="${q}"><span class="tile sec" style="background:${bg};font-size:22px">${ic}</span>${n}</button>`).join("")}</div>
  <h3 class="rh">Shortcuts</h3><div class="sclist">${SHORTCUTS.map((s,i)=>`<button class="scitem" data-sc="${i}"><span class="tile" style="background:${s.bg};color:${s.fg}">${esc(s.tile)}</span>${esc(s.name)}</button>`).join("")}</div>
  <div class="btns" style="justify-content:center"><button class="link" id="mo-set">Settings</button></div>`,root=>{
-  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.go)});
+  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;closeSheet();if(v[0]==="@")setTimeout(()=>openHealth(v==="@vit"?"vit":"body"),420);else go(v)});
+  root.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{const q=b.dataset.qk;closeSheet();setTimeout(()=>{if(q==="checkin")checkIn();if(q==="weigh")weighSheet();if(q==="water"){go("today");openWater()}if(q==="calm")openCalm()},420)});
   root.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{closeSheet();openShortcut(SHORTCUTS[+b.dataset.sc])});
   root.querySelector("#mo-set").onclick=()=>{closeSheet();aboutSheet()}})}
 
