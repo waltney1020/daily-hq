@@ -451,10 +451,22 @@ function drawRoom(){if(!RO)return;if(RO.kind==="water")return drawWaterRoom();if
  q("#st-all").onclick=e=>{const d2=dayData(k);d2.steps=d2.steps||{};if(d2.done[id]){d2.steps[sk]={};if(d2.minDone)delete d2.minDone[id];toggleTask(id,e.currentTarget);drawRoom()}
   else{d2.steps[sk]=Object.fromEntries(steps.map((_,i)=>[i,true]));toggleTask(id,e.currentTarget);drawRoom();roomCelebrate()}}}
 function streak(){let n=0;const d=new Date();if(!isComplete(dkey(d)))d.setDate(d.getDate()-1);while(S.days[dkey(d)]&&S.days[dkey(d)].complete){n++;d.setDate(d.getDate()-1)}return n}
-function renderWeek(){const w=$("week"),d0=new Date();w.innerHTML="";for(let i=0;i<7;i++){const x=new Date(d0);x.setDate(d0.getDate()+i);const k=dkey(x),dd=S.days[k];const b=document.createElement("button");b.setAttribute("aria-pressed",i==0);
-  const dot=i==0?(isComplete(k)?'<i class="full"></i>':""):(dd&&dd.extra&&dd.extra.length?"<i></i>":"");
-  b.innerHTML=`<span>${x.toLocaleDateString([], {weekday:"short"})}</span><strong>${x.getDate()}</strong>${dot}`;b.onclick=e=>{e.stopPropagation();openDay(k,x,b)};w.appendChild(b)}}
-function openDay(k,x,b){$("week").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));document.querySelector(".dayCard")?.remove();const today=k===dkey();
+// Week strip: each day is a ring that fills with how much of that day's list is done (green when cleared).
+// Re-renders update the rings in place, so ticking a task makes today's ring fill smoothly instead of redrawing.
+const WK_C=2*Math.PI*15;
+function renderWeek(){const w=$("week"),d0=new Date(),keys=[];for(let i=0;i<7;i++){const x=new Date(d0);x.setDate(d0.getDate()+i);keys.push([dkey(x),x])}
+ const same=w.children.length===7&&[...w.children].every((b,i)=>b.dataset.k===keys[i][0]);
+ keys.forEach(([k,x],i)=>{const dd=S.days[k],p=typeof dayProgress==="function"?dayProgress(k):{done:0,total:0,complete:false},pct=p.complete?1:p.total?p.done/p.total:0,extra=i>0&&dd&&dd.extra&&dd.extra.length;
+  const col=pct>=1?"#86D3B0":"#EFBC90",lab=`${x.toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"})}${p.total?`: ${p.done} of ${p.total} done`:""}`;
+  let b=same?w.children[i]:null;
+  if(!b){b=document.createElement("button");b.dataset.k=k;b.className="wkd"+(i===0?" today":"");b.setAttribute("aria-pressed",i===0);
+   b.innerHTML=`<small>${x.toLocaleDateString([], {weekday:"short"})}</small><span class="wkr"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3.5"/><circle class="wkp" cx="19" cy="19" r="15" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 ${WK_C.toFixed(1)}"/>${i===0?`<circle class="wkt" cx="19" cy="19" r="15" fill="none" stroke="#EFBC90" stroke-width="1.2" stroke-dasharray="2 3"/>`:""}</svg><b>${x.getDate()}</b></span><i class="wkx"></i>`;
+   b.onclick=e=>{e.stopPropagation();openDay(k,x,b)}}
+  const pc=b.querySelector(".wkp");pc.setAttribute("stroke",col);pc.style.strokeDasharray=`${(pct*WK_C).toFixed(1)} ${WK_C.toFixed(1)}`;pc.style.opacity=pct>0?1:0;
+  const t=b.querySelector(".wkt");if(t)t.style.opacity=pct>0?0:1;b.classList.toggle("clear",pct>=1);b.querySelector(".wkx").classList.toggle("on",!!extra);b.setAttribute("aria-label",lab);
+  if(!same)w.appendChild(b)});
+}
+function weekEnter(){const w=$("week");if(!w||RM)return;w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");setTimeout(()=>w.classList.remove("enter"),900)}function openDay(k,x,b){$("week").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));document.querySelector(".dayCard")?.remove();const today=k===dkey();
  const c=document.createElement("div");c.className="dayCard";const sr=$("strip").getBoundingClientRect(),br=b.getBoundingClientRect();c.style.left=Math.max(8,Math.min(br.left-sr.left,sr.width-410))+"px";
  const draw=()=>{const list=tasksFor(k),dd=S.days[k]||{done:{}};
   c.innerHTML=`<div class="eyebrow">${today?"Today":"Planned"}</div><h3>${esc(x.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"}))}</h3>
@@ -2142,7 +2154,7 @@ function go(v,o={}){if(v==="food"){if(o.instant){v="today"}else{openFood(S.ui.wh
  document.querySelectorAll("#dock .tb").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(b.dataset.k==="more"&&!["home","today","money"].includes(v))));qlog(false);
  $("crumb").textContent=NAMES[v];setGreet();morphWeek(v==="today",!!o.instant&&weekCompact===null);
  if(v==="home"){renderCards();layout();requestAnimationFrame(fitHome)}else{setAmbient(PALOF[v]);fitHome()}
- document.body.classList.toggle("v-today",v==="today");if(v==="today"){TIP.pool=[];TIP.i=0;setTimeout(()=>tipShow(),500)}else tipStop()
+ document.body.classList.toggle("v-today",v==="today");if(v==="today"||v==="home")weekEnter();if(v==="today"){TIP.pool=[];TIP.i=0;setTimeout(()=>tipShow(),500)}else tipStop()
  if(v==="today")setTimeout(()=>{const d=$("donext");if(!d||!$("p-today").classList.contains("on"))return;const r=d.getBoundingClientRect();if(r.bottom>innerHeight-90)d.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})},450);
  if(v==="trades"){renderTrades();requestAnimationFrame(()=>txCenter(false));txSchedule();if(S.settings.wallet&&Date.now()-S.sync.last>60000)sync(false);if(NATIVE&&cbKey()&&Date.now()-((S.cbsync&&S.cbsync.last)||0)>120000)cbSync(false)}
  if(v==="journal")renderJournal();if(v==="today")renderToday();if(v==="food")renderFood();if(v==="smoke")renderSmoke();if(v==="money")renderMoney();
