@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal Writing Page</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&family=Caveat:wght@500;600&display=swap">
+<style>
+:root{--ink:#F6EFE9;--muted:#AFA197;--soft:#DDD0C6;--line:rgba(255,236,220,.11);--line2:rgba(255,236,220,.2);--peach:#EFBC90;--bc:#9C8BE0;--f:"Work Sans",system-ui,sans-serif;--serif:"Playfair Display",Georgia,serif;--hand:"Caveat",cursive}
+*{box-sizing:border-box}body{margin:0;background:#0A0706;color:var(--ink);font:400 14px var(--f);padding:28px 16px 70px}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}textarea{outline:none}
+h1{text-align:center;font-size:21px;font-weight:600;margin:0 0 4px}.lead{text-align:center;color:var(--muted);font-size:13px;margin:0 auto 26px;max-width:760px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,372px));gap:28px;justify-content:center;align-items:start}
+.cap{font-size:13px;font-weight:700;margin:0 0 4px;display:flex;gap:8px;align-items:center}.tag{font-size:10.5px;font-weight:800;background:var(--peach);color:#2A1606;border-radius:6px;padding:2px 7px}.why{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45;min-height:50px}
+.phone{position:relative;border-radius:30px;overflow:hidden;height:740px;display:flex;flex-direction:column;box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 1px var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}.back{border:0;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);font-size:16px}.top .bk{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}.top .bk i{width:8px;height:8px;border-radius:50%;background:var(--bc)}.top .sv{margin-left:auto;font-size:11px;color:var(--muted)}
+.done{border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:12.5px;background:var(--peach);color:#2A1606}
+/* A · paper */
+#pa{background:#1A120D}
+.pap{flex:1;margin:8px 12px 12px;border-radius:6px 16px 16px 6px;background:#F4EBDD;color:#33261B;position:relative;display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.pap::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:1.5px;background:rgba(220,90,80,.45)}
+.pap::after{content:"";position:absolute;right:22px;top:-6px;width:16px;height:54px;background:var(--bc);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.pap .d{padding:18px 20px 0 42px;font:700 10.5px var(--f);letter-spacing:.12em;text-transform:uppercase;color:#8A7560}
+.pap h3{margin:4px 20px 0 42px;font:italic 600 20px/1.25 var(--serif)}
+.pap textarea{flex:1;border:0;resize:none;margin-top:10px;padding:2px 18px 10px 42px;background:repeating-linear-gradient(180deg,transparent 0 33px,#D9C9B0 33px 34px);background-attachment:local;font:600 23px/34px var(--hand);color:#2B3A6B}
+.pap textarea::placeholder{color:#B5A48C}
+.pap .ft{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 14px 42px;font-size:11.5px;color:#8A7560;border-top:1px solid #E3D6C2}
+.pap .ft button{border:0;background:none;font-weight:700;color:#8A7560;font-size:12px}
+/* B · chat */
+#pb{background:radial-gradient(120% 50% at 50% 0%,#241830 0%,#140D14 60%,#0D0909 100%)}
+.msgs{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.bub{max-width:82%;padding:10px 13px;border-radius:18px;line-height:1.45;font-size:14px;animation:in .28s}
+.bub.j{align-self:flex-start;background:rgba(156,139,224,.16);box-shadow:inset 0 0 0 1px rgba(156,139,224,.35);border-bottom-left-radius:6px;font:italic 500 15px/1.4 var(--serif)}
+.bub.me{align-self:flex-end;background:var(--peach);color:#2A1606;border-bottom-right-radius:6px}
+.typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;border-radius:18px;background:rgba(156,139,224,.12)}.typing i{width:6px;height:6px;border-radius:50%;background:var(--soft);animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.sug{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}.sug button{flex:none;border:0;border-radius:999px;padding:7px 11px;font-size:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
+.comp{display:flex;gap:8px;align-items:flex-end;padding:8px 12px 16px}.comp textarea{flex:1;border:0;resize:none;border-radius:20px;padding:10px 14px;background:rgba(255,255,255,.08);font-size:14px;line-height:1.4;max-height:110px}
+.send{border:0;width:40px;height:40px;border-radius:50%;background:var(--peach);color:#2A1606;font-size:17px;font-weight:800;flex:none}.mic{border:0;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);font-size:16px;flex:none}
+/* C · focus */
+#pc{background:radial-gradient(130% 60% at 50% 0%,color-mix(in srgb,var(--bc) 22%,#120C0A) 0%,#120C0A 60%,#0B0807 100%)}
+.fq{padding:18px 22px 0;transition:opacity .4s}.fq small{font:700 10.5px var(--f);letter-spacing:.14em;color:var(--bc)}.fq p{margin:6px 0 0;font:italic 500 21px/1.35 var(--serif)}
+.fq.dim{opacity:.35}
+.fz{flex:1;border:0;resize:none;background:none;padding:16px 22px;font:400 18px/1.7 var(--serif);color:var(--ink);caret-color:var(--peach)}
+.fz::placeholder{color:#6E625A}
+.tb{display:flex;align-items:center;gap:6px;padding:10px 14px 16px;border-top:1px solid var(--line)}
+.tb button.ic{border:0;height:36px;min-width:36px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+.tb .wc{margin-left:auto;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.meter{width:46px;height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--peach);transition:width .3s}
+.toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,20px);opacity:0;background:#2A1C14;box-shadow:inset 0 0 0 1px var(--line2);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;transition:.35s;white-space:nowrap;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+.pick{display:flex;gap:6px;padding:0 14px 8px}.pick button{border:0;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;background:rgba(255,255,255,.05);color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.pick button.on{background:color-mix(in srgb,var(--bc) 25%,transparent);box-shadow:inset 0 0 0 1.5px var(--bc);color:#fff}
+</style></head><body>
+<h1>Journal · how you write</h1>
+<p class="lead">The cards and streak from C stay. These replace the small box and Save button with a full page that grows out of the card you tap. All three save as you go, so there's no Save button to forget. Type in each one to try it. Shown here as the Dreams book.</p>
+<div class="grid">
+ <div><p class="cap"><span class="tag">A</span>A real notebook page</p><p class="why">Cream lined paper with a margin line and a ribbon in the book's color. You write right on the lines in a handwriting font, like a paper journal.</p><div class="phone" id="pa"></div></div>
+ <div><p class="cap"><span class="tag">B</span>Talk it out</p><p class="why">The journal asks, you answer like you're texting, and it asks a follow-up to help you go deeper. Quick replies and a mic for when you'd rather talk.</p><div class="phone" id="pb"></div></div>
+ <div><p class="cap"><span class="tag">C</span>Clean focus page</p><p class="why">No box at all. The prompt sits on top and fades while you type, and your words fill the page in a calm serif. A bar at the bottom fills up as you write.</p><div class="phone" id="pc"></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const bar=(extra="")=>`<div class="top"><button class="back">‹</button><span class="bk"><i></i>Dreams</span><span class="sv">${extra}</span><button class="done">Done</button></div>`;
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+
+/* A */
+$("#pa").innerHTML=bar('<span id="as">Autosaves</span>')+`<div class="pap"><div class="d">Saturday · November 28</div><h3>What do you remember from last night?</h3><textarea id="at" placeholder="I was standing in…"></textarea><div class="ft"><span id="aw">0 words</span><button>↻ Different prompt</button></div></div>`;
+$("#at").oninput=e=>{const n=words(e.target.value);$("#aw").textContent=n+" word"+(n===1?"":"s");$("#as").textContent="Saved ✓"};
+
+/* B */
+const FOLLOW=["What part of it stuck with you most?","How did it make you feel when you woke up?","Does it remind you of anything going on right now?","Want to add anything else? Or tap Done to save."];
+let fi=0;
+$("#pb").innerHTML=bar("Saved ✓")+`<div class="msgs" id="bm"><div class="bub j">Morning. What do you remember from last night?</div></div><div class="sug" id="bs"><button>Barely anything</button><button>It was weird</button><button>A nightmare</button><button>Someone I know was there</button></div><div class="comp"><button class="mic">🎤</button><textarea id="bt" rows="1" placeholder="Type your answer…"></textarea><button class="send" id="bsend">↑</button></div>`;
+function bsend(txt){txt=(txt||$("#bt").value).trim();if(!txt)return;const m=$("#bm");m.insertAdjacentHTML("beforeend",`<div class="bub me"></div>`);m.lastChild.textContent=txt;$("#bt").value="";$("#bs").style.display="none";m.scrollTop=1e5;
+ if(fi>=FOLLOW.length)return;m.insertAdjacentHTML("beforeend",`<div class="typing"><i></i><i></i><i></i></div>`);m.scrollTop=1e5;
+ setTimeout(()=>{m.querySelector(".typing")?.remove();m.insertAdjacentHTML("beforeend",`<div class="bub j">${FOLLOW[fi++]}</div>`);m.scrollTop=1e5},900)}
+$("#bsend").onclick=()=>bsend();$("#bt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();bsend()}};
+$("#bs").onclick=e=>{if(e.target.tagName==="BUTTON")bsend(e.target.textContent)};
+
+/* C */
+$("#pc").innerHTML=bar("Saved ✓")+`<div class="fq" id="cq"><small>DREAMS · TODAY</small><p>What do you remember from last night?</p></div><textarea class="fz" id="ct" placeholder="Just start. Nobody reads this but you."></textarea><div class="pick" id="cp"><span style="font-size:11.5px;color:var(--muted);align-self:center;margin-right:2px">Felt</span><button>😌 calm</button><button>😨 scary</button><button>🤯 wild</button><button>🔁 again</button></div><div class="tb"><button class="ic">🎤</button><button class="ic">↻ Prompt</button><button class="ic">Aa</button><span class="wc"><span id="cw">0 / 50 words</span><span class="meter"><i id="cm"></i></span></span></div><div class="toast" id="cto">🔥 50 words. Journal streak kept!</div>`;
+let toasted=false;
+$("#ct").oninput=e=>{const n=words(e.target.value);$("#cw").textContent=n+" / 50 words";$("#cm").style.width=Math.min(100,n*2)+"%";$("#cq").classList.toggle("dim",n>0);
+ if(n>=50&&!toasted){toasted=true;$("#cto").classList.add("on");setTimeout(()=>$("#cto").classList.remove("on"),2400)}};
+$("#cp").onclick=e=>{const b=e.target.closest("button");if(b)b.classList.toggle("on")};
+</script>
+</body></html>
