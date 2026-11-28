@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mey Edition</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--ink:#EEF6F6;--muted:#93ABAD;--soft:#C7DADB;--line:rgba(220,245,245,.11);--line2:rgba(220,245,245,.2);--acc:#7FD1C7;--acc2:#9DB8F5;--mint:#86D3B0;--rose:#EE8E86;--gold:#E9C46A;--f:"Work Sans",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#050B0D;color:var(--ink);font:400 14px var(--f);padding:28px 16px 70px}button,input{font:inherit;color:inherit}button{cursor:pointer}
+h1{text-align:center;font-size:21px;font-weight:600;margin:0 0 4px}.lead{text-align:center;color:var(--muted);font-size:13px;margin:0 auto 26px;max-width:820px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,372px));gap:28px;justify-content:center;align-items:start}
+.cap{font-size:13px;font-weight:700;margin:0 0 4px;display:flex;gap:8px;align-items:center}.n{font-size:10.5px;font-weight:800;background:var(--acc);color:#06302B;border-radius:6px;padding:2px 7px}
+.was{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45;min-height:34px}
+.phone{border-radius:30px;background:#060D10;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 0 1px var(--line)}
+.scr{border-radius:22px;overflow:hidden;position:relative;background:linear-gradient(180deg,#0E2226 0%,#0A171B 240px,#081215 100%);min-height:740px}
+.hero{height:140px;position:relative;overflow:hidden}.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:rgba(4,12,14,.45);display:grid;place-items:center;font-size:14px}.eb{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--soft)}
+.in{padding:0 16px 18px;margin-top:-52px;position:relative;z-index:1}.in.flat{margin-top:0;padding-top:18px}
+.ttl{font-size:29px;font-weight:700;letter-spacing:-.02em;margin:0}.sub{font-size:12.5px;color:var(--muted);margin:3px 0 0}
+.lab{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}.lab b{letter-spacing:0;text-transform:none;font-size:12px;color:var(--soft);font-weight:600}.lab a{letter-spacing:0;text-transform:none;font-size:12px;color:var(--acc);font-weight:600}
+.card{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
+.btn{width:100%;border:0;border-radius:14px;padding:13px;font-weight:700;font-size:14px;background:var(--acc);color:#06302B;margin-top:12px}.btn.g{background:rgba(255,255,255,.07);color:var(--ink)}
+/* home */
+.date{font-size:12px;font-weight:600;color:var(--muted)}.hello{font-size:25px;font-weight:700;margin:2px 0 0}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;padding:5px;border-radius:16px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--line)}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border-radius:12px}.wd small{font-size:9.5px;font-weight:700;color:var(--muted)}.wd.t{background:rgba(127,209,199,.13)}.wd.t small{color:var(--acc)}
+.rg{position:relative;width:32px;height:32px}.rg svg{width:32px;height:32px;transform:rotate(-90deg)}.rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700}
+.hcard{margin-top:14px;height:300px;border-radius:24px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:18px}
+.hcard svg{position:absolute;inset:0;width:100%;height:100%}.hcard>*:not(svg){position:relative}.hcard small{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--soft)}.hcard b{font-size:23px;line-height:1.15;margin:6px 0 10px;display:block}
+.hcard button{align-self:flex-start;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;background:var(--acc);color:#06302B}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18)}.dots i.on{width:18px;border-radius:4px;background:var(--acc)}
+.count{display:flex;gap:8px;margin-top:12px}.count>div{flex:1;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}.count b{display:block;font-size:20px}.count small{font-size:11px;color:var(--muted)}
+/* today blank */
+.empty{text-align:center;padding:22px 14px;border-radius:18px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);margin-top:12px}.empty i{font-style:normal;font-size:30px}.empty b{display:block;margin-top:6px;font-size:15px}.empty p{font-size:12.5px;color:var(--muted);margin:4px 0 0;line-height:1.45}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}.sugg button{border:0;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;background:rgba(127,209,199,.1);box-shadow:inset 0 0 0 1px rgba(127,209,199,.35);color:var(--acc)}.sugg button.on{background:var(--acc);color:#06302B}
+.task{display:grid;grid-template-columns:46px 20px 1fr;gap:10px;align-items:center;padding:9px 0;font-size:13.5px;animation:pop .3s}.task .tm{font-size:11.5px;color:var(--muted);text-align:right}.task .ck{width:18px;height:18px;border-radius:50%;border:1.8px solid rgba(255,255,255,.3)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.note{position:relative;width:80%;margin:16px 6px 4px auto;padding:11px 28px 10px 13px;background:linear-gradient(170deg,#CFF3EC,#A9E3D8);color:#123B36;border-radius:2px 2px 16px 2px;transform:rotate(-1.4deg);box-shadow:0 12px 26px rgba(0,0,0,.4);transition:transform .24s,opacity .24s}
+.note::before{content:"";position:absolute;left:50%;top:-8px;width:48px;height:14px;margin-left:-24px;background:rgba(255,255,255,.4);transform:rotate(-3deg)}.note b{display:block;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1F5C55}.note p{margin:4px 0 0;font-size:12.5px;line-height:1.4;font-weight:500}.note.flip{transform:rotate(6deg) translateX(14px) scale(.94);opacity:0}
+/* study */
+.subj{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sj{border:0;border-radius:14px;padding:10px 4px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);text-align:center}.sj i{display:block;font-style:normal;font-size:20px}.sj b{display:block;font-size:11.5px;font-weight:600;margin-top:4px}.sj small{display:block;font-size:10px;color:var(--muted)}.sj .pb{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin:6px 8px 0;overflow:hidden}.sj .pb em{display:block;height:100%;background:var(--acc)}
+.q{border-radius:16px;padding:13px 14px;background:linear-gradient(150deg,rgba(157,184,245,.14),rgba(157,184,245,.04));box-shadow:inset 0 0 0 1px rgba(157,184,245,.3)}.q .k{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--acc2)}.q p{margin:6px 0 10px;font-size:13.5px;line-height:1.45}
+.opt{display:block;width:100%;text-align:left;border:0;border-radius:11px;padding:10px 12px;margin-top:6px;font-size:12.5px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line)}.opt.ok{background:rgba(134,211,176,.18);box-shadow:inset 0 0 0 1.5px var(--mint)}.opt.no{background:rgba(238,142,134,.15);box-shadow:inset 0 0 0 1.5px var(--rose)}
+.why{font-size:12px;color:var(--soft);line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.fc{height:120px;perspective:900px;margin-top:2px}.fci{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}.fc.f .fci{transform:rotateY(180deg)}
+.fcs{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;text-align:center;padding:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line)}.fcs b{font-size:17px}.fcs small{display:block;font-size:11px;color:var(--muted);margin-top:4px}.fcs.bk{transform:rotateY(180deg);background:rgba(127,209,199,.12);box-shadow:inset 0 0 0 1px rgba(127,209,199,.35)}
+.fcb{display:flex;gap:6px;margin-top:8px}.fcb button{flex:1;border:0;border-radius:11px;padding:9px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06)}.fcb .h{color:var(--rose)}.fcb .e{color:var(--mint)}
+.timer{display:flex;align-items:center;gap:14px}.timer svg{width:70px;height:70px;transform:rotate(-90deg)}.timer b{font-size:22px;font-variant-numeric:tabular-nums}.timer small{display:block;font-size:11.5px;color:var(--muted)}
+/* grades */
+.gpa{display:flex;align-items:center;gap:14px}.gpa svg{width:74px;height:74px;transform:rotate(-90deg)}.gpa .v{position:relative;width:74px;height:74px}.gpa .v b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+.crs{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);margin-top:8px}.crs .h{display:flex;justify-content:space-between;align-items:baseline}.crs .h b{font-size:14px}.crs .h span{font-size:20px;font-weight:800}
+.crs small{font-size:11px;color:var(--muted)}.crs .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.crs .bar em{display:block;height:100%;border-radius:6px}
+.items{margin-top:8px;display:grid;gap:4px}.it{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}.it em{font-style:normal;color:var(--muted)}
+.need{margin-top:10px;border-radius:12px;padding:9px 11px;background:rgba(233,196,106,.1);box-shadow:inset 0 0 0 1px rgba(233,196,106,.3);font-size:12px;color:#F1DCA2}
+.add{display:grid;grid-template-columns:1fr 64px 64px;gap:6px;margin-top:8px}.add input{min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12.5px}
+/* reminders */
+.rrow{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);margin-top:6px}.rrow b{display:block;font-size:13.5px}.rrow small{font-size:11px;color:var(--muted)}
+.sw{width:40px;height:24px;border-radius:12px;background:rgba(255,255,255,.14);position:relative;border:0}.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--mint)}.sw.on:after{left:19px}
+.days{display:flex;justify-content:space-between;margin-top:8px}.days button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:12px;color:var(--muted)}.days button.on{background:var(--acc);color:#06302B;box-shadow:none}
+.notif{border-radius:16px;padding:11px 13px;background:rgba(30,40,44,.95);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 1px var(--line);display:flex;gap:10px;align-items:center;margin-top:10px}.notif i{font-style:normal;width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-size:15px}.notif b{display:block;font-size:12.5px}.notif small{font-size:11.5px;color:var(--soft)}
+/* more */
+.more{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin-top:6px}.app{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:var(--soft);text-align:center}.app i{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-size:21px;font-weight:800;color:#fff}.app.new i{box-shadow:0 0 0 2px var(--acc)}
+.gone{margin-top:14px;font-size:11.5px;color:var(--muted);line-height:1.5}.gone s{color:#6F8587}
+</style></head><body>
+<h1>Mey's edition · Op-Lock In for nursing school</h1>
+<p class="lead">Same app and same feel, minus everything James-specific. Trades and the trading shortcuts are gone, there's a calm "scrubs" teal theme, and three nursing pieces are new: <b>Study</b> (subjects, an NCLEX-style question of the day, flashcards and a focus timer), <b>Grades</b> (courses, weighted grades, "what you need on the final"), and <b>study reminders</b>. Today starts empty so Mey builds his own routine. Everything is interactive.</p>
+<div class="grid">
+ <div><p class="cap"><span class="n">1</span>Home</p><p class="was">Cards point at studying instead of trading. Countdowns to the next exam and to graduation keep the last semester in view.</p><div class="phone"><div class="scr" id="s1"></div></div></div>
+ <div><p class="cap"><span class="n">2</span>Today · starts blank</p><p class="was">No hair routine or James tasks. Mey taps suggestions or types his own. The Health strip, hunger bar and water stay. Tips are nursing tips.</p><div class="phone"><div class="scr" id="s2"></div></div></div>
+ <div><p class="cap"><span class="n">3</span>Study</p><p class="was">Pick a subject, answer the question of the day (with the why), flip flashcards, and run a 25-minute focus timer that feeds a study streak.</p><div class="phone"><div class="scr" id="s3"></div></div></div>
+ <div><p class="cap"><span class="n">4</span>Grades</p><p class="was">Each course with its weighted grade. Log an exam or quiz and it recalculates, and it tells you what you need on the final.</p><div class="phone"><div class="scr" id="s4"></div></div></div>
+ <div><p class="cap"><span class="n">5</span>Study reminders</p><p class="was">Pick days and a time and the phone buzzes. There's also a heads-up the day before an exam.</p><div class="phone"><div class="scr" id="s5"></div></div></div>
+ <div><p class="cap"><span class="n">6</span>More · nursing shortcuts</p><p class="was">Trading apps removed and nursing tools added. All of them can be edited.</p><div class="phone"><div class="scr" id="s6"></div></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const hero=(eb,back=true)=>`<div class="hero"><svg viewBox="0 0 400 140" preserveAspectRatio="none"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E2E33"/><stop offset="1" stop-color="#0A171B"/></linearGradient></defs><rect width="400" height="140" fill="url(#hg)"/><circle cx="320" cy="32" r="10" fill="#E6F6F3" opacity=".85"/>${[...Array(24)].map((_,i)=>`<circle cx="${(i*67)%400}" cy="${(i*29)%60}" r="${i%5?0.7:1.1}" fill="#fff" opacity="${.25+(i%4)*.12}"/>`).join("")}<path d="M0 104 L60 66 L110 92 L170 50 L230 88 L290 60 L350 84 L400 66 L400 140 L0 140Z" fill="#1F4D52" opacity=".9"/><path d="M0 122 L80 96 L150 116 L220 92 L300 118 L360 100 L400 112 L400 140 L0 140Z" fill="#12333A"/></svg><div class="top">${back?`<span class="ib">‹</span>`:`<span></span>`}<span class="eb">${eb}</span><span class="ib">⚙</span></div></div>`;
+const ring=(r,p,sw,col)=>{const C=2*Math.PI*r;return`<circle cx="${r+sw}" cy="${r+sw}" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="${sw}"/>${p>0?`<circle cx="${r+sw}" cy="${r+sw}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${p*C} ${C}"/>`:""}`};
+const wk=()=>`<div class="wk">${[["Sat",28,.4],["Sun",29,0],["Mon",30,0],["Tue",1,0],["Wed",2,0],["Thu",3,0],["Fri",4,0]].map(([d,n,p],i)=>`<div class="wd ${i?"":"t"}"><small>${d}</small><span class="rg"><svg viewBox="0 0 32 32">${ring(13,p,3,"#7FD1C7")}</svg><b>${n}</b></span></div>`).join("")}</div>`;
+/* 1 home */
+const CARDS=[["STUDY · PHARMACOLOGY","Review 20 high-alert meds","Start session","#1E4F6A","#0D2433"],["NCLEX · QUESTION OF THE DAY","Hypokalemia on furosemide: what's your priority?","Answer","#3A3570","#171433"],["GRADES · NEXT EXAM","Med-Surg II final in 5 days","Plan studying","#5A3A2A","#231610"]];let ci=0;
+function d1(){const c=CARDS[ci];s1.innerHTML=`<div class="in flat"><div class="date">Saturday, November 28 · 9:38</div><div class="hello">Good morning, Mey</div>${wk()}
+ <div class="hcard"><svg viewBox="0 0 300 300" preserveAspectRatio="none"><defs><linearGradient id="cg${ci}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient></defs><rect width="300" height="300" fill="url(#cg${ci})"/><circle cx="230" cy="60" r="12" fill="#fff" opacity=".7"/><path d="M0 200 L70 140 L130 180 L200 120 L260 170 L300 150 L300 300 L0 300Z" fill="rgba(0,0,0,.25)"/><path d="M0 240 L90 200 L170 230 L240 196 L300 220 L300 300 L0 300Z" fill="rgba(0,0,0,.35)"/></svg><small>${c[0]}</small><b>${c[1]}</b><button>${c[2]} →</button></div>
+ <div class="dots">${CARDS.map((_,i)=>`<i class="${i===ci?"on":""}" data-c="${i}"></i>`).join("")}</div>
+ <div class="count"><div><small>Next exam</small><b>5 days</b><small>Med-Surg II final</small></div><div><small>Graduation</small><b>23 days</b><small>Dec 21 · last semester</small></div></div></div>`;
+ s1.querySelectorAll("[data-c]").forEach(d=>d.onclick=()=>{ci=+d.dataset.c;d1()})}
+setInterval(()=>{ci=(ci+1)%CARDS.length;d1()},4500);
+/* 2 today blank */
+const SUG=[["📚","Study 45 min","7:00 PM"],["🃏","Flashcards · 15 min","8:00 AM"],["🩺","Clinical prep","9:00 PM"],["📝","Care plan / paperwork","6:00 PM"],["🏃","Walk or workout","6:30 AM"],["💤","In bed by 11","10:45 PM"]];const added=[];
+const NTIPS=[["🩺 Clinical","Always check two patient identifiers before giving a med: name and date of birth."],["📚 Study","Study in 25-minute blocks with a 5-minute break. Your memory holds more that way."],["🧠 NCLEX","Priority questions: think Airway, Breathing, Circulation first, then safety."],["🤝 Delegation","You can't delegate assessment, teaching or evaluation to a nursing assistant."],["💧 Hydration","Long clinical shift? Keep a bottle in your locker and drink on every break."]];let ni=0;
+function d2(){s2.innerHTML=`<div class="in flat"><div class="date">Saturday, November 28</div><div class="hello">Today</div>${wk()}
+ ${added.length?`<div class="lab">Morning → Night <b>${added.length} task${added.length>1?"s":""}</b></div>${added.map(i=>`<div class="task"><span class="tm">${SUG[i][2].replace(":00 "," ")}</span><span class="ck"></span><span>${SUG[i][0]} ${SUG[i][1]}</span></div>`).join("")}`:`<div class="empty"><i>🗒️</i><b>Your day is a blank page</b><p>Add your own tasks, or start from a few that fit nursing school.</p></div>`}
+ <div class="sugg">${SUG.map(([e,n],i)=>`<button class="${added.includes(i)?"on":""}" data-s="${i}">${added.includes(i)?"✓":"+"} ${e} ${n}</button>`).join("")}</div>
+ <div class="note" id="nn"><b>${NTIPS[ni][0]}</b><p>${NTIPS[ni][1]}</p></div></div>`;
+ s2.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const i=+b.dataset.s;const k=added.indexOf(i);k>=0?added.splice(k,1):added.push(i);added.sort((a,b)=>a-b);d2()})}
+setInterval(()=>{const n=$("nn");if(!n)return;n.classList.add("flip");setTimeout(()=>{ni=(ni+1)%NTIPS.length;n.innerHTML=`<b>${NTIPS[ni][0]}</b><p>${NTIPS[ni][1]}</p>`;n.classList.remove("flip")},250)},5500);
+/* 3 study */
+const SUBJ=[["💊","Pharm",.62],["🫀","Med-Surg",.48],["👶","Peds",.3],["🤰","OB",.25],["🧠","Psych",.4],["📋","Priorities",.55]];
+const Q={q:"A client on furosemide has a potassium of 3.1 mEq/L. What should the nurse do first?",o:["Give the furosemide as scheduled","Hold the dose and notify the provider","Encourage bananas and recheck tomorrow","Increase the IV fluid rate"],a:1,w:"Normal potassium is 3.5–5.0 mEq/L. Furosemide wastes potassium, and low potassium can cause dangerous heart rhythms, so hold the dose and notify the provider before giving more."};
+const FC=[["Potassium (K+)","3.5–5.0 mEq/L"],["Sodium (Na+)","135–145 mEq/L"],["INR on warfarin","2.0–3.0"],["Platelets","150,000–400,000/mm³"],["Fasting glucose","70–100 mg/dL"]];
+const ST={ans:-1,fc:0,flip:false,sec:25*60,run:false,done:2};
+function d3(){const C=2*Math.PI*29,mm=String(Math.floor(ST.sec/60)).padStart(2,"0"),ss=String(ST.sec%60).padStart(2,"0");
+ s3.innerHTML=hero("STUDY")+`<div class="in"><p class="ttl">Study</p><p class="sub">🔥 6-day study streak · 3 h 40 m this week</p>
+ <div class="lab">Subjects <b>tap to drill</b></div><div class="subj">${SUBJ.map(([e,n,p])=>`<button class="sj"><i>${e}</i><b>${n}</b><small>${Math.round(p*100)}% reviewed</small><div class="pb"><em style="width:${p*100}%"></em></div></button>`).join("")}</div>
+ <div class="lab">Question of the day <b>NCLEX style</b></div><div class="q"><span class="k">MED-SURG · ELECTROLYTES</span><p>${Q.q}</p>${Q.o.map((o,i)=>`<button class="opt ${ST.ans<0?"":i===Q.a?"ok":i===ST.ans?"no":""}" data-o="${i}">${"ABCD"[i]}. ${o}</button>`).join("")}${ST.ans>=0?`<div class="why"><b style="color:${ST.ans===Q.a?"#86D3B0":"#EE8E86"}">${ST.ans===Q.a?"Correct.":"Not quite."}</b> ${Q.w}</div>`:""}</div>
+ <div class="lab">Flashcards · lab values <b>${ST.fc+1} / ${FC.length}</b></div><div class="fc ${ST.flip?"f":""}" id="fc"><div class="fci"><div class="fcs"><div><b>${FC[ST.fc][0]}</b><small>Tap to flip</small></div></div><div class="fcs bk"><div><b>${FC[ST.fc][1]}</b><small>Normal range</small></div></div></div></div>
+ <div class="fcb"><button class="h" data-f="h">Again</button><button class="e" data-f="e">Got it</button></div>
+ <div class="lab">Focus timer</div><div class="card timer"><svg viewBox="0 0 70 70">${ring(29,ST.sec/(25*60),6,"#7FD1C7")}</svg><div><b>${mm}:${ss}</b><small>${ST.done} sessions today · 25 min blocks</small><button class="btn" style="width:auto;padding:9px 16px;margin-top:8px" id="tm">${ST.run?"Pause":"Start focus"}</button></div></div></div>`;
+ s3.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(ST.ans<0){ST.ans=+b.dataset.o;d3()}});$("fc").onclick=()=>{ST.flip=!ST.flip;$("fc").classList.toggle("f",ST.flip)};
+ s3.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ST.fc=(ST.fc+1)%FC.length;ST.flip=false;d3()});$("tm").onclick=()=>{ST.run=!ST.run;d3()}}
+setInterval(()=>{if(ST.run&&ST.sec>0){ST.sec-=15;const b=s3.querySelector(".timer b");if(b){b.textContent=String(Math.floor(ST.sec/60)).padStart(2,"0")+":"+String(ST.sec%60).padStart(2,"0");const c=s3.querySelectorAll(".timer circle")[1];if(c){const C=2*Math.PI*29;c.setAttribute("stroke-dasharray",`${ST.sec/(25*60)*C} ${C}`)}}}},250);
+/* 4 grades */
+const CRS=[{n:"Med-Surg II",items:[["Exam 1",88,25],["Exam 2",82,25],["ATI",90,10],["Final",null,40]]},{n:"Leadership & Management",items:[["Paper",94,30],["Quizzes",91,20],["Final",null,50]]},{n:"Capstone Clinical",items:[["Preceptor eval",null,60],["Care plans",95,40]]}];
+const grade=c=>{const g=c.items.filter(i=>i[1]!==null),w=g.reduce((s,i)=>s+i[2],0);return w?g.reduce((s,i)=>s+i[1]*i[2],0)/w:null};
+const letter=v=>v>=93?"A":v>=90?"A−":v>=87?"B+":v>=83?"B":v>=80?"B−":v>=77?"C+":v>=75?"C":"F";const gcol=v=>v>=90?"#86D3B0":v>=80?"#7FD1C7":v>=75?"#E9C46A":"#EE8E86";
+function d4(){const all=CRS.map(grade).filter(v=>v!==null),avg=all.reduce((s,v)=>s+v,0)/all.length,C=2*Math.PI*31;
+ s4.innerHTML=hero("GRADES")+`<div class="in"><p class="ttl">Grades</p><p class="sub">Fall semester · the last one before graduation 🎓</p>
+ <div class="card gpa" style="margin-top:12px"><span class="v"><svg viewBox="0 0 74 74">${ring(31,avg/100,6,gcol(avg))}</svg><b>${avg.toFixed(0)}%</b></span><div><b style="font-size:16px">Semester average · ${letter(avg)}</b><small style="display:block;color:var(--muted);font-size:11.5px;margin-top:2px">Most nursing programs need 75%+ to pass a course</small></div></div>
+ ${CRS.map((c,ci)=>{const g=grade(c),fin=c.items.find(i=>i[1]===null),done=c.items.filter(i=>i[1]!==null),dw=done.reduce((s,i)=>s+i[2],0),need=fin?((83*(dw+fin[2])-done.reduce((s,i)=>s+i[1]*i[2],0))/fin[2]):null;
+  return`<div class="crs"><div class="h"><b>${c.n}</b><span style="color:${gcol(g)}">${g.toFixed(1)}%</span></div><small>${letter(g)} so far · ${done.length} of ${c.items.length} graded</small><div class="bar"><em style="width:${g}%;background:${gcol(g)}"></em></div>
+  <div class="items">${c.items.map(i=>`<div class="it"><span>${i[0]} <em>· ${i[2]}%</em></span><b>${i[1]===null?"—":i[1]+"%"}</b></div>`).join("")}</div>
+  ${need!==null?`<div class="need">🎯 To finish with a B (83%), you need <b>${Math.max(0,need).toFixed(0)}%</b> on the ${fin[0].toLowerCase()}.</div>`:""}
+  ${ci===0?`<div class="add"><input placeholder="Final exam" id="gn"><input placeholder="%" id="gv" inputmode="numeric"><button class="btn" style="margin:0;padding:8px" id="ga">Log</button></div>`:""}</div>`}).join("")}</div>`;
+ const ga=$("ga");if(ga)ga.onclick=()=>{const v=+$("gv").value;if(v>0&&v<=100){CRS[0].items[3][1]=v;d4()}}}
+/* 5 reminders */
+const R={on:true,days:[1,2,3,4,0],time:"7:00 PM",exam:true,fc:true};
+function d5(){s5.innerHTML=hero("REMINDERS")+`<div class="in"><p class="ttl">Study reminders</p><p class="sub">Gentle nudges so studying happens on its own</p>
+ <div class="rrow"><span><b>📚 Study session</b><small>${R.time} · ${R.days.length} days a week</small></span><button class="sw ${R.on?"on":""}" data-t="on"></button></div>
+ <div class="days">${["S","M","T","W","T","F","S"].map((d,i)=>`<button class="${R.days.includes(i)?"on":""}" data-d="${i}">${d}</button>`).join("")}</div>
+ <div class="rrow"><span><b>🃏 Flashcards</b><small>8:00 AM · 15 cards, every day</small></span><button class="sw ${R.fc?"on":""}" data-t="fc"></button></div>
+ <div class="rrow"><span><b>📅 Exam heads-up</b><small>The evening before any exam in Grades</small></span><button class="sw ${R.exam?"on":""}" data-t="exam"></button></div>
+ <div class="lab">What it looks like</div>
+ <div class="notif"><i>📚</i><span><b>Study time · Pharm</b><small>45 min block. Your weakest subject this week.</small></span></div>
+ <div class="notif"><i>📅</i><span><b>Med-Surg II final tomorrow</b><small>You need 79% for a B. Quick review tonight?</small></span></div></div>`;
+ s5.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{R[b.dataset.t]=!R[b.dataset.t];d5()});s5.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const i=+b.dataset.d;R.days=R.days.includes(i)?R.days.filter(x=>x!==i):[...R.days,i];d5()})}
+/* 6 more */
+function d6(){const A=(t,n,bg,nw)=>`<div class="app ${nw?"new":""}"><i style="background:${bg}">${t}</i>${n}</div>`;
+ s6.innerHTML=hero("MORE")+`<div class="in"><p class="ttl">More</p>
+ <div class="lab">Sections</div><div class="more">${A("📚","Study","linear-gradient(160deg,#4FB5A8,#24766C)",1)}${A("🎓","Grades","linear-gradient(160deg,#7D8FE0,#4A57A8)",1)}${A("📔","Journal","linear-gradient(160deg,#E9A46C,#B86E3C)")}${A("🍴","Food","linear-gradient(160deg,#8DBE45,#5A8424)")}${A("🫀","Health","linear-gradient(160deg,#D9667A,#9A3448)")}${A("💊","Vitamins","linear-gradient(160deg,#4FB58A,#257A58)")}${A("💨","Smoke log","linear-gradient(160deg,#8C80E8,#5A4DB8)")}</div>
+ <div class="lab">Nursing shortcuts <a>Edit</a></div><div class="more">${A("C","Canvas","#E13F2B",1)}${A("ATI","ATI","#1B5FAA",1)}${A("UW","UWorld","#2C6E91",1)}${A("Q","Quizlet","#4255FF",1)}${A("Rx","Drug guide","#2E7D5B",1)}${A("📐","Dosage calc","#6A5ACD",1)}${A("31","Calendar","#fff")}${A("▶","YouTube","#E62117")}</div>
+ <p class="gone">Removed for Mey: <s>Trades</s> · <s>Polymarket</s> · <s>Coinbase</s> · <s>TradingView</s> · <s>Liquid Brokers</s> · <s>THTrader</s> · <s>Slack</s></p></div>`}
+d1();d2();d3();d4();d5();d6();
+</script></body></html>
