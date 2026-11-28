@@ -765,7 +765,7 @@ new MutationObserver(()=>{const s=$("sheet");if(!s.firstElementChild||s.querySel
  const end=()=>{if(y0===null)return;y0=null;s.style.transition="transform .3s cubic-bezier(.32,.72,0,1)";if(dy>90){s.style.transform="translateY(110%)";setTimeout(closeSheet,220)}else s.style.transform="";dy=0};
  s.addEventListener("pointerup",end);s.addEventListener("pointercancel",end)})();
 // Outside a page there is no scene to borrow, so each section gets its own night mountains (painted once, then reused).
-const SHEET_PAL={home:1,today:1,food:1,trades:4,money:3,smoke:2,journal:2},sceneCache={};
+const SHEET_PAL={home:1,today:5,food:1,trades:4,money:3,smoke:2,journal:2},sceneCache={};
 function sheetScene(){const pi=SHEET_PAL[S.view]??1,W=Math.round(Math.min(1400,innerWidth*Math.min(2,devicePixelRatio||1))),key=pi+":"+W;
  if(!sceneCache[key]){const cv=document.createElement("canvas");paintScene(cv,pi,W,Math.round(W*.36),23+pi*7);sceneCache[key]=`url(${cv.toDataURL("image/jpeg",.82)})`}return sceneCache[key]}
 function openSheet(html,bind){const w=$("sheetwrap"),s=$("sheet"),was=!w.hidden&&!w.dataset.closing;sheetGen++;delete w.dataset.closing;s.getAnimations().forEach(a=>a.cancel());
