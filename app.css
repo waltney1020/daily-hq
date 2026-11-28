@@ -1590,3 +1590,12 @@ body.v-today .tdlight{display:block;animation:tdin 1.2s ease both}
 @keyframes tdd4{0%{transform:translate(0,0)}25%{transform:translate(-26vw,16vh)}50%{transform:translate(12vw,-20vh)}75%{transform:translate(-14vw,-6vh)}100%{transform:translate(20vw,14vh)}}
 @keyframes tdd5{0%{transform:translate(0,0) scale(1)}25%{transform:translate(-36vw,-18vh) scale(1.1)}50%{transform:translate(-14vw,-42vh) scale(.9)}75%{transform:translate(-50vw,-8vh) scale(1.05)}100%{transform:translate(-24vw,-30vh) scale(1)}}
 @media (prefers-reduced-motion:reduce){.tdlight i{animation:none!important}}
+
+/* ===== Home follows the card: the accent (buttons, + button, pills, selected day, tab) is the current card's colour ===== */
+body:not(.page-mode){--peach:var(--cacc,#86D6CC);--acc:var(--cacc,#86D6CC)}
+body:not(.page-mode) .tplus{box-shadow:0 5px 0 color-mix(in srgb,var(--cacc,#86D6CC) 60%,#000)}
+body:not(.page-mode) .tplus:active{box-shadow:0 2px 0 color-mix(in srgb,var(--cacc,#86D6CC) 60%,#000)}
+body:not(.page-mode) .hchip{background:color-mix(in srgb,var(--cacc,#86D6CC) 13%,#0B1215)}
+body:not(.page-mode) .hd.compact .stripchips .hchip{background:color-mix(in srgb,var(--cacc,#86D6CC) 12%,rgba(9,20,24,.5))}
+body:not(.page-mode) .week .wkd[aria-pressed=true],body:not(.page-mode) .hd .week .wkd[aria-pressed=true],body:not(.page-mode) .hd.compact .week .wkd[aria-pressed=true]{background:color-mix(in srgb,var(--cacc,#86D6CC) 16%,transparent)}
+.tplus,.cta,.hchip,.tb,.tb .badge,.hchip .dot,.week .wkd{transition:background-color .6s ease,color .6s ease,box-shadow .6s ease,transform .2s var(--pop)}
