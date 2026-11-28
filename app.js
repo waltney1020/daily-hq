@@ -2195,7 +2195,7 @@ $("importfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{co
 
 /* ================= home theatre ================= */
 const CARDS=[
- {pal:0,go:["trades",{acct:"poly"}],k:()=>"Polymarket",s:()=>S.ui.tf==="All"?"All timeframes":S.ui.tf,
+ {pal:6,go:["trades",{acct:"poly"}],k:()=>"Polymarket",s:()=>S.ui.tf==="All"?"All timeframes":S.ui.tf,
   h:()=>{const st=stats("poly","All");if(!S.settings.wallet&&!st.all.length)return "Connect your wallet to start tracking";if(!st.res.some(t=>sameDay(t.ts)))return "No settled trades yet today";return `You're ${st.today>=0?"up":"down"} $${Math.abs(st.today).toFixed(2)} today`},
   i:()=>{const st=stats("poly",S.ui.tf==="All"?"All":S.ui.tf);return st.res.length?`Win rate ${st.wr}% across ${st.res.length} settled trades${S.ui.tf==="All"?"":" on "+S.ui.tf}.`:"Trades sync from your wallet and land here automatically."},
   f:()=>{const st=stats("poly","All");return[["Score",st.w+"–"+st.l],["Streak",st.st],["Synced",S.settings.wallet?ago(S.sync.last):"Not set up"]]},b:()=>!S.settings.wallet&&!stats("poly","All").all.length?"Set up sync":"Open trades"},
@@ -2231,9 +2231,13 @@ function paintCards(){CARDS.forEach((cd,i)=>{const cv=cd.el.querySelector("canva
 function renderCards(){CARDS.forEach(cd=>{const el=cd.el;el.querySelector(".k").innerHTML=`${esc(cd.k())} <span>· ${esc(cd.s())}</span>`;el.querySelector("strong").textContent=cd.h();el.querySelector(".ins").textContent=cd.i();
   el.querySelector(".facts").innerHTML=cd.f().map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("");el.querySelector(".cta").innerHTML=`${esc(cd.b())} <span aria-hidden="true">→</span>`});
  const lp=$("levelpill");lp.innerHTML=`Level ${level()} <span class="bar"><i style="width:${(S.xp%1000)/10}%"></i></span>`}
+// one accent per scene: slate, teal, violet, green, blue, (Today-only), orange
+const CACC=["#A9C3D6","#86D6CC","#B9A6F0","#93D3A2","#8FC7EE",null,"#F2A766"];
 let ambFront="ambA";
 function setAmbient(pal){const cd=CARDS.find(c=>c.pal===pal)||CARDS[0],back=ambFront==="ambA"?"ambB":"ambA";if(!cd.amb)return;$(back).style.backgroundImage=`url(${cd.amb})`;$(back).classList.remove("b");$(ambFront).classList.add("b");ambFront=back;
  const P=PAL[pal%PAL.length];
+ // Home takes the current card's colour: buttons, + button, pills, selected day (see .cacc rules in app.css).
+ document.body.style.setProperty("--cacc",CACC[pal%PAL.length]||P.road[0]);
  // + ring menu follows the scene: 60% the scene's main tones (outer two rings), 30% its lighter tone, 10% its accent (inner ring).
  const rs=document.documentElement.style;[P.L[3],P.L[2],P.L[1],P.L[0],P.road[0]].forEach((c,i)=>rs.setProperty("--q"+i,c));rs.setProperty("--qink",P.sky[0]);
  document.documentElement.style.setProperty("--glow",P.glow);document.documentElement.style.setProperty("--glow2",P.glow2);document.querySelector('meta[name=theme-color]').content=P.sky[0]}
