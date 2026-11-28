@@ -412,7 +412,7 @@ function roomShow(r){const el=$("troom");el.classList.remove("in","cele");el.cla
 function roomFlash(icon,title,sub,thenClose){const el=$("troom"),c=el.querySelector(".trcele>div");c.innerHTML=`<div class="trck">${icon}</div><b>${esc(title)}</b><span>${esc(sub)}</span>`;el.classList.add("cele");
  try{navigator.vibrate&&navigator.vibrate([10,40,18])}catch(e){}clearTimeout(roomFlash.t);roomFlash.t=setTimeout(()=>thenClose?closeRoom():el.classList.remove("cele"),thenClose?1150:1700)}
 function closeRoom(instant){const el=$("troom");if(!el||!el.classList.contains("on"))return;const id=RO&&RO.id;el.classList.remove("in","entering");document.body.classList.remove("roomopen");
- const app=document.querySelector(".app"),gen=++roomGen;let done=false;const fin=()=>{if(done||gen!==roomGen)return;done=true;el.getAnimations().forEach(a=>a.cancel());el.classList.remove("on","cele");app.getAnimations().forEach(a=>a.cancel());if(RO&&RO.id===id)RO=null};
+ const app=document.querySelector(".app"),gen=++roomGen;let done=false;const fin=()=>{if(done||gen!==roomGen)return;done=true;if(typeof renderHStrip==="function")setTimeout(renderHStrip,0);el.getAnimations().forEach(a=>a.cancel());el.classList.remove("on","cele");app.getAnimations().forEach(a=>a.cancel());if(RO&&RO.id===id)RO=null};
  if(instant||RM||document.hidden){fin();return}
  app.getAnimations().forEach(a=>a.reverse());const r=RO&&RO.origin?RO.origin():id&&roomOrigin(id);
  el.animate([{clipPath:"inset(0px 0px 0px 0px round 0px)"},{clipPath:roomClip(r)}],{duration:560,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"}).onfinish=fin;
@@ -726,7 +726,7 @@ watchLayer($("calm"),"calm",()=>!$("calm").hidden,()=>closeCalm(null));
 watchLayer($("qlog"),"qlog",()=>$("qlog").classList.contains("open"),()=>qlog(false));
 watchLayer($("troom"),"room",()=>$("troom").classList.contains("on"),()=>closeRoom());
 // after editing a task from inside the task room, refresh the room
-new MutationObserver(()=>{if($("sheetwrap").hidden&&RO)drawRoom()}).observe($("sheetwrap"),{attributes:true,attributeFilter:["hidden"]});
+new MutationObserver(()=>{if($("sheetwrap").hidden){if(RO)drawRoom();if(typeof renderHStrip==="function")renderHStrip()}}).observe($("sheetwrap"),{attributes:true,attributeFilter:["hidden"]});
 // Native back gesture on the Fold (needs @capacitor/app in the APK): close the top layer, else go Home, else leave the app.
 (function(){const A=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(!A||!A.addListener)return;
  A.addListener("backButton",()=>{if(LAYERS.length)closeTopLayer();else if(S.view!=="home")go("home");else A.minimizeApp?A.minimizeApp():A.exitApp()})})();
@@ -841,7 +841,7 @@ function renderToday(just){const k=dkey(),dd=dayData(k),tl=timing(k),req=tl.filt
  $("dncount").textContent=info.kind==="now"?"Now":info.kind==="soon"?"Starting soon":info.kind==="missed"?"Catch up":info.kind==="any"?"Anytime today":info.kind==="up"?"Up next":"All done";
  $("dncount").className="eyebrow"+(info.kind==="now"?" nowchip":info.kind==="missed"?" misschip":"");
  $("dnsub").textContent=info.t?info.sub+(info.then?` Then: ${info.then.t} at ${info.then.time}.`:"")+(nMiss&&info.kind!=="missed"?` ${nMiss} missed today.`:""):tl.length?"Everything's done. Your streak is safe.":"Use the box below to build your routine.";
- $("dnxp").textContent=`Level ${level()} · ${S.xp%1000} XP`;$("dndone").hidden=$("dnskip").hidden=!info.t;
+ $("dnxp").textContent=`Lv ${level()}`;{const sk=streak(),tb=$("tdbar");if($("tdstreak"))$("tdstreak").textContent=`🔥 ${sk} day${sk===1?"":"s"} · `;if(tb)tb.style.width=(req.length?Math.round((req.length-left.length)/req.length*100):0)+"%"}renderHStrip();$("dndone").hidden=$("dnskip").hidden=!info.t;
  const firstUp=tl.filter(t=>t.st==="upcoming").sort((a,b)=>a.T-b.T)[0],nm=nowMin();
  const pm=pastMissed();
  const byDay={};pm.forEach(t=>(byDay[t.k]=byDay[t.k]||[]).push(t));
@@ -1898,13 +1898,13 @@ const fmtL=ml=>(ml/1000).toFixed(ml%1000===0?0:ml%100===0?1:2)+" L";
 function waterPace(){const now=new Date(),m=now.getHours()*60+now.getMinutes(),a=tmin(W().start),b=tmin(W().end);const f=Math.max(0,Math.min(1,(m-a)/Math.max(1,b-a)));
  const expected=Math.round(W().goal*f/50)*50,drunk=waterToday();return{expected,drunk,behind:Math.max(0,expected-drunk),f}}
 function waterTask(){return S.routine.find(r=>r.link==="water")}
-function addWater(ml,el){if(!(ml>0))return;const k=dkey();waterAt=Date.now();if(Math.random()<.3)setTimeout(()=>waterNote(true),900);(W().log[k]=W().log[k]||[]).push({ts:Date.now(),ml:Math.round(ml)});afterWater(true,el);
+function addWater(ml,el){if(!(ml>0))return;const k=dkey();waterAt=Date.now();(W().log[k]=W().log[k]||[]).push({ts:Date.now(),ml:Math.round(ml)});afterWater(true,el);
  toast(`+${ml} ml · ${fmtL(waterToday())} of ${fmtL(W().goal)}`,"Undo",()=>{const l=W().log[k];if(l&&l.length){l.pop();afterWater(false)}})}
 function afterWater(added,el){const k=dkey(),t=waterTask(),dd=dayData(k),hit=waterToday(k)>=W().goal;
  if(hit&&added)earnOnce(20,"Water goal","water:"+k);
  if(t){if(hit&&!dd.done[t.id]){toggleTask(t.id,el);if(added)setTimeout(()=>{toast("Water goal reached. "+fmtL(W().goal)+" today.");burst(el||$("wbig"),["#7AB8F0","#A9D5F5","#EFBC90"])},250)}else if(!hit&&dd.done[t.id])toggleTask(t.id)}
  save();renderWater();if(RO&&RO.kind==="water"){drawRoom();if(added&&hit&&waterToday(k)-((W().log[k]||[]).slice(-1)[0]||{ml:0}).ml<W().goal)roomFlash("💧","Goal reached",fmtL(W().goal)+" today · nice work")}}
-function renderWater(){const p=waterPace(),g=W().goal,pct=Math.min(100,Math.round(p.drunk/g*100));
+function renderWater(){const p=waterPace(),g=W().goal,pct=Math.min(100,Math.round(p.drunk/g*100));if(typeof renderHStrip==="function")renderHStrip();
  const lbl=$("waterlbl");if(lbl)lbl.textContent=fmtL(p.drunk)+" / "+fmtL(g);const dot=$("waterdot");if(dot)dot.hidden=!(p.behind>=500&&p.drunk<g);
  const c=$("watercard");if(!c)return;
  // Water as glasses: one glass per preset amount (8 × 500 ml for 4 L). Tap an empty glass to log one, a full one for details.
@@ -1915,29 +1915,47 @@ function renderWater(){const p=waterPace(),g=W().goal,pct=Math.min(100,Math.roun
 var waterAt=0;
 // Hydration tips on a sticky note that pops up now and then on the Today page. Tap it for another, × to close.
 const WATER_TIPS=["Squeeze in some lemon or lime. A little flavor makes it easier to keep sipping.","Add a tiny pinch of salt after a workout or a sweaty day. It helps your body hold on to the water.","Drink a full glass right when you wake up. You've gone all night without any.","Keep a bottle where you can see it. Out of sight really is out of mind.","Cold water goes down easier. Throw some ice in.","Drop in cucumber, mint or a few berries for flavor without the sugar.","Have a glass before every meal. Easy 1.5 L right there.","Sip during training. Roughly 500 ml for every hour you work out.","Pale yellow means you're doing well. Dark yellow means drink up.","Feeling snacky? You might just be thirsty. Try a glass first.","Coffee counts a little, but match each cup with a glass of water.","Hot day or heavy sweat? Add electrolytes, not just water.","Use a straw. Most people drink more without noticing.","Tie it to a habit: a glass after every trade review or every bathroom break.","Eat your water too: watermelon, oranges and cucumber are mostly water.","Front-load it. Aim for half your goal by early afternoon so you're not chugging at night.","Big gulps feel like a chore. Small, steady sips add up faster than you think.","A warm mug of water with lemon counts. Not everything has to be ice cold."];
-let wnoteAt=0,wnoteLast=-1,wnoteT=0;
-function waterNote(force){const n=$("wnote");if(!n||!$("p-today").classList.contains("on"))return;
- if(!force&&(Date.now()-wnoteAt<12*60e3||Math.random()>.6))return;wnoteAt=Date.now();
- let i;do i=Math.floor(Math.random()*WATER_TIPS.length);while(i===wnoteLast&&WATER_TIPS.length>1);wnoteLast=i;
- n.style.setProperty("--r",(Math.random()*5-3).toFixed(1)+"deg");
- n.innerHTML=`<b>💧 Hydration tip</b><p>${esc(WATER_TIPS[i])}</p><button class="wnx" aria-label="Close tip">×</button>`;
- n.hidden=false;n.classList.remove("pop","out");void n.offsetWidth;n.classList.add("pop");
- n.onclick=e=>{if(e.target.closest(".wnx"))return hideNote();waterNote(true)};
- clearTimeout(wnoteT);wnoteT=setTimeout(hideNote,25000)}
 const FOOD_TIPS_HUNGRY=["Grab a snack: Greek yogurt, a banana or a handful of nuts. Something beats nothing.","No time to cook? Have a shake now and eat properly later.","Hungry and busy? Eat one of your meal-prep containers cold. It still counts.","A slice of toast with peanut butter takes two minutes and buys you hours.","Eat first, then decide. Skipping meals makes the next one harder.","Low appetite? Start small: a few bites now, the rest in 30 minutes."];
 const FOOD_TIPS=["Protein with every meal. It's the easiest way to hit 160 g.","Eat breakfast within an hour of waking. It sets the pace for the day.","Keep snacks where you'll see them: nuts, fruit, yogurt.","Bulking? Liquid calories are easier: whole milk, shakes and smoothies.","Plan tomorrow's first meal tonight so the morning is automatic.","Eat slowly. It's easier on your stomach and you'll notice when you're full.","Add olive oil, avocado or nuts to meals for easy extra calories.","Train hungry? Have a small carb snack 30 to 60 minutes before."];
-let fnoteAt=0,fnoteLast=-1,fnoteT=0;
-function foodNote(force){const n=$("fnote");if(!n||!$("p-today").classList.contains("on"))return;
- if(!force&&(Date.now()-fnoteAt<15*60e3||Math.random()>.5))return;fnoteAt=Date.now();const list=isHungry()?FOOD_TIPS_HUNGRY:FOOD_TIPS;
- let i;do i=Math.floor(Math.random()*list.length);while(i===fnoteLast&&list.length>1);fnoteLast=i;
- n.style.setProperty("--r",(Math.random()*5-2).toFixed(1)+"deg");
- n.innerHTML=`<b>🍗 ${isHungry()?"Time to eat":"Food tip"}</b><p>${esc(list[i])}</p><button class="wnx" aria-label="Close tip">×</button>`;
- n.hidden=false;n.classList.remove("pop","out");void n.offsetWidth;n.classList.add("pop");
- n.onclick=e=>{if(e.target.closest(".wnx"))return hideFNote();hideFNote();openFood("me")};
- clearTimeout(fnoteT);fnoteT=setTimeout(hideFNote,25000)}
-function hideFNote(){const n=$("fnote");if(!n||n.hidden)return;clearTimeout(fnoteT);n.classList.add("out");setTimeout(()=>{n.hidden=true;n.classList.remove("out")},260)}
-function hideNote(){const n=$("wnote");if(!n||n.hidden)return;clearTimeout(wnoteT);n.classList.add("out");setTimeout(()=>{n.hidden=true;n.classList.remove("out")},260)}
-/* ===== Water room: the water chip / glasses grow into a full-screen page whose top is a tank that fills
+/* ---- One sticky-note tip on Today that cycles on its own (every 7 s). It starts with whatever needs you most
+   (water, food, mood, vitamins: whichever Health system is lowest), then mixes in general tips.
+   Hold it to pause, × skips ahead, and the button fixes the thing it's about. ---- */
+const MOOD_TIPS=["How are you, really? Five seconds, and you get a tip back.","A quick check-in helps you spot what drains you and what lifts you.","Low energy? Water, food and a short walk fix it more often than you'd think."];
+const VIT_TIPS=["Take your vitamins with a meal. Many absorb better with a little fat.","Keep your vitamins next to your water bottle so you see them every morning.","Taking them at the same time every day is what makes the habit stick."];
+const GEN_TIPS=[["😴 Sleep","Screens off 30 minutes before bed helps you fall asleep faster."],["🧠 Mind","A 10-minute walk lifts your mood for about an hour."],["🫁 Breathe","Two quick inhales through the nose, then one long exhale. It calms you in seconds."],["💪 Move","Stand up and stretch for a minute every hour you sit."]];
+const TIP={pool:[],i:0,t:0,hold:false};
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+function tipPool(){const sy=typeof healthSystems==="function"?healthSystems():[],v=k=>{const s=sy.find(x=>x.k===k);return s?s.v:100},hungry=typeof isHungry==="function"&&isHungry();
+ const needs=[["water",v("hyd")],["food",hungry?0:v("fuel")],["mood",v("mind")===null?40:v("mind")],["vit",v("vit")===null?101:v("vit")]].filter(n=>n[1]<75).sort((a,b)=>a[1]-b[1]);
+ const out=[];for(const[n]of needs){if(n==="water")pick(WATER_TIPS,2).forEach(t=>out.push(["💧 Hydration",t,"water","+"+W().step+" ml"]));
+  if(n==="food")pick(hungry?FOOD_TIPS_HUNGRY:FOOD_TIPS,2).forEach(t=>out.push([hungry?"🍗 Time to eat":"🍗 Food tip",t,"food","Log food"]));
+  if(n==="mood")pick(MOOD_TIPS,1).forEach(t=>out.push(["🙂 Check in",t,"mood","Check in"]));
+  if(n==="vit")pick(VIT_TIPS,1).forEach(t=>out.push(["💊 Vitamins",t,"vit","Take them"]))}
+ pick(WATER_TIPS,1).forEach(t=>out.push(["💧 Hydration",t,"",""]));pick(FOOD_TIPS,1).forEach(t=>out.push(["🍗 Food tip",t,"",""]));pick(GEN_TIPS,2).forEach(([h,t])=>out.push([h,t,"",""]));
+ return out.slice(0,8)}
+function tipHTML(){const P=TIP.pool,t=P[TIP.i%Math.max(1,P.length)];if(!t)return"";
+ return`<b>${t[0]}</b><p>${esc(t[1])}</p>${t[2]?`<button class="tipact" data-tip="${t[2]}">${esc(t[3])} →</button>`:""}<div class="tipdots">${P.map((_,i)=>`<i class="${i===TIP.i%P.length?"on":""}"></i>`).join("")}</div><button class="wnx" aria-label="Next tip">×</button>`}
+function tipShow(jump){const n=$("tipnote");if(!n||!$("p-today").classList.contains("on"))return;if(!TIP.pool.length||jump)TIP.pool=tipPool();
+ if(jump){const j=TIP.pool.findIndex(t=>t[2]===jump);TIP.i=j>=0?j:0}
+ n.innerHTML=tipHTML();n.hidden=false;n.style.setProperty("--r",(Math.random()*3-1.8).toFixed(1)+"deg");
+ n.querySelectorAll("[data-tip]").forEach(b=>b.onclick=e=>{e.stopPropagation();const a=b.dataset.tip;if(a==="water")addWater(W().step,b);if(a==="food")editMeal();if(a==="mood")checkIn();if(a==="vit")openHealth("vit",b);TIP.pool=[];setTimeout(()=>tipNext(),700)});
+ const x=n.querySelector(".wnx");if(x)x.onclick=e=>{e.stopPropagation();tipNext()};
+ n.onpointerdown=()=>TIP.hold=true;n.onpointerup=n.onpointerleave=n.onpointercancel=()=>TIP.hold=false;
+ clearInterval(TIP.t);TIP.t=setInterval(()=>{if(!TIP.hold&&!document.hidden&&$("sheetwrap").hidden&&!RO)tipNext()},7000)}
+function tipNext(){const n=$("tipnote");if(!n||n.hidden&&!$("p-today").classList.contains("on"))return;
+ const go2=()=>{TIP.i++;if(TIP.i>=TIP.pool.length){TIP.pool=tipPool();TIP.i=0}tipShow()};if(RM||n.hidden){go2();return}
+ n.classList.add("flip");setTimeout(()=>{n.classList.remove("flip");go2();n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop")},240)}
+function tipStop(){clearInterval(TIP.t);const n=$("tipnote");if(n)n.hidden=true}
+// older callers: a water or food moment jumps the note to that kind of tip
+function waterNote(){tipShow("water")}
+function foodNote(){tipShow("food")}
+function hideNote(){}function hideFNote(){}
+/* ---- Health strip at the top of Today: body score ring plus the four things you log most ---- */
+function renderHStrip(){const el=$("hstrip");if(!el||typeof healthSystems!=="function")return;const sy=healthSystems(),sc=healthScore(sy),C=2*Math.PI*30,g=k=>sy.find(x=>x.k===k);
+ const rows=[["💧 Water",g("hyd"),(waterToday()/1000).toFixed(1).replace(".0","")+"/"+(W().goal/1000).toFixed(1).replace(".0","")+" L"],["🍗 Fuel",g("fuel"),foodTotals().kcal.toLocaleString()+" kcal"],["🙂 Mood",g("mind"),(()=>{const m=moodsOn(dkey()).slice(-1)[0];return m?MNAME[m.m-1]:"Check in"})()],["💊 Vitamins",g("vit"),(()=>{const t=vitToday();return t.total?t.taken+" / "+t.total:"Set up"})()]];
+ el.innerHTML=`<span class="hsr"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="37" cy="37" r="30" fill="none" stroke="${HCOL(sc)}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(sc/100*C).toFixed(1)} ${C.toFixed(1)}"/></svg><b style="color:${HCOL(sc)}">${sc}</b><small>BODY</small></span>
+  <span class="hsv">${rows.map(([n,s,t])=>`<span class="hv"><span>${n}<em>${esc(t)}</em></span><i><b style="width:${s&&s.v!==null?s.v:0}%;background:${s&&s.v!==null?HCOL(s.v):"transparent"}"></b></i></span>`).join("")}</span>`;
+ el.setAttribute("aria-label",`Health: body score ${sc}. Open your body overview`);el.onclick=()=>openHealth("body",el)}/* ===== Water room: the water chip / glasses grow into a full-screen page whose top is a tank that fills
    as you drink (waves, bubbles, a peach pace mark). Quick add, today's drinks, a 7-day chart and the reminder
    settings folded at the bottom. Same data and actions as the old water sheet. ===== */
 function openWater(from){const el=$("troom");if(!el)return;roomGen++;el.getAnimations().forEach(a=>a.cancel());
@@ -2124,7 +2142,7 @@ function go(v,o={}){if(v==="food"){if(o.instant){v="today"}else{openFood(S.ui.wh
  document.querySelectorAll("#dock .tb").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(b.dataset.k==="more"&&!["home","today","money"].includes(v))));qlog(false);
  $("crumb").textContent=NAMES[v];setGreet();morphWeek(v==="today",!!o.instant&&weekCompact===null);
  if(v==="home"){renderCards();layout();requestAnimationFrame(fitHome)}else{setAmbient(PALOF[v]);fitHome()}
- if(v==="today")setTimeout(()=>{if(typeof isHungry==="function"&&isHungry()&&Math.random()<.75)foodNote(true);else if(Math.random()<.5)waterNote();else foodNote()},1200);else{hideNote();hideFNote()}
+ document.body.classList.toggle("v-today",v==="today");if(v==="today"){TIP.pool=[];TIP.i=0;setTimeout(()=>tipShow(),500)}else tipStop()
  if(v==="today")setTimeout(()=>{const d=$("donext");if(!d||!$("p-today").classList.contains("on"))return;const r=d.getBoundingClientRect();if(r.bottom>innerHeight-90)d.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})},450);
  if(v==="trades"){renderTrades();requestAnimationFrame(()=>txCenter(false));txSchedule();if(S.settings.wallet&&Date.now()-S.sync.last>60000)sync(false);if(NATIVE&&cbKey()&&Date.now()-((S.cbsync&&S.cbsync.last)||0)>120000)cbSync(false)}
  if(v==="journal")renderJournal();if(v==="today")renderToday();if(v==="food")renderFood();if(v==="smoke")renderSmoke();if(v==="money")renderMoney();
