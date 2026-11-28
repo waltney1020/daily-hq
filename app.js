@@ -313,6 +313,24 @@ function defaults(){return{v:1,created:Date.now(),
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
 if(!S||S.v!==1)S=defaults();
+// Repair a damaged save before anything reads it (old backups, a half-written save, new sections added by updates).
+// Wrong types go back to their defaults, empty list items are dropped, tasks/entries/days get the fields the app needs.
+(function repair(){const d=defaults(),kind=x=>x===null||x===undefined?"none":Array.isArray(x)?"arr":typeof x,clone=x=>JSON.parse(JSON.stringify(x)),isO=x=>kind(x)==="object";
+ const fix=(o,dd,depth)=>{for(const k in dd){const want=kind(dd[k]),have=kind(o[k]);if(want==="none")continue;
+   if(have==="none"){o[k]=clone(dd[k]);continue}
+   if(want==="number"&&have==="string"){o[k]=isFinite(+o[k])&&o[k]!==""?+o[k]:clone(dd[k]);continue}
+   if(have!==want){o[k]=clone(dd[k]);continue}
+   if(want==="object"&&depth<2)fix(o[k],dd[k],depth+1)}};
+ fix(S,d,0);
+ const clean=(x,depth)=>{if(depth>5||!x||typeof x!=="object")return;if(Array.isArray(x)){for(let i=x.length-1;i>=0;i--)if(x[i]===null||x[i]===undefined)x.splice(i,1);x.forEach(v=>clean(v,depth+1))}else for(const k in x)clean(x[k],depth+1)};
+ clean(S,0);
+ const okTime=t=>typeof t==="string"&&tmin(t)<1440; // the app's own reader: "6:15 AM", "13:30"; drops "25:99" or junk
+ const task=t=>{if(!isO(t)||typeof t.t!=="string"||!t.t.trim())return false;if(!t.id)t.id=uid();if(t.time!==undefined&&t.time!==""&&!okTime(t.time))delete t.time;if(t.dow&&!Array.isArray(t.dow))delete t.dow;return true};
+ S.routine=S.routine.filter(task);
+ for(const k in S.days){const day=S.days[k];if(!isO(day)){delete S.days[k];continue}if(!isO(day.done))day.done={};if(!Array.isArray(day.extra))day.extra=[];day.extra=day.extra.filter(task)}
+ for(const b in S.journal){if(!Array.isArray(S.journal[b])){S.journal[b]=[];continue}S.journal[b]=S.journal[b].filter(isO);S.journal[b].forEach(e=>{if(!e.id)e.id=uid();if(typeof e.ts!=="number"||!isFinite(e.ts))e.ts=Date.parse(e.ts)||Date.now();if(typeof e.title!=="string")e.title=e.title==null?"":String(e.title);if(typeof e.body!=="string")e.body=e.body==null?"":String(e.body);if(e.qa&&!Array.isArray(e.qa))delete e.qa;if(e.tags&&!Array.isArray(e.tags))delete e.tags})}
+ if(S.health!==undefined){if(!isO(S.health))delete S.health;else{if(!Array.isArray(S.health.moods))delete S.health.moods;if(S.health.vit!==undefined&&!isO(S.health.vit))delete S.health.vit}}
+ if(typeof S.xp!=="number"||!isFinite(S.xp))S.xp=0})();
 (function fill(){const d=defaults(),pack0=S.pack||0;for(const k in d)if(S[k]===undefined)S[k]=d[k];for(const k in d.settings)if(S.settings[k]===undefined)S.settings[k]=d.settings[k];for(const k in d.ui)if(S.ui[k]===undefined)S.ui[k]=d.ui[k];for(const b of BOOKS)if(!S.journal[b[0]])S.journal[b[0]]=[];
  const rg=x=>{if(x.g==="Day")x.g="Afternoon";if(x.g==="Night")x.g="Evening";if(!GROUPS.includes(x.g))x.g="Anytime"};S.routine.forEach(rg);Object.values(S.days).forEach(d=>(d.extra||[]).forEach(rg));
  if(pack0<2){const custom=S.routine.filter(r=>!OLD_DEFAULTS.includes(r.t)),have=new Set(custom.map(r=>r.t.toLowerCase()+"|"+(r.dow||[]).join()));
@@ -737,11 +755,15 @@ function closeSheet(){const w=$("sheetwrap");if(w.hidden||w.dataset.closing)retu
    Each open layer adds a browser history entry, so Android's back gesture, the browser back button
    and Esc all close the top layer first, then return to Home. Layers are detected by watching the DOM,
    so every way of opening a sheet is covered. ===== */
-const LAYERS=[];let popSkip=0;
-function layerOpen(name,close){if(LAYERS.some(l=>l.name===name))return;LAYERS.push({name,close});try{history.pushState({layer:name},"")}catch(e){}}
-function layerClosed(name){const i=LAYERS.map(l=>l.name).lastIndexOf(name);if(i<0)return;LAYERS.splice(i,1);popSkip++;try{history.back()}catch(e){popSkip--}}
-function closeTopLayer(){if(LAYERS.length)history.back()}
-addEventListener("popstate",()=>{if(popSkip>0){popSkip--;return}const l=LAYERS.pop();if(l)l.close()});
+// Back button / gesture: while anything is open (page, sheet, room, + menu, calm) there is ONE extra history entry (a guard).
+// A real back press lands on popstate: close the top layer, and put the guard back if more are still open.
+// Closing things from code never touches the history: no history.back() races, and no way to step back out of the app.
+const LAYERS=[];let guarded=false;
+const guard=()=>{if(guarded)return;try{history.pushState({layer:"guard"},"");guarded=true}catch(e){}};
+function layerOpen(name,close){if(LAYERS.some(l=>l.name===name))return;LAYERS.push({name,close});guard()}
+function layerClosed(name){const i=LAYERS.map(l=>l.name).lastIndexOf(name);if(i>=0)LAYERS.splice(i,1)}
+function closeTopLayer(){const l=LAYERS.pop();if(l)l.close()} // Android back button (native): close directly
+addEventListener("popstate",()=>{guarded=false;const l=LAYERS.pop();if(l)l.close();if(LAYERS.length)guard()});
 const watchLayer=(node,name,isOpen,close)=>{if(!node)return;let was=isOpen();new MutationObserver(()=>{const now=isOpen();if(now===was)return;was=now;now?layerOpen(name,close):layerClosed(name)}).observe(node,{attributes:true,attributeFilter:["hidden","class"]})};
 watchLayer($("sheetwrap"),"sheet",()=>!$("sheetwrap").hidden,closeSheet);
 watchLayer($("calm"),"calm",()=>!$("calm").hidden,()=>closeCalm(null));
@@ -1017,7 +1039,7 @@ let JW=null,jwTimer=0,jwRec=null;
 function editEntry(k,id,o={}){if(!JB[k])k="notes";const old=id?S.journal[k].find(x=>x.id===id):null;if(id&&!old)return;
  const turns=old?(old.qa&&old.qa.length?old.qa.map(t=>({q:t.q||null,a:t.a||""})):[{q:null,a:old.title&&old.body&&!old.body.startsWith(old.title.replace(/…$/,""))?old.title+"\n"+old.body:(old.body||old.title||"")}]):[{q:jPrompt(k),a:""}];
  JW={k,e:old,turns,tags:new Set(old&&old.tags||[]),mood:old?(old.mood??null):(o.mood??null),pn:0,fn:turns.filter(t=>JB[k].f.includes(t.q)).length,ended:turns.some(t=>t.q===JEND),
-  w50:jWords(turns.map(t=>t.a).join(" "))>=JGOAL,editing:-1,sure:false};
+  w50:jWords(turns.map(t=>t.a).join(" "))>=JGOAL,editing:-1,sure:false,draft:""};
  openSheet(`<div class="jw" id="jw"></div>`,s=>{s.dataset.kind="jw";jwDraw()})}
 function jwNextQ(){const B=JB[JW.k],pool=[...B.p,...B.f],cur=JW.turns.map(t=>t.q);for(let i=0;i<pool.length;i++){const q=pool[(JW.pn+i)%pool.length];if(!cur.includes(q)){JW.pn=(JW.pn+i+1)%pool.length;return q}}JW.pn++;return pool[JW.pn%pool.length]}
 function jwFollow(){const B=JB[JW.k];if(JW.fn<B.f.length)return B.f[JW.fn++];if(!JW.ended){JW.ended=true;return JEND}return null}
@@ -1032,7 +1054,7 @@ function jwDraw(){const w=$("jw");if(!w||!JW)return;const{k}=JW,th=jtheme(),B=JB
   w.innerHTML=top+`<div class="jwmsgs" id="jw-body"><div class="jwday">${esc(jDay(JW.e?JW.e.ts:Date.now()))}</div>${JW.turns.map((t,i)=>(t.q?`<div class="jb j">${esc(t.q)}</div>`:"")+(t.a&&i!==JW.editing?`<button type="button" class="jb me" data-i="${i}" aria-label="Edit this answer">${esc(t.a)}</button>`:"")).join("")}</div>
   ${quick?`<div class="jwquick">${B.q.map(q=>`<button type="button">${esc(q)}</button>`).join("")}</div>`:""}${tagrow}
   <div class="jwbar"><button type="button" class="jwlink" id="jw-new">↻ New question</button>${meter}</div>
-  <div class="jwcomp">${mic}<textarea id="jw-in" rows="1" placeholder="${JW.editing>=0?"Edit your answer…":"Type your answer…"}" aria-label="Your answer">${JW.editing>=0?esc(JW.turns[JW.editing].a):""}</textarea><button type="button" class="jwsend" id="jw-send" aria-label="Send">↑</button></div>`}
+  <div class="jwcomp">${mic}<textarea id="jw-in" rows="1" placeholder="${JW.editing>=0?"Edit your answer…":"Type your answer…"}" aria-label="Your answer">${esc(JW.draft||"")}</textarea><button type="button" class="jwsend" id="jw-send" aria-label="Send">↑</button></div>`}
  else{const dt=new Date(JW.e?JW.e.ts:Date.now());
   w.innerHTML=top+`<div class="jwpage" id="jw-body">${th==="paper"?`<div class="jwdate">${esc(dt.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))}</div>`:`<small class="jwey">${esc(B.em+" "+bookName(k))} · ${esc(jDay(dt))}</small>`}
    ${JW.turns.map((t,i)=>`${t.q?`<h3 class="jwq">${esc(t.q)}</h3>`:""}<textarea class="jwa" data-i="${i}" rows="${th==="paper"?3:2}" placeholder="${i===0?(th==="focus"?"Just start. Nobody reads this but you.":"Start writing…"):"Keep going…"}" aria-label="${esc(t.q||"Your entry")}">${esc(t.a)}</textarea>`).join("")}
@@ -1040,9 +1062,9 @@ function jwDraw(){const w=$("jw");if(!w||!JW)return;const{k}=JW,th=jtheme(),B=JB
   ${tagrow}<div class="jwbar">${mic}<button type="button" class="jwlink" id="jw-new">↻ New question</button>${meter}</div>`}
  jwBind();jwMeter();const b=$("jw-body");if(th==="chat")b.scrollTop=b.scrollHeight}
 const jwGrow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
-function jwBind(){const w=$("jw"),th=jtheme();
+function jwBind(){const w=$("jw");if(!w)return;const th=w.classList.contains("jw-chat")?"chat":w.classList.contains("jw-paper")?"paper":"focus"; // bind to what is on screen
  w.querySelector("#jw-done").onclick=()=>{jwFlush();closeSheet()};
- w.querySelector("#jw-th").onclick=()=>{const i=JTHEMES.findIndex(t=>t[0]===th),n=JTHEMES[(i+1)%JTHEMES.length];S.settings.jtheme=n[0];save();jwDraw();toast(n[2]+" "+n[1]+" look")};
+ w.querySelector("#jw-th").onclick=()=>{jwCommitDraft();const i=JTHEMES.findIndex(t=>t[0]===th),n=JTHEMES[(i+1)%JTHEMES.length];S.settings.jtheme=n[0];save();jwDraw();toast(n[2]+" "+n[1]+" look")};
  const del=w.querySelector("#jw-del");if(del)del.onclick=()=>{if(!JW.sure){JW.sure=true;del.textContent="Delete?";del.classList.add("sure");setTimeout(()=>{if(del.isConnected){JW.sure=false;del.textContent="🗑";del.classList.remove("sure")}},3000);return}
   S.journal[JW.k]=S.journal[JW.k].filter(x=>x.id!==JW.e.id);save();JW=null;closeSheet();renderJournal();renderCards();toast("Entry deleted")};
  w.querySelectorAll(".jwtags [data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;JW.tags.has(t)?JW.tags.delete(t):JW.tags.add(t);b.classList.toggle("on");jwChanged()});
@@ -1050,26 +1072,29 @@ function jwBind(){const w=$("jw"),th=jtheme();
  w.querySelector("#jw-new").onclick=()=>{const last=JW.turns[JW.turns.length-1],q=jwNextQ();if(last.a.trim()||JW.editing>=0)JW.turns.push({q,a:""});else last.q=q;JW.editing=-1;jwDraw();jwFocus()};
  const mic=w.querySelector("#jw-mic");if(mic)mic.onclick=()=>jwMic(mic);
  if(th==="chat"){const inp=w.querySelector("#jw-in"),send=()=>jwSend(inp.value);
-  inp.oninput=()=>{jwGrow(inp);jwMeter()};w.querySelector("#jw-send").onclick=send;
+  inp.oninput=()=>{JW.draft=inp.value;jwGrow(inp);jwChanged()};w.querySelector("#jw-send").onclick=send;
   inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(hover:hover)").matches){e.preventDefault();send()}};
   w.querySelectorAll(".jwquick button").forEach(b=>b.onclick=()=>jwSend(b.textContent));
-  w.querySelectorAll(".jb.me").forEach(b=>b.onclick=()=>{JW.editing=+b.dataset.i;jwDraw();jwFocus()});
+  w.querySelectorAll(".jb.me").forEach(b=>b.onclick=()=>{jwCommitDraft();JW.editing=+b.dataset.i;JW.draft=JW.turns[JW.editing].a;jwDraw();jwFocus()});
   if(JW.editing>=0)jwGrow(inp)}
  else{w.querySelectorAll(".jwa").forEach(t=>{jwGrow(t);t.oninput=()=>{JW.turns[+t.dataset.i].a=t.value;jwGrow(t);jwChanged()}});
   w.querySelector("#jw-deep").onclick=()=>{const last=JW.turns[JW.turns.length-1];if(!last.a.trim()){jwFocus();toast("Answer this one first");return}
    const q=jwFollow()||"What else is on your mind?";JW.turns.push({q,a:""});jwDraw();jwFocus()}}}
 function jwFocus(){const w=$("jw");if(!w)return;const t=jtheme()==="chat"?w.querySelector("#jw-in"):[...w.querySelectorAll(".jwa")].pop();if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}t.scrollIntoView({block:"nearest",behavior:"smooth"})}}
-function jwSend(txt){txt=String(txt||"").trim();if(!txt||!JW)return;
+function jwSend(txt){txt=String(txt||"").trim();if(!txt||!JW)return;JW.draft="";
  if(JW.editing>=0){JW.turns[JW.editing].a=txt;JW.editing=-1;jwChanged(true);jwDraw();return}
  const last=JW.turns[JW.turns.length-1];if(!last.a.trim())last.a=txt;else JW.turns.push({q:null,a:txt});
  jwChanged(true);const q=jwFollow();jwDraw();if(!q)return;
  const body=$("jw-body");body.insertAdjacentHTML("beforeend",`<div class="jtyping"><i></i><i></i><i></i></div>`);body.scrollTop=body.scrollHeight;
- setTimeout(()=>{if(!JW||!$("jw"))return;JW.turns.push({q,a:""});if(jtheme()==="chat"){const inp=$("jw-in"),keep=inp?inp.value:"",had=document.activeElement===inp;jwDraw();const n=$("jw-in");if(n){n.value=keep;jwGrow(n);if(had)n.focus()}}},RM?0:850)}
+ setTimeout(()=>{if(!JW||!$("jw"))return;JW.turns.push({q,a:""});if(jtheme()==="chat"){const inp=$("jw-in"),had=document.activeElement===inp;jwDraw();const n=$("jw-in");if(n){jwGrow(n);if(had)n.focus()}}},RM?0:850)}
 function jwWordCount(){if(!JW)return 0;let t=JW.turns.map(x=>x.a).join(" ");if(jtheme()==="chat"&&JW.editing<0){const i=$("jw-in");if(i)t+=" "+i.value}return jWords(t)}
 function jwMeter(){const n=jwWordCount(),wc=$("jw-wc"),m=$("jw-m");if(wc)wc.textContent=n>=JGOAL?`${n} words ✓`:`${n} / ${JGOAL} words`;if(m)m.style.width=Math.min(100,n/JGOAL*100)+"%";
  if(n>=JGOAL&&!JW.w50){JW.w50=true;setTimeout(()=>{const s=jStreak();toast(`🔥 ${JGOAL} words! Journal streak: ${s} day${s===1?"":"s"}`)},400)}}
 function jwChanged(now){if(JW)JW.dirty=true;const sv=$("jw-sv");if(sv)sv.textContent="Saving…";jwMeter();clearTimeout(jwTimer);if(now)jwFlush();else jwTimer=setTimeout(jwFlush,600)}
-function jwFlush(){clearTimeout(jwTimer);if(!JW||!JW.dirty)return;JW.dirty=false;const{k}=JW,qa=JW.turns.filter(t=>t.a.trim()).map(t=>({q:t.q,a:t.a.trim()}));
+// The reply box (Conversation look) is a draft: it saves with the entry even if you never press send.
+function jwWithDraft(){const t=JW.turns.map(x=>({...x})),d=(JW.draft||"").trim();if(!d)return t;if(JW.editing>=0&&t[JW.editing]){t[JW.editing].a=d;return t}const last=t[t.length-1];if(last&&!last.a.trim())last.a=d;else t.push({q:null,a:d});return t}
+function jwCommitDraft(){if(!JW||!(JW.draft||"").trim())return;JW.turns=jwWithDraft();JW.draft="";JW.editing=-1}
+function jwFlush(){clearTimeout(jwTimer);if(!JW||!JW.dirty)return;JW.dirty=false;const{k}=JW,qa=jwWithDraft().filter(t=>t.a.trim()).map(t=>({q:t.q,a:t.a.trim()}));
  if(!qa.length){const sv=$("jw-sv");if(sv)sv.textContent=JW.e?"Saved ✓":"Saves as you go";return}
  const ans=qa.map(t=>t.a),full=ans.join("\n\n");let title=k==="gratitude"&&ans.length>1?ans.join(" · "):full.split("\n")[0];if(title.length>60)title=title.slice(0,57)+"…";
  let isNew=false;if(!JW.e){JW.e={id:uid(),ts:Date.now()};S.journal[k].push(JW.e);isNew=true}
