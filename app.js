@@ -466,7 +466,17 @@ function renderWeek(){const w=$("week"),d0=new Date(),keys=[];for(let i=0;i<7;i+
   const t=b.querySelector(".wkt");if(t)t.style.opacity=pct>0?0:1;b.classList.toggle("clear",pct>=1);b.querySelector(".wkx").classList.toggle("on",!!extra);b.setAttribute("aria-label",lab);
   if(!same)w.appendChild(b)});
 }
-function weekEnter(){const w=$("week");if(!w||RM)return;w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");setTimeout(()=>w.classList.remove("enter"),900)}function openDay(k,x,b){$("week").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));document.querySelector(".dayCard")?.remove();const today=k===dkey();
+// Arriving at Today from another screen: sections rise in a quick wave while the week rings, the body ring and
+// the vitals bars draw from empty up to your real progress, and the body score counts up.
+function todayArrive(){if(RM||document.hidden)return;const pg=$("p-today");if(!pg||!pg.classList.contains("on"))return;const E="cubic-bezier(.2,.9,.25,1)";
+ [$("hstrip"),$("foodbar"),$("watercard"),pg.querySelector(".tdhead"),pg.querySelector(".tdbar"),$("donext"),pg.querySelector(".tlwrap")].filter(e=>e&&e.offsetParent!==null)
+  .forEach((e,i)=>e.animate([{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:480,delay:60+i*50,easing:E,fill:"backwards"}));
+ document.querySelectorAll("#week .wkp").forEach((c,i)=>{const d=c.style.strokeDasharray;if(!d||parseFloat(d)<=0)return;c.animate([{strokeDasharray:`0 ${WK_C.toFixed(1)}`},{strokeDasharray:d}],{duration:900,delay:150+i*45,easing:E,fill:"backwards"})});
+ const hs=$("hstrip");if(hs){const rc=hs.querySelectorAll(".hsr circle")[1],sb=hs.querySelector(".hsr b");
+  if(rc){const d=rc.getAttribute("stroke-dasharray"),C=d.split(" ")[1];rc.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:d.replace(" ",", ")}],{duration:1000,delay:180,easing:E,fill:"backwards"})}
+  hs.querySelectorAll(".hv i b").forEach((e,i)=>{const w=e.style.width;if(parseFloat(w)>0)e.animate([{width:"0%"},{width:w}],{duration:800,delay:260+i*60,easing:E,fill:"backwards"})});
+  if(sb){const to=+sb.textContent||0,t0=performance.now()+180;const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1000));sb.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);else sb.textContent=to};if(to>0){sb.textContent="0";requestAnimationFrame(f)}}}
+ const tb=$("tdbar");if(tb&&parseFloat(tb.style.width)>0)tb.animate([{width:"0%"},{width:tb.style.width}],{duration:900,delay:380,easing:E,fill:"backwards"})}function weekEnter(){const w=$("week");if(!w||RM)return;w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");setTimeout(()=>w.classList.remove("enter"),900)}function openDay(k,x,b){$("week").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));document.querySelector(".dayCard")?.remove();const today=k===dkey();
  const c=document.createElement("div");c.className="dayCard";const sr=$("strip").getBoundingClientRect(),br=b.getBoundingClientRect();c.style.left=Math.max(8,Math.min(br.left-sr.left,sr.width-410))+"px";
  const draw=()=>{const list=tasksFor(k),dd=S.days[k]||{done:{}};
   c.innerHTML=`<div class="eyebrow">${today?"Today":"Planned"}</div><h3>${esc(x.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"}))}</h3>
@@ -2149,12 +2159,12 @@ const segAll=()=>requestAnimationFrame(()=>{segPlace("acct");segPlace("tf")});
 
 /* ================= routing + dock ================= */
 const NAMES={home:"Home",today:"Today",trades:"Trades",journal:"Journal",food:"Food",smoke:"Smoke log",money:"Money"},PALOF={today:1,trades:0,journal:2,food:3,smoke:4,money:0};
-function go(v,o={}){if(v==="food"){if(o.instant){v="today"}else{openFood(S.ui.who==="dog"?"dogs":"me");return}}S.view=v;if(v!=="home")layerOpen("page",()=>go("home"));else layerClosed("page");if(o.acct){S.ui.tsec=o.acct==="manual"?"pred":TSEC.some(s=>s.k===o.acct)?o.acct:"all";txHold()}if(o.book)S.ui.book=o.book;
+function go(v,o={}){const prevV=S.view;if(v==="food"){if(o.instant){v="today"}else{openFood(S.ui.who==="dog"?"dogs":"me");return}}S.view=v;if(v!=="home")layerOpen("page",()=>go("home"));else layerClosed("page");if(o.acct){S.ui.tsec=o.acct==="manual"?"pred":TSEC.some(s=>s.k===o.acct)?o.acct:"all";txHold()}if(o.book)S.ui.book=o.book;
  $("v-home").classList.toggle("off",v!=="home");document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+v));document.body.classList.toggle("page-mode",v!=="home");
  document.querySelectorAll("#dock .tb").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(b.dataset.k==="more"&&!["home","today","money"].includes(v))));qlog(false);
  $("crumb").textContent=NAMES[v];setGreet();morphWeek(v==="today",!!o.instant&&weekCompact===null);
  if(v==="home"){renderCards();layout();requestAnimationFrame(fitHome)}else{setAmbient(PALOF[v]);fitHome()}
- document.body.classList.toggle("v-today",v==="today");if(v==="today"||v==="home")weekEnter();if(v==="today"){TIP.pool=[];TIP.i=0;setTimeout(()=>tipShow(),500)}else tipStop()
+ document.body.classList.toggle("v-today",v==="today");if(v==="today"||v==="home")weekEnter();if(v==="today"&&prevV!=="today"&&!o.instant)setTimeout(todayArrive,0);if(v==="today"){TIP.pool=[];TIP.i=0;setTimeout(()=>tipShow(),500)}else tipStop()
  if(v==="today")setTimeout(()=>{const d=$("donext");if(!d||!$("p-today").classList.contains("on"))return;const r=d.getBoundingClientRect();if(r.bottom>innerHeight-90)d.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})},450);
  if(v==="trades"){renderTrades();requestAnimationFrame(()=>txCenter(false));txSchedule();if(S.settings.wallet&&Date.now()-S.sync.last>60000)sync(false);if(NATIVE&&cbKey()&&Date.now()-((S.cbsync&&S.cbsync.last)||0)>120000)cbSync(false)}
  if(v==="journal")renderJournal();if(v==="today")renderToday();if(v==="food")renderFood();if(v==="smoke")renderSmoke();if(v==="money")renderMoney();
