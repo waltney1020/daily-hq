@@ -416,6 +416,8 @@ const stepIcon=s=>{for(const [re,ic] of STEP_ICONS)if(re.test(s))return ic;retur
 const splitStep=s=>{const m=/^(.*?)\s*\(([^)]+)\)\s*$/.exec(s);return m?[m[1],m[2]]:[s,""]};
 const roomTheme=t=>t.g==="Hair care"?2:isSkin(t)?1:(t.main||/workout|training|cardio|gym|lift/i.test(t.t))?3:(t.link||t.recipe)?4:0;
 let RO=null,roomGen=0;
+// taps on a room that is closing (or already closed) do nothing: its buttons point at a room that is going away
+document.addEventListener("click",e=>{const t=$("troom");if(t&&t.contains(e.target)&&(!RO||!t.classList.contains("on")||!t.classList.contains("in"))){e.stopPropagation();e.preventDefault()}},true);
 function roomOrigin(id){if(!$("p-today").classList.contains("on"))return null;let el=id===doNextId?$("donext"):null;
  if(!el){const b=document.querySelector(`#tasks .main[data-id="${id}"]`);el=b&&b.closest(".tlr")}if(!el)return null;
  const r=el.getBoundingClientRect();return(!r.width||r.bottom<0||r.top>innerHeight)?null:r}
@@ -1546,7 +1548,8 @@ const CALM_TIPS=[
  ["Be kind to yourself","If you smoke anyway, log it and move on. Data, not guilt. Tomorrow is a fresh streak."]];
 const BREATHS={sigh:{name:"Calming sigh",steps:[["Breathe in",2,1.08],["Sip in more",1,1.25],["Long breath out",6,.62]]},box:{name:"Box 4-4-4-4",steps:[["Breathe in",4,1.25],["Hold",4,1.25],["Breathe out",4,.62],["Hold",4,.62]]},b478:{name:"4-7-8",steps:[["Breathe in",4,1.25],["Hold",7,1.25],["Breathe out slowly",8,.62]]}};
 let calm=null;
-function openCalm(){const el=$("calm");el.hidden=false;document.body.style.overflow="hidden";calm={start:Date.now(),pattern:S.ui.breath||"sigh",tip:Math.floor(Math.random()*CALM_TIPS.length),moods:[],raf:0,timers:[]};
+function openCalm(){const el=$("calm");if(calm){if(!el.hidden)return;closeCalm(null)} // already open (double tap): keep the one that's running
+ el.hidden=false;document.body.style.overflow="hidden";calm={start:Date.now(),pattern:S.ui.breath||"sigh",tip:Math.floor(Math.random()*CALM_TIPS.length),moods:[],raf:0,timers:[]};
  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>calm&&(calm.lock=l)).catch(()=>{})}catch(e){}
  $("calmin").innerHTML=`<div class="calm-top"><span class="eyebrow" style="color:#DCE7F2">Urge timer</span><div class="calm-clock" id="cclock">0:00</div><button class="calm-x" id="cx" aria-label="Close calm mode">✕</button></div>
  <div class="breath"><div class="orb" id="orb"><div class="orb-in"><b id="bphase">Get comfortable</b><span id="bcount"></span></div></div>
