@@ -4,10 +4,12 @@
    road[0] is each card's accent (used for the + ring center), sun is the moon. */
 const PAL=[
  {sky:["#04070A","#1A2632"],L:["#3B4F61","#2A3B4B","#1C2834","#111A23","#080D13"],sun:"#E8EEF2",fog:"rgba(170,192,208,.11)",road:["#A9BFD0","#6E8597"],glow:"rgba(120,160,190,.45)",glow2:"rgba(200,220,235,.3)"},
- {sky:["#0A0605","#1E1032"],L:["#472A67","#331F4A","#221432","#140C1D","#09060E"],sun:"#CFA3F1",fog:"rgba(174,115,230,.11)",road:["#AA64E3","#7439AB"],glow:"rgba(144,76,214,.5)",glow2:"rgba(190,125,240,.4)"},
+ {sky:["#0A0605","#103229"],L:["#2A675D","#1F4A42","#14322C","#0C1D1A","#060E0C"],sun:"#A3F1EF",fog:"rgba(115,230,219,.11)",road:["#64E3DE","#39ABA0"],glow:"rgba(76,214,196,.5)",glow2:"rgba(125,240,238,.4)"},
  {sky:["#06050E","#231B3E"],L:["#4D3F7A","#372C5C","#251E3F","#161126","#0B0915"],sun:"#EDE4FF",fog:"rgba(185,165,240,.11)",road:["#B9A6F0","#7E68C0"],glow:"rgba(140,120,220,.5)",glow2:"rgba(210,180,240,.35)"},
  {sky:["#030806","#132820"],L:["#30573F","#22402F","#172C20","#0E1A13","#070E0A"],sun:"#ECF0DC",fog:"rgba(170,210,180,.10)",road:["#CDB46A","#97823F"],glow:"rgba(100,180,130,.45)",glow2:"rgba(220,200,120,.35)"},
- {sky:["#030A10","#132E42"],L:["#30607F","#22465F","#173144","#0E1F2C","#071119"],sun:"#E6F3FF",fog:"rgba(150,200,235,.11)",road:["#8FC7EE","#5A92BA"],glow:"rgba(80,150,220,.5)",glow2:"rgba(160,210,245,.35)"}];
+ {sky:["#030A10","#132E42"],L:["#30607F","#22465F","#173144","#0E1F2C","#071119"],sun:"#E6F3FF",fog:"rgba(150,200,235,.11)",road:["#8FC7EE","#5A92BA"],glow:"rgba(80,150,220,.5)",glow2:"rgba(160,210,245,.35)"},
+ {sky:["#0A0318","#1E0A40"],L:["#5A2E9E","#43207A","#2E1557","#1C0C38","#0E0520"],sun:"#F0DCFF",fog:"rgba(200,150,255,.11)",road:["#B866FF","#7E3CD0"],glow:"rgba(170,80,255,.5)",glow2:"rgba(220,170,255,.35)"},
+ {sky:["#0B0604","#2A1408"],L:["#8A4A22","#6A3718","#4A2610","#2C170A","#140A05"],sun:"#FFE2C2",fog:"rgba(240,170,110,.11)",road:["#F2A766","#B86A30"],glow:"rgba(240,140,70,.5)",glow2:"rgba(255,200,140,.35)"}];
 function paintScene(cv,pi,W=1400,H=860,seed0=7){cv.width=W;cv.height=H;const c=cv.getContext("2d"),P=PAL[pi%PAL.length];let s=seed0+pi*31;const R=()=>(s=(s*9301+49297)%233280)/233280;
  const k=W/1400;
  // sky and stars
@@ -44,3 +46,4 @@ function paintScene(cv,pi,W=1400,H=860,seed0=7){cv.width=W;cv.height=H;const c=c
  g=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.95);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.45)");c.fillStyle=g;c.fillRect(0,0,W,H);
  g=c.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.35)");c.fillStyle=g;c.fillRect(0,0,W,H)}
 function lowresOf(cv){const t=document.createElement("canvas");t.width=48;t.height=27;t.getContext("2d").drawImage(cv,0,0,48,27);return t.toDataURL()}
+
