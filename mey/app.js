@@ -1472,25 +1472,43 @@ function smokeStats(){const X=SM(),now=Date.now(),day=864e5,ss=X.sessions;const 
  const resisted=X.urges.filter(u=>u.outcome==="passed"&&u.ts>now-7*day).length;
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d.toLocaleDateString([], {weekday:"narrow"}),puffs(ss.filter(s=>sameDay(s.start,d)))]});
  return{last,today:{n:today.length,p:puffs(today)},week:puffs(w),prev:puffs(pw),weekN:w.length,resisted,top,days}}
-function renderSmoke(){const X=SM(),a=X.active,st=smokeStats();clearInterval(smokeTimer);
+// Smoke log, "Recovery + Ring": idle shows how long you've been smoke-free and a recovery timeline; a running session
+// shows a timer ring (fills toward your limit) with big round puff buttons. The week is a colour grid, then history.
+const SM_MILES=[[20,"Heart rate settles"],[480,"Oxygen levels recover"],[720,"Carbon monoxide clears"],[1440,"Lowest craving dip"],[2880,"Taste and smell sharpen"],[4320,"Breathing feels easier"]];
+const smDur=m=>m<60?m+" min":m<2880?Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" m":""):Math.floor(m/1440)+" d"+(Math.floor(m%1440/60)?" "+Math.floor(m%1440/60)+" h":"");
+const smMile=m=>m<60?m+" min":m/60+" h";
+function smokeBestGap(){const X=SM(),now=Date.now(),from=now-7*864e5,ss=[...X.sessions].sort((a,b)=>a.start-b.start);let best=0,prev=null;
+ for(const s of ss){const e=s.end||s.start;if(prev!==null&&s.start>from)best=Math.max(best,s.start-Math.max(prev,from));prev=Math.max(prev??0,e)}
+ if(prev!==null&&!X.active)best=Math.max(best,now-Math.max(prev,from));return best}
+function smokeRingSet(a){const secs=(Date.now()-a.start)/1000,lim=a.limit*60,C=2*Math.PI*110,p=lim?Math.min(1,secs/lim):(secs%600)/600,over=lim&&secs>=lim;
+ const r=$("smring");if(r){r.setAttribute("stroke-dasharray",`${(Math.max(.002,p)*C).toFixed(1)} ${C.toFixed(1)}`);r.setAttribute("stroke",over?"#E8955A":"url(#smrg)")}
+ const c=$("sclock");if(c){c.textContent=mmss(secs);c.classList.toggle("over",!!over)}const l=$("slimit");if(l)l.textContent=a.limit?(over?`${a.limit} min is up`:`of a ${a.limit} min limit`):"No time limit"}
+function renderSmoke(){const X=SM(),a=X.active,st=smokeStats(),pg=$("p-smoke");clearInterval(smokeTimer);if(pg)pg.classList.toggle("slive",!!a);
+ const cb=$("calmbtn");if(cb)cb.innerHTML=a?`<em aria-hidden="true">🧘</em><span>About to smoke but don't want to?</span><i>2-min calm</i>`:`<span>I'm about to smoke</span><b>but I don't want to</b><i>Tap for 2 minutes of calm first</i>`;
+ // hero: smoke-free time + recovery timeline (idle only)
+ const hero=$("smokehero");if(hero){if(a){hero.hidden=true;hero.innerHTML=""}else{hero.hidden=false;
+  const mins=st.last?Math.floor((Date.now()-st.last)/6e4):null,best=smokeBestGap(),done=mins===null?0:SM_MILES.filter(([m])=>mins>=m).length,glow=mins===null?.3:.25+.45*done/SM_MILES.length;
+  hero.innerHTML=`<div class="smtop"><div class="smfree"><span class="eyebrow">Smoke-free for</span><b>${mins===null?"—":smDur(mins)}</b><small>${mins===null?"Log your first session to start the clock":best>=6e4?"Your best this week: "+smDur(Math.floor(best/6e4)):"Every hour counts"}</small></div>
+   <svg class="smlungs" viewBox="0 0 100 100" aria-hidden="true"><path d="M48 18v26M52 18v26" stroke="#86D3B0" stroke-width="3" stroke-linecap="round"/><path d="M46 40C34 30 18 40 16 62c-2 18 8 26 22 22 8-2 10-10 10-20z" fill="rgba(134,211,176,${glow.toFixed(2)})" stroke="#86D3B0" stroke-width="2"/><path d="M54 40c12-10 28 0 30 22 2 18-8 26-22 22-8-2-10-10-10-20z" fill="rgba(134,211,176,${glow.toFixed(2)})" stroke="#86D3B0" stroke-width="2"/></svg></div>
+   ${mins===null?"":`<div class="smtrack"><div class="smline"></div><div class="smfill" style="height:${(Math.min(done,SM_MILES.length-1)/(SM_MILES.length-1)*100).toFixed(1)}%"></div>${SM_MILES.map(([m,n],i)=>`<div class="smms ${mins>=m?"done":i===done?"now":""}"><i></i><span>${n}</span><small>${smMile(m)}</small></div>`).join("")}</div>`}`}}
  const s=$("smokesession");
- if(a){s.innerHTML=`<div class="row sb"><div><span class="eyebrow">Session in progress</span><div class="sclock" id="sclock">${mmss((Date.now()-a.start)/1000)}</div><div class="sub" id="slimit">${a.limit?`Timer set for ${a.limit} min`:"No time limit"}</div></div><button class="action danger" id="s-end">End session</button></div>
-  <div class="puffs"><button class="puffbtn minus" id="p-minus" aria-label="Remove a puff">−</button><div><b id="pcount">${a.puffs}</b><small>puff${a.puffs===1?"":"s"}</small></div><button class="puffbtn" id="p-plus" aria-label="Add a puff">+1 puff</button></div>
+ if(a){const C=2*Math.PI*110;s.innerHTML=`<div class="smring"><svg viewBox="0 0 250 250" aria-hidden="true"><defs><linearGradient id="smrg"><stop offset="0" stop-color="#8C74D0"/><stop offset="1" stop-color="#D4C6F5"/></linearGradient></defs><circle cx="125" cy="125" r="110" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14"/><circle id="smring" cx="125" cy="125" r="110" fill="none" stroke="url(#smrg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 ${C.toFixed(1)}"/></svg>
+   <div class="smrc"><span class="eyebrow">Session</span><b class="sclock" id="sclock">${mmss((Date.now()-a.start)/1000)}</b><small id="slimit"></small><div class="smdots" id="pdots"></div><small id="pcount"></small></div></div>
+  <div class="smacts"><button class="smm" id="p-minus" aria-label="Remove a puff">−</button><button class="smp" id="p-plus" aria-label="Add a puff">+1 puff</button><button class="sme" id="s-end" aria-label="End session">END</button></div>
   <div class="field"><label>Why now?</label>${chipPicker(a.moods,MOODS_SMOKE)}</div>
   <div class="field"><label for="s-notes">Notes</label><textarea id="s-notes" style="min-height:70px" placeholder="Where you are, how you feel, what set it off">${esc(a.notes||"")}</textarea></div>`;
-  const upd=()=>{$("pcount").textContent=a.puffs;save()};$("p-plus").onclick=e=>{a.puffs++;upd();e.currentTarget.animate([{transform:"scale(1)"},{transform:"scale(.93)"},{transform:"scale(1)"}],{duration:180});try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}};
+  const upd=()=>{$("pcount").textContent=`${a.puffs} puff${a.puffs===1?"":"s"}`;$("pdots").innerHTML="<i></i>".repeat(Math.min(a.puffs,10))+(a.puffs>10?`<em>+${a.puffs-10}</em>`:"");save()};upd();smokeRingSet(a);
+  $("p-plus").onclick=e=>{a.puffs++;upd();e.currentTarget.animate([{transform:"scale(1)"},{transform:"scale(.92)"},{transform:"scale(1)"}],{duration:180});try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}};
   $("p-minus").onclick=()=>{if(a.puffs>0){a.puffs--;upd()}};bindChips(s,a.moods,save);$("s-notes").oninput=e=>{a.notes=e.target.value;save()};$("s-end").onclick=()=>endSmoke();
-  smokeTimer=setInterval(()=>{const el=$("sclock");if(!el){clearInterval(smokeTimer);return}const secs=(Date.now()-a.start)/1000;el.textContent=mmss(secs);if(a.limit&&secs>=a.limit*60){el.classList.add("over");$("slimit").textContent=`${a.limit} min is up`}},1000)}
- else{const lim=S.ui.smokeLimit??5;s.innerHTML=`<span class="eyebrow">Log a session</span><div class="h1" style="font-size:28px">Start when you light up</div><p class="sub">The timer runs while you smoke. Tap +1 for each puff, pick why, and end the session when you're done.</p>
-  <div class="field"><label>Timer</label>${opts("lim",[["0","No limit"],["3","3 min"],["5","5 min"],["10","10 min"]],String(lim))}<span class="hint">You'll get a buzz and a notification when the time is up.</span></div>
-  <div class="btns"><button class="action p big-btn" id="s-start" style="flex:2">Start session</button><button class="action big-btn" id="s-past" style="flex:1;font-size:13px">Log one I forgot</button></div>`;
+  smokeTimer=setInterval(()=>{if(!$("sclock")){clearInterval(smokeTimer);return}smokeRingSet(a)},1000)}
+ else{const lim=S.ui.smokeLimit??5;s.innerHTML=`<div class="smlog"><div><span class="eyebrow">Log a session</span><b>Start when you light up</b></div><button class="action p" id="s-start">Start</button></div>
+  <div class="field" style="margin-top:10px">${opts("lim",[["0","No limit"],["3","3 min"],["5","5 min"],["10","10 min"]],String(lim))}<span class="hint">You'll get a buzz and a notification when the time is up.</span></div>
+  <button class="link smforgot" id="s-past">Log one I forgot</button>`;
   bindOpts(s,(n,v)=>{S.ui.smokeLimit=+v;save()});$("s-start").onclick=()=>startSmoke(S.ui.smokeLimit??5);$("s-past").onclick=()=>editSmoke()}
- const delta=st.week-st.prev;
- $("smokestats").innerHTML=`<span class="eyebrow">Since your last one</span><div class="big" style="font-size:38px">${st.last?sinceStr(Date.now()-st.last):"—"}</div>
-  <div class="stats" style="margin-top:12px"><div class="stat"><small>Today</small><b>${st.today.p} <span class="unit">puffs</span></b></div><div class="stat"><small>This week</small><b>${st.week} <span class="unit">puffs</span></b></div>
-  <div class="stat"><small>vs last week</small><b class="${delta>0?"dn":delta<0?"up":""}">${st.prev||st.week?(delta>0?"+":"")+delta:"—"}</b></div><div class="stat"><small>Urges beaten</small><b class="up">${st.resisted}</b></div></div>
-  <div class="wweek" style="margin-top:14px;height:70px">${(()=>{const mx=Math.max(1,...st.days.map(d=>d[1]));return st.days.map(([d,p])=>`<div><i style="height:${p/mx*100}%;background:#B7A3E0"></i><small>${d}</small></div>`).join("")})()}</div>
-  <div class="sub" style="margin-top:10px">${st.top.length?"Top reasons this month: "+st.top.map(([m,n])=>`<b style="color:var(--ink)">${esc(m)}</b> (${n})`).join(", "):"Your top reasons show up here after a few logs."}</div>`;
+ const delta=st.week-st.prev,dc=v=>v>12?"#EE8E86":v>8?"#E9C46A":v>4?"#B8D7A0":"#86D3B0";
+ $("smokestats").innerHTML=`<div class="row sb"><span class="eyebrow">This week · ${st.week} puff${st.week===1?"":"s"}</span><span class="smdelta ${delta>0?"dn":delta<0?"up":""}">${st.prev||st.week?(delta>0?"+":delta<0?"−":"±")+Math.abs(delta)+" vs last week":""}</span></div>
+  <div class="smweek">${st.days.map(([d,p],i)=>`<div><i style="background:${dc(p)}${i===6?";box-shadow:0 0 0 2px var(--ink)":""}">${p}</i><small>${d}</small></div>`).join("")}</div>
+  <div class="sub" style="margin-top:10px">${st.resisted} urge${st.resisted===1?"":"s"} beaten · ${st.today.p} puff${st.today.p===1?"":"s"} today${st.top.length?" · top reasons: "+st.top.map(([m,n])=>`<b style="color:var(--ink)">${esc(m)}</b> (${n})`).join(", "):""}</div>`;
  const list=[...X.sessions].sort((a,b)=>b.start-a.start).slice(0,40),urges=[...X.urges].sort((a,b)=>b.ts-a.ts).slice(0,10);
  const rows=[...list.map(s=>({ts:s.start,html:`<button class="tr" data-sid="${s.id}"><span class="res l" style="background:rgba(183,163,224,.16);color:#CBBDF0">${s.puffs} PUFF${s.puffs===1?"":"S"}</span><span class="ti"><div>${esc((s.moods||[]).join(", ")||"No reason picked")}</div><small>${whenStr(s.start)} · ${mmss(((s.end||s.start)-s.start)/1000)}${s.notes?" · "+esc(s.notes.slice(0,60)):""}</small></span><span class="pen" aria-hidden="true">✎</span></button>`})),
   ...urges.map(u=>({ts:u.ts,html:`<div class="tr"><span class="res ${u.outcome==="passed"?"w":"o"}">${u.outcome==="passed"?"BEAT IT":"URGE"}</span><span class="ti"><div>${u.outcome==="passed"?"Rode out the urge":"Urge, smoked after"}${(u.moods||[]).length?" · "+esc(u.moods.join(", ")):""}</div><small>${whenStr(u.ts)} · calm mode ${mmss(u.secs||0)}</small></span></div>`}))].sort((a,b)=>b.ts-a.ts);
@@ -2468,7 +2486,7 @@ function bodySvg(sy){const g=Object.fromEntries(sy.map(s=>[s.k,s.v])),val=k=>g[k
  const cape=!suit?"":`<path d="M100 70 C130 72 160 82 172 98 C184 160 188 240 180 304 C150 314 120 308 100 302 C80 308 50 314 20 304 C12 240 16 160 28 98 C40 82 70 72 100 70Z" fill="${suit==="day"?"rgba(164,80,42,.55)":"rgba(8,10,9,.85)"}" stroke="${cu}" stroke-opacity=".75" stroke-width="1.1" stroke-dasharray="${suit==="night"?"4 3":"0"}"/>`;
  const emblem=!suit?"":`<rect x="60" y="182" width="80" height="7" rx="2" fill="${suit==="night"?"#3A3326":cu}" clip-path="url(#hb-t)"/>
   <path d="M100 73 L111 84.5 L100 96 L89 84.5Z" fill="${suit==="day"?"#F1E6D2":cu}" style="filter:drop-shadow(0 0 6px ${suit==="day"?"#F1E6D2":cu})"/><text x="100" y="89" font-size="11.5" font-weight="800" text-anchor="middle" fill="${suit==="day"?"#A4502A":"#121614"}">${heroInitial()}</text>
-  ${hbBoth("M107 17 L115 1 L119.5 27 Z",`fill="${suit==="day"?"#164848":"#0E1110"}" stroke="${cu}" stroke-width="1.3" stroke-linejoin="round"`)}
+  ${suit==="day"?"":hbBoth("M107 17 L115 1 L119.5 27 Z",`fill="${suit==="day"?"#164848":"#0E1110"}" stroke="${cu}" stroke-width="1.3" stroke-linejoin="round"`)}
   <path d="${P.head}" fill="${suit==="day"?"#164848":"#0E1110"}" stroke="${cu}" stroke-width="1.3"/>
   ${hbBoth("M88 35 L97 37.5 L96 39.5 L89 38.5Z",`fill="#F4EFE6" style="filter:drop-shadow(0 0 3px #fff)"`)}`;
  return`<svg class="hbody hud" viewBox="-64 0 328 360" role="img" aria-label="Body scan, score ${healthScore(sy)}${suit?", "+suit+" suit":""}">
