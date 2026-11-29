@@ -3,7 +3,7 @@
 window.EDITION = {
   id: "mey",
   owner: "Mey",
-  version: "Mey · v7",
+  version: "Mey · v8",
   storeKey: "oplock.mey.v1",
   focus: "nursing",
   food: { kcal: 2200, prot: 120 },
