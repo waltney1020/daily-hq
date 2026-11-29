@@ -1690,3 +1690,5 @@ body.v-today.roomopen .tdlight{display:none}
 .smdelta{font-weight:700;font-size:13px}.smdelta.up{color:#86D3B0}.smdelta.dn{color:#EE8E86}
 .smweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.smweek div{display:flex;flex-direction:column;align-items:center;gap:4px}
 .smweek i{width:100%;aspect-ratio:1;max-width:56px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;color:#0B1418}.smweek small{font-size:10.5px;color:var(--muted)}
+
+.smrc .sclock.long{font-size:clamp(28px,8vw,36px);letter-spacing:-.02em} /* hours on the clock: smaller so it stays inside the ring */
