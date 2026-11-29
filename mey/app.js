@@ -971,7 +971,7 @@ function editTask(id){const k=dkey(),r=S.routine.find(x=>x.id===id),ex=dayData(k
   root.querySelector("#t-del").onclick=()=>{const b=root.querySelector("#t-del");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to remove";return}S.routine=S.routine.filter(x=>x.id!==id);const dd=dayData(k);dd.extra=dd.extra.filter(x=>x.id!==id);delete dd.done[id];save();closeSheet();renderToday();renderWeek();renderCards();toast("Task removed")}})}
 $("addf").onsubmit=e=>{e.preventDefault();const v=$("nt").value.trim();if(!v)return;const rep=$("rep").value,wd=dowOf(dkey()),t={id:uid(),t:v,time:"",g:rep==="weekly"?"Weekly":"Anytime"};
  if(rep==="once")dayData(dkey()).extra.push(t);else{if(rep==="weekly")t.dow=[wd];S.routine.push(t)}
- const dd=dayData(dkey());dd.complete=isComplete(dkey());$("nt").value="";save();renderToday();renderWeek();renderCards();toast(rep==="daily"?"Added to your routine":rep==="weekly"?"Added for every "+DOWL[wd].slice(0,-1):"Added for today")};
+ const dd=dayData(dkey());dd.complete=isComplete(dkey());$("nt").value="";save();renderToday();renderWeek();renderCards();$("nt").blur();editTask(t.id);toast(rep==="daily"?"Added to your routine":rep==="weekly"?"Added for every "+DOWL[wd].slice(0,-1):"Added for today")};
 function syncRepSelect(){const o=$("rep").querySelector('[value=weekly]');if(o)o.textContent="Every "+DOWL[dowOf(dkey())].slice(0,-1)}
 function dnDo(el){const k=dkey(),t=tasksFor(k).find(x=>x.id===doNextId);if(!t)return;if(t.link==="water")return openWater($("donext"));if(t.link==="dogs")return dogCheckIn();if(t.link==="weigh")weighSheet(t.id);else if(t.steps&&t.steps.length)openSteps(t.id);else toggleTask(t.id,el)}
 // Slide to mark done: drag the knob past ~80% of the track. Keyboard users press the knob.
@@ -2067,7 +2067,7 @@ function renderWater(){const p=waterPace(),g=W().goal,pct=Math.min(100,Math.roun
  // Water as glasses: one glass per preset amount (8 × 500 ml for 4 L). Tap an empty glass to log one, a full one for details.
  const n=Math.max(1,Math.min(12,Math.round(g/W().step))),per=g/n,full=p.drunk/per,exp=p.expected/per,justI=Date.now()-waterAt<900?Math.ceil(full)-1:-1;
  c.innerHTML=`<div class="gl">${[...Array(n)].map((_,i)=>{const f=Math.max(0,Math.min(1,full-i));return`<button class="gls ${f>=1?"f":""} ${i===justI?"just":""} ${full<exp&&i===Math.ceil(exp)-1?"pace":""}" data-i="${i}" aria-label="${f>=1?"Full glass, open water log":"Log "+W().step+" ml"}"><i style="height:${Math.round(f*82)}%"></i></button>`}).join("")}</div>
- <div class="glinfo"><span id="wbig"><b>${fmtL(p.drunk)}</b> of ${fmtL(g)}</span><span class="${p.behind>=500&&p.drunk<g?"behind":""}">${p.drunk>=g?"Goal reached. Nice work.":p.behind>=500?`${fmtL(p.behind)} behind pace`:`On pace · ${fmtL(Math.max(0,g-p.drunk))} to go`}</span><button class="link" id="wdetail">Log or remind</button></div>`;
+ <div class="glinfo"><span id="wbig"><b>${fmtL(p.drunk)}</b> of ${fmtL(g)}</span><span class="${p.behind>=500&&p.drunk<g?"behind":""}">${p.drunk>=g?"Goal reached. Nice work.":p.behind>=500?`${fmtL(p.behind)} behind pace`:`On pace · ${fmtL(Math.max(0,g-p.drunk))} to go`}</span></div>`;
  c.onclick=()=>openWater(c);c.setAttribute("role","button");c.setAttribute("aria-label","Open water log");c.tabIndex=0;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openWater(c)}}}
 var waterAt=0;
 // Hydration tips on a sticky note that pops up now and then on the Today page. Tap it for another, × to close.
@@ -2098,16 +2098,16 @@ function tipPool(){const sy=typeof healthSystems==="function"?healthSystems():[]
  pick(WATER_TIPS,1).forEach(t=>out.push(["💧 Hydration",t,"",""]));pick(FOOD_TIPS,1).forEach(t=>out.push(["🍗 Food tip",t,"",""]));pick(GEN_TIPS,1).forEach(([h,t])=>out.push([h,t,"",""]));if(typeof NURSE_TIPS!=="undefined")pick(NURSE_TIPS,3).forEach(([h,t])=>out.push([h,t,"",""]));
  return out.slice(0,8)}
 function tipHTML(){const P=TIP.pool,t=P[TIP.i%Math.max(1,P.length)];if(!t)return"";
- return`<b>${t[0]}</b><p>${esc(t[1])}</p>${t[2]?`<button class="tipact" data-tip="${t[2]}">${esc(t[3])} →</button>`:""}<div class="tipdots">${P.map((_,i)=>`<i class="${i===TIP.i%P.length?"on":""}"></i>`).join("")}</div><button class="wnx" aria-label="Next tip">×</button>`}
+ return`<b>${t[0]}</b><p>${esc(t[1])}</p>${t[2]?`<button class="tipact" data-tip="${t[2]}">${esc(t[3])} →</button>`:""}<div class="tipnav"><button class="tipar" data-tdir="-1" aria-label="Previous tip">‹</button><div class="tipdots">${P.map((_,i)=>`<i class="${i===TIP.i%P.length?"on":""}"></i>`).join("")}</div><button class="tipar" data-tdir="1" aria-label="Next tip">›</button></div><button class="wnx" aria-label="Next tip">×</button>`}
 function tipShow(jump){const n=$("tipnote");if(!n||!$("p-today").classList.contains("on"))return;if(!TIP.pool.length||jump)TIP.pool=tipPool();
  if(jump){const j=TIP.pool.findIndex(t=>t[2]===jump);TIP.i=j>=0?j:0}
  n.innerHTML=tipHTML();n.hidden=false;n.style.setProperty("--r",(Math.random()*3-1.8).toFixed(1)+"deg");
  n.querySelectorAll("[data-tip]").forEach(b=>b.onclick=e=>{e.stopPropagation();const a=b.dataset.tip;if(a==="water")addWater(W().step,b);if(a==="food")editMeal();if(a==="mood")checkIn();if(a==="vit")openHealth("vit",b);TIP.pool=[];setTimeout(()=>tipNext(),700)});
- const x=n.querySelector(".wnx");if(x)x.onclick=e=>{e.stopPropagation();tipNext()};
+ const x=n.querySelector(".wnx");if(x)x.onclick=e=>{e.stopPropagation();tipNext()};n.querySelectorAll("[data-tdir]").forEach(b=>b.onclick=e=>{e.stopPropagation();tipNext(+b.dataset.tdir)});
  n.onpointerdown=()=>TIP.hold=true;n.onpointerup=n.onpointerleave=n.onpointercancel=()=>TIP.hold=false;
  clearInterval(TIP.t);TIP.t=setInterval(()=>{if(!TIP.hold&&!document.hidden&&$("sheetwrap").hidden&&!RO)tipNext()},7000)}
-function tipNext(){const n=$("tipnote");if(!n||n.hidden&&!$("p-today").classList.contains("on"))return;
- const go2=()=>{TIP.i++;if(TIP.i>=TIP.pool.length){TIP.pool=tipPool();TIP.i=0}tipShow()};if(RM||n.hidden){go2();return}
+function tipNext(dir=1){const n=$("tipnote");if(!n||n.hidden&&!$("p-today").classList.contains("on"))return;
+ const go2=()=>{TIP.i+=dir;if(TIP.i<0)TIP.i=Math.max(0,TIP.pool.length-1);else if(TIP.i>=TIP.pool.length){TIP.pool=tipPool();TIP.i=0}tipShow()};if(RM||n.hidden){go2();return}
  n.classList.add("flip");setTimeout(()=>{n.classList.remove("flip");go2();n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop")},240)}
 function tipStop(){clearInterval(TIP.t);const n=$("tipnote");if(n)n.hidden=true}
 // older callers: a water or food moment jumps the note to that kind of tip
@@ -2494,7 +2494,7 @@ function bodySvg(sy){const g=Object.fromEntries(sy.map(s=>[s.k,s.v])),val=k=>g[k
  ${val("vit")===null?"":`<circle cx="-34" cy="40" r="10" fill="${col("vit")}" opacity=".9" style="filter:${glow("vit")}"/><text x="-34" y="44" font-size="10" text-anchor="middle">💊</text>`}</svg>`}
 // 5 quick taps on the body: Night suit -> Day suit -> off
 let hbTaps=[];
-function bodyTap(){const t=Date.now();hbTaps=hbTaps.filter(x=>t-x<2000);hbTaps.push(t);if(hbTaps.length<5)return;hbTaps=[];
+function bodyTap(){const t=Date.now();hbTaps=hbTaps.filter(x=>t-x<2000);hbTaps.push(t);if(hbTaps.length<5)return;hbTaps=[];S.ui.suitSeen=true;
  const i=HB_SUITS.indexOf(HB_SUITS.includes(S.ui.suit)?S.ui.suit:"");S.ui.suit=HB_SUITS[(i+1)%HB_SUITS.length];save();
  try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(e){}drawRoom();
  const b=$("troom").querySelector(".hbody");if(b&&!RM)b.animate([{filter:"brightness(3)"},{filter:"brightness(1)"}],{duration:500});
@@ -2513,7 +2513,7 @@ function openHealth(tab="body",from){const el=$("troom");if(!el)return;roomGen++
  const d=Math.min(2,devicePixelRatio||1);paintScene($("trcv"),3,Math.round(Math.min(1800,innerWidth*d)),Math.round(340*d),61);drawRoom();roomShow(RO.origin())}
 function drawHealthRoom(){const R=$("troom"),tab=RO.tab||"body";let body="";
  if(tab==="body"){const sy=healthSystems(),sc=healthScore(sy),feed=healthFeed(),ws=weightStats(),st=smokeStats();
-  body=`<div class="hbwrap">${bodySvg(sy)}<div><div class="hscore"><b style="color:${HCOL(sc)}">${sc}</b><small>body score today</small></div>
+  body=`<div class="hbwrap"><div class="hbfig">${bodySvg(sy)}${S.ui.suitSeen?`<div class="hsuits" role="group" aria-label="Suit">${[["","○","No suit"],["night","🦇","Night suit"],["day","☀️","Day suit"]].map(([k,i,n])=>`<button type="button" data-suit="${k}" class="${(S.ui.suit||"")===k?"on":""}" aria-label="${n}" aria-pressed="${(S.ui.suit||"")===k}">${i}</button>`).join("")}</div>`:""}</div><div><div class="hscore"><b style="color:${HCOL(sc)}">${sc}</b><small>body score today</small></div>
    <div class="hsys">${sy.map(s=>`<button class="hsy" data-sy="${s.k}"><i aria-hidden="true">${s.i}</i><span class="hbar"><em style="width:${s.v??0}%;background:${s.v===null?"transparent":HCOL(s.v)}"></em></span><b>${s.v===null?"–":s.v}</b><small>${esc(s.n)} · ${esc(s.d)}</small></button>`).join("")}</div></div></div>
    <div class="hacts"><button data-ha="water">💧 +${W().step} ml</button><button data-ha="eat">🍽️ Ate</button><button data-ha="mood">🙂 Check in</button><button data-ha="vit">💊 Vitamins</button><button data-ha="smoke">💨 Smoke</button></div>
    <div class="foh4"><span>What moved it today</span></div>${feed.length?`<div class="hfeed">${feed.map(([i,t,e,p])=>`<div><i>${i}</i><span>${esc(t)}</span><small class="${p?"p":"m"}">${esc(e)}</small></div>`).join("")}</div>`:`<p class="trmin">Nothing logged yet today. Water, food, a workout or a check-in will start moving it.</p>`}
@@ -2529,7 +2529,7 @@ function drawHealthRoom(){const R=$("troom"),tab=RO.tab||"body";let body="";
  R.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{RO.tab=b.dataset.ht;drawRoom();$("trs").scrollTo({top:Math.min($("trs").scrollTop,170)})});
  R.querySelectorAll("[data-ha]").forEach(b=>b.onclick=()=>{const a=b.dataset.ha;if(a==="water"){addWater(W().step,b);drawRoom()}if(a==="eat")editMeal();if(a==="mood")checkIn();if(a==="vit"){RO.tab="vit";drawRoom()}if(a==="smoke")editSmoke()});
  R.querySelectorAll("[data-sy]").forEach(b=>b.onclick=()=>{const s=b.dataset.sy;if(s==="hyd")openWater(b);else if(s==="fuel")openFood("me",b);else if(s==="mind"){RO.tab="mood";drawRoom()}else if(s==="vit"){RO.tab="vit";drawRoom()}else if(s==="lung"){closeRoom(true);go("smoke")}else toast(s==="mus"?"Main workouts this week feed Muscle. Tick them off in Today.":"Heart blends your lungs, water and movement.")});
- const hb=q(".hbody");if(hb)hb.onclick=bodyTap;const wt=q("#h-wt");if(wt)wt.onclick=()=>weighSheet();const sm=q("#h-sm");if(sm)sm.onclick=()=>{closeRoom(true);go("smoke")};
+ const hb=q(".hbody");if(hb)hb.onclick=bodyTap;R.querySelectorAll("[data-suit]").forEach(b=>b.onclick=()=>{S.ui.suit=b.dataset.suit;save();drawRoom()});const wt=q("#h-wt");if(wt)wt.onclick=()=>weighSheet();const sm=q("#h-sm");if(sm)sm.onclick=()=>{closeRoom(true);go("smoke")};
  bindMoodTab(R);bindVitTab(R)}
 /* ---- mood & energy ---- */
 function moodTab(){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dkey(d),ms=moodsOn(k);return{d,k,m:avgOf(ms.map(x=>x.m)),e:avgOf(ms.filter(x=>x.en).map(x=>x.en))}});
@@ -2592,7 +2592,7 @@ function vitTab(){const V=HL().vit,k=dkey(),t=vitToday(k),C=2*Math.PI*26,stk=vit
   <p class="trmin">New to a supplement? Check the dose with a pharmacist or doctor, especially alongside other medication. The app only tracks and reminds.</p>`;
  const dots=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const l=V.log[dkey(d)]||{};return V.list.every(v=>l[v.id])?"f":V.list.some(v=>l[v.id])?"h":""});
  return`<div class="hcard vring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="#86D3B0" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(t.taken/t.total*C).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${t.taken} of ${t.total} today</b><small>${stk?stk+"-day streak · all taken":"Take them all to start a streak"}</small><div class="vdots">${dots.map(c=>`<i class="${c}"></i>`).join("")}</div></div></div>
- ${["Morning","Evening"].map(g=>{const L=V.list.filter(v=>v.g===g);return L.length?`<div class="foh4"><span>${g==="Morning"?"🌅 Morning":"🌙 Evening"}</span><button class="link vtl" data-vtg="${g}" aria-label="Change ${g.toLowerCase()} vitamin time">${V.remind?"Reminder ":""}${esc(V.times[g])} <span aria-hidden="true">✎</span></button></div>${L.map(v=>`<div class="vrow"><button class="vic" data-ve="${v.id}" aria-label="Edit ${esc(v.n)}" style="background:${v.c||"#192928"}">${esc(v.e||"💊")}</button><span><b>${esc(v.n)}</b><small>${esc(v.dose||"")}${v.food?" · with food":""}</small></span><button class="vtake ${t.log[v.id]?"on":""}" data-vt="${v.id}" aria-pressed="${!!t.log[v.id]}">${t.log[v.id]?"✓ "+timeStr(t.log[v.id]):"Take"}</button></div>`).join("")}`:""}).join("")}
+ ${["Morning","Evening"].map(g=>{const L=V.list.filter(v=>v.g===g).sort((a,b)=>tmin(a.t||V.times[g])-tmin(b.t||V.times[g]));return L.length?`<div class="foh4"><span>${g==="Morning"?"🌅 Morning":"🌙 Evening"}</span><button class="link vtl" data-vtg="${g}" aria-label="Change ${g.toLowerCase()} vitamin time">${V.remind?"Reminder ":""}${esc(V.times[g])} <span aria-hidden="true">✎</span></button></div>${L.map(v=>`<div class="vrow"><button class="vic" data-ve="${v.id}" aria-label="Edit ${esc(v.n)}" style="background:${v.c||"#192928"}">${esc(v.e||"💊")}</button><span><b>${esc(v.n)}</b><small>${v.t?"⏰ "+esc(v.t)+(v.dose?" · ":""):""}${esc(v.dose||"")}${v.food?" · with food":""}</small></span><button class="vtake ${t.log[v.id]?"on":""}" data-vt="${v.id}" aria-pressed="${!!t.log[v.id]}">${t.log[v.id]?"✓ "+timeStr(t.log[v.id]):"Take"}</button></div>`).join("")}`:""}).join("")}
  <div class="fotwo"><button class="fowide" id="v-new">+ Add a vitamin</button><button class="fowide" id="v-rem">${V.remind?"🔔 Reminders on":"🔕 Reminders off"}</button></div>
  <p class="trmin">Check doses with a pharmacist or doctor before starting something new. The app only tracks and reminds.</p>`}
 function bindVitTab(R){const V=HL().vit,k=dkey();
@@ -2607,10 +2607,11 @@ function editVit(id,preset={}){const V=HL().vit,isNew=!id,v=isNew?{id:uid(),e:"�
  <div class="field"><label for="v-n">Name</label><input id="v-n" value="${esc(v.n)}" placeholder="Vitamin D3" autocomplete="off"></div>
  <div class="field"><label for="v-d">Dose</label><input id="v-d" value="${esc(v.dose||"")}" placeholder="1 softgel, 2,000 IU…" autocomplete="off"></div>
  <div class="field"><label>When</label>${opts("vg",[["Morning","Morning","🌅"],["Evening","Evening","🌙"]],v.g,"tiles")}</div>
+ <div class="field"><label for="v-t">Exact time <b class="vopt">optional · for timed vitamins</b></label><input id="v-t" type="time" value="${v.t&&tmin(v.t)<1440?String(Math.floor(tmin(v.t)/60)).padStart(2,"0")+":"+String(tmin(v.t)%60).padStart(2,"0"):""}"></div>
  <button type="button" class="tog ${v.food?"on":""}" id="v-f"><span>Take with food<small>Shown as a reminder next to it</small></span><i></i></button>
  <div class="btns"><button class="action p" id="v-s">${isNew?"Add":"Save"}</button>${isNew?"":`<button class="action danger" id="v-x">Remove</button>`}</div>`,root=>{bindOpts(root);
   const f=root.querySelector("#v-f");f.onclick=()=>f.classList.toggle("on");
-  root.querySelector("#v-s").onclick=()=>{const n=root.querySelector("#v-n").value.trim();if(!n){toast("Give it a name");return}Object.assign(v,{n,dose:root.querySelector("#v-d").value.trim(),e:optVal(root,"ve")||"💊",g:optVal(root,"vg")||"Morning",food:f.classList.contains("on")});
+  root.querySelector("#v-s").onclick=()=>{const n=root.querySelector("#v-n").value.trim();if(!n){toast("Give it a name");return}Object.assign(v,{n,dose:root.querySelector("#v-d").value.trim(),e:optVal(root,"ve")||"💊",g:optVal(root,"vg")||"Morning",food:f.classList.contains("on")});{const tv=root.querySelector("#v-t").value;if(/^\d{1,2}:\d{2}$/.test(tv)){const[h,mm]=tv.split(":").map(Number);v.t=fmtMin(h*60+mm)}else delete v.t}
    if(isNew)V.list.push(v);save();closeSheet();scheduleSoon();if(RO&&RO.kind==="health"){RO.tab="vit";setTimeout(()=>drawRoom(),0)}toast(isNew?n+" added":"Saved")};
   const x=root.querySelector("#v-x");if(x)x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent="Tap again to remove";return}V.list=V.list.filter(y=>y.id!==v.id);save();closeSheet();scheduleSoon();toast("Removed")}})}
 // change one group's time (Morning / Evening) from the small pencil next to its header
@@ -2628,8 +2629,10 @@ function vitRemindSheet(){const V=HL().vit;
   root.querySelector("#vr-s").onclick=()=>{const m=root.querySelector("#vr-m").value.trim(),e=root.querySelector("#vr-e").value.trim();if(tmin(m)>=9998||tmin(e)>=9998){toast("Use a time like 8:00 AM");return}V.remind=t.classList.contains("on");V.times={Morning:m,Evening:e};save();closeSheet();scheduleSoon();toast(V.remind?"Vitamin reminders on":"Vitamin reminders off")}})}
 function vitNotifs(now){const V=HL().vit;if(!V.remind||!V.list.length)return[];const out=[];
  for(let i=0;i<2;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dkey(d),log=V.log[k]||{};
-  for(const g of["Morning","Evening"]){const L=V.list.filter(v=>v.g===g&&!log[v.id]);if(!L.length)continue;const at=atDate(k,tmin(V.times[g]));if(+at<=now)continue;
-   out.push({id:nid(k+"vit"+g),title:`💊 ${g} vitamins`,body:L.map(v=>v.n).join(", ")+(L.some(v=>v.food)?" · with food":""),schedule:{at,allowWhileIdle:true},channelId:"tasks",extra:{k,kind:"vit"}})}}
+  // vitamins with their own time get their own reminder; the rest share their group's time
+  const B={};for(const v of V.list){if(log[v.id])continue;const own=!!(v.t&&tmin(v.t)<1440),key=own?"t"+tmin(v.t):v.g;(B[key]||(B[key]={tm:own?v.t:V.times[v.g],g:own?"":v.g,L:[]})).L.push(v)}
+  for(const[key,b]of Object.entries(B)){const at=atDate(k,tmin(b.tm));if(+at<=now)continue;
+   out.push({id:nid(k+"vit"+key),title:b.g?`💊 ${b.g} vitamins`:`💊 ${b.L.length>1?"Vitamins":b.L[0].n} · ${b.tm}`,body:b.L.map(v=>v.n).join(", ")+(b.L.some(v=>v.food)?" · with food":""),schedule:{at,allowWhileIdle:true},channelId:"tasks",extra:{k,kind:"vit"}})}}
  return out}
 
 /* ================= Study + Grades (nursing edition) =================
