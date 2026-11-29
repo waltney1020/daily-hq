@@ -1482,7 +1482,7 @@ function smokeBestGap(){const X=SM(),now=Date.now(),from=now-7*864e5,ss=[...X.se
  if(prev!==null&&!X.active)best=Math.max(best,now-Math.max(prev,from));return best}
 function smokeRingSet(a){const secs=(Date.now()-a.start)/1000,lim=a.limit*60,C=2*Math.PI*110,p=lim?Math.min(1,secs/lim):(secs%600)/600,over=lim&&secs>=lim;
  const r=$("smring");if(r){r.setAttribute("stroke-dasharray",`${(Math.max(.002,p)*C).toFixed(1)} ${C.toFixed(1)}`);r.setAttribute("stroke",over?"#E8955A":"url(#smrg)")}
- const c=$("sclock");if(c){c.textContent=mmss(secs);c.classList.toggle("over",!!over)}const l=$("slimit");if(l)l.textContent=a.limit?(over?`${a.limit} min is up`:`of a ${a.limit} min limit`):"No time limit"}
+ const c=$("sclock");if(c){c.textContent=mmss(secs);c.classList.toggle("over",!!over);c.classList.toggle("long",secs>=3600)}const l=$("slimit");if(l)l.textContent=a.limit?(over?`${a.limit} min is up`:`of a ${a.limit} min limit`):"No time limit"}
 function renderSmoke(){const X=SM(),a=X.active,st=smokeStats(),pg=$("p-smoke");clearInterval(smokeTimer);if(pg)pg.classList.toggle("slive",!!a);
  const cb=$("calmbtn");if(cb)cb.innerHTML=a?`<em aria-hidden="true">🧘</em><span>About to smoke but don't want to?</span><i>2-min calm</i>`:`<span>I'm about to smoke</span><b>but I don't want to</b><i>Tap for 2 minutes of calm first</i>`;
  // hero: smoke-free time + recovery timeline (idle only)
