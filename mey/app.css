@@ -1416,7 +1416,7 @@ body.v-today .action{min-height:44px;padding:0 17px;border-radius:9px;border:1px
 body.v-today .action.p{background:var(--peach);border-color:var(--peach);color:#2F1C38}
 body.v-today .action.p:hover{background:#D0A9F2}
 body.v-today .gls{position:relative;flex:1 1 0;max-width:46px;aspect-ratio:5/6;border:1.6px solid var(--line2);border-radius:4px 4px 11px 11px;background:rgba(14,3,18,.35);overflow:hidden;cursor:pointer;padding:0;transition:border-color .2s,transform .15s}
-body.v-today .troom{position:fixed;inset:0;z-index:80;display:none;background:var(--tbg,#120A16);color:var(--ink);overflow:hidden}
+body.v-today .troom{position:fixed;inset:0;z-index:80;background:var(--tbg,#120A16);color:var(--ink);overflow:hidden}
 body.v-today .trfade{position:absolute;left:0;right:0;top:190px;height:152px;background:linear-gradient(rgba(0,0,0,0),var(--tbg,#120A16))}
 body.v-today .trib{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(11,5,14,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer}
 body.v-today .trrule{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(194,148,235,.1);color:#D9BFEF;font-size:13px;line-height:1.45;cursor:pointer}
@@ -1630,3 +1630,14 @@ body:not(.page-mode) .hchip{background:color-mix(in srgb,var(--cacc,#86D6CC) 13%
 body:not(.page-mode) .hd.compact .stripchips .hchip{background:color-mix(in srgb,var(--cacc,#86D6CC) 12%,rgba(9,20,24,.5))}
 body:not(.page-mode) .week .wkd[aria-pressed=true],body:not(.page-mode) .hd .week .wkd[aria-pressed=true],body:not(.page-mode) .hd.compact .week .wkd[aria-pressed=true]{background:color-mix(in srgb,var(--cacc,#86D6CC) 16%,transparent)}
 .tplus,.cta,.hchip,.tb,.tb .badge,.hchip .dot,.week .wkd{transition:background-color .6s ease,color .6s ease,box-shadow .6s ease,transform .2s var(--pop)}
+
+/* Today theme: its copied base rules must not beat the open/on states (they are more specific than .x.on) */
+body.v-today .slide[hidden]{display:none}
+body.v-today .scrim.on{opacity:1;pointer-events:auto}
+body.v-today .mtip.on{opacity:1}
+body.v-today .tb.on{color:var(--peach)}
+body.v-today .sttoday.done{background:rgba(134,211,176,.08);box-shadow:inset 0 0 0 1px rgba(134,211,176,.3)}
+body.v-today .sttoday.done .stbar i{background:var(--mint)}
+
+/* full-screen rooms cover Today: drop the moving lights underneath, they stop the room from painting on some GPUs */
+body.v-today.roomopen .tdlight{display:none}
