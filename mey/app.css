@@ -1650,3 +1650,15 @@ body.v-today.roomopen .tdlight{display:none}
 
 /* vitamins: the group time is a quiet link (same muted look as the header), the pencil hints it can be changed */
 .foh4 .vtl{color:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:none;border:0;cursor:pointer;padding:6px 0 6px 10px;margin:-6px 0}.foh4 .vtl span{opacity:.7;margin-left:2px}
+
+/* Human OS suit switcher (shows once the 5-tap easter egg is found) */
+.hbfig{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.hsuits{display:flex;gap:6px;justify-content:center}
+.hsuits button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(232,149,90,.35);background:rgba(232,149,90,.06);color:#E8955A;font-size:14px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center;opacity:.75}
+.hsuits button.on{opacity:1;background:rgba(232,149,90,.22);border-color:#E8955A;box-shadow:0 0 8px rgba(232,149,90,.45)}
+/* sticky tip note: back / next arrows around the dots */
+.tipnav{display:flex;align-items:center;gap:6px;margin-top:8px}.tipnav .tipdots{margin-top:0}
+.tipar{width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.11);color:#4A3E12;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
+.tipar:hover{background:rgba(0,0,0,.13)}
+/* vitamins: "optional" hint next to the exact-time label */
+.vopt{font-weight:500;letter-spacing:0;text-transform:none;opacity:.65;margin-left:6px}
