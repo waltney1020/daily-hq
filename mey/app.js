@@ -2836,9 +2836,21 @@ const SECTIONS=[
  ["@health","Health","linear-gradient(160deg,#D9667A,#9A3448)","#fff",'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M5 12h3l2-3 3 6 2-3h4"/>'],
  ["@vit","Vitamins","linear-gradient(160deg,#4FB58A,#257A58)","#fff",'<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10.2 8.2l4.3 6.2"/>']];
 const QUICK=[["checkin","Check in","linear-gradient(160deg,#A48BE8,#6A50C0)","🙂"],["weigh","Weigh-in","linear-gradient(160deg,#7D8C9A,#4E5C69)","⚖️"],["water","Water","linear-gradient(160deg,#5AA8DE,#2D6E9C)","💧"],["calm","Calm","linear-gradient(160deg,#59B394,#2E7D64)","🧘"]];
+// More sheet live cards: each section's accent colour and one live number from your data
+const MORE_ACC={trades:"#3FD3A4",journal:"#71E4DA",food:"#9BCB52",smoke:"#A497F0","@health":"#EE7A8E","@vit":"#5CC799",study:"#5CCFC0",grades:"#8FA0F0",checkin:"#B49DF0",weigh:"#9AA9B6",water:"#6CB8EE",calm:"#6CC4A4"};
+function moreSub(v){try{const em=x=>`<em>${x}</em>`;
+ if(v==="trades"){const m=tstats(["poly","pred","cb","fut","dman"],"All");return m.today?em(pnlStr(m.today))+" today":"No trades closed today"}
+ if(v==="journal"){const n=jStreak();return n?em(n+"-day")+" streak":"Write today to start a streak"}
+ if(v==="food"){const t=foodTotals(),g=FO().goal.kcal;return em(t.kcal.toLocaleString())+" / "+g.toLocaleString()+" kcal"}
+ if(v==="smoke"){const X=SM();if(X.active)return em("Session")+" running";const st=smokeStats();return st.last?em(sinceStr(Date.now()-st.last))+" smoke-free":"No sessions logged"}
+ if(v==="@health")return"Body score "+em(healthScore());
+ if(v==="@vit"){const t=vitToday();return t.total?em(t.taken)+" of "+t.total+" today":"Add your vitamins"}
+ if(v==="study"&&typeof studyMin==="function"){const m=studyMin(),g=STU().goal;return em(m)+" / "+g+" min today"}
+ if(v==="grades"&&typeof courseGrade==="function"){const gs=GRD().courses.map(courseGrade).filter(x=>x!==null);return gs.length?"Average "+em(Math.round(gs.reduce((a,b)=>a+b,0)/gs.length)+"%"):"Add your courses"}
+ }catch(e){}return""}
 function moreSheet(){
- openSheet(`<h2>More</h2><h3 class="rh">Sections</h3><div class="sclist">${SECTIONS.map(([v,n,bg,fg,ic])=>`<button class="scitem" data-go="${v}"><span class="tile sec" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24">${ic}</svg></span>${n}</button>`).join("")}</div>
- <h3 class="rh">Quick</h3><div class="sclist">${QUICK.map(([q,n,bg,ic])=>`<button class="scitem" data-qk="${q}"><span class="tile sec" style="background:${bg};font-size:22px">${ic}</span>${n}</button>`).join("")}</div>
+ openSheet(`<h2>More</h2><h3 class="rh">Sections</h3><div class="mcards">${SECTIONS.map(([v,n,bg,fg,ic])=>`<button class="morec" data-go="${v}" style="--c:${MORE_ACC[v]||"#86D6CC"}"><span class="mcic"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="mctx"><b>${n}</b><small>${moreSub(v)}</small></span></button>`).join("")}</div>
+ <h3 class="rh">Quick</h3><div class="mquick">${QUICK.map(([q,n,bg,ic])=>`<button class="mq" data-qk="${q}" style="--c:${MORE_ACC[q]||"#86D6CC"}"><span class="mcic e">${ic}</span>${n}</button>`).join("")}</div>
  <h3 class="rh">Shortcuts</h3><div class="sclist">${SHORTCUTS.map((s,i)=>`<button class="scitem" data-sc="${i}"><span class="tile" style="background:${s.bg};color:${s.fg}">${esc(s.tile)}</span>${esc(s.name)}</button>`).join("")}</div>
  <div class="btns" style="justify-content:center"><button class="link" id="mo-set">Settings</button></div>`,root=>{
   root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;closeSheet();if(v[0]==="@")setTimeout(()=>openHealth(v==="@vit"?"vit":"body"),420);else go(v)});
