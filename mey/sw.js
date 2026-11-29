@@ -1,6 +1,6 @@
 // Mey's edition: offline support. App files come from the network when possible and fall back to the cache.
 // Only touches its own "mey-" caches, so it never clears another edition's files on the same device.
-const CACHE = "mey-v8";
+const CACHE = "mey-v13";
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const ml = (e.notification.data && e.notification.data.step) || 500;
@@ -10,7 +10,7 @@ self.addEventListener("notificationclick", e => {
     return self.clients.openWindow(e.action === "log" ? `./?water=${ml}#today` : "./#today");
   }));
 });
-const FILES = ["./", "index.html", "edition.js?v=8", "app.css?v=8", "art.js?v=8", "app.js?v=8", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "index.html", "edition.js?v=13", "app.css?v=13", "art.js?v=13", "app.js?v=13", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
