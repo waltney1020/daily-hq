@@ -1167,8 +1167,8 @@ details.note[open] summary{margin-bottom:6px}
 .sheetwrap.pg .sheetx{background:rgba(4,10,9,.45);border-color:rgba(221,254,251,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.sheetwrap.pg .rhero{display:none}
 
 /* ---- Health · Human OS ---- */
-.hbwrap{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:10px;align-items:center;margin-top:4px}
-.hbody{width:100%;max-width:170px;height:auto;display:block;margin:0 auto}
+.hbwrap{display:grid;grid-template-columns:1fr;gap:8px;align-items:center;margin-top:4px}@media (min-width:600px){.hbwrap{grid-template-columns:minmax(260px,46%) 1fr;gap:14px}}
+.hbody{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .hbody .hbwater{transition:y .6s,height .6s}
 .hscore{text-align:center;margin-bottom:6px}.hscore b{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}.hscore small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .hsys{display:grid;gap:4px}
@@ -1610,3 +1610,11 @@ body.v-today .sttoday.done .stbar i{background:var(--mint)}
 
 /* full-screen rooms cover Today: drop the moving lights underneath, they stop the room from painting on some GPUs */
 body.v-today.roomopen .tdlight{display:none}
+
+/* Human OS body scan: scan line sweeps down, lungs breathe, heart beats */
+.hbody .hscan{animation:hbscan 3.2s linear infinite}@keyframes hbscan{from{transform:translateY(0)}to{transform:translateY(360px)}}
+.hbody .hbr{animation:hbbr 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes hbbr{50%{transform:scale(1.035)}}
+.hbody .hpu{animation:hbpu 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes hbpu{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.hbody .hscan,.hbody .hbr,.hbody .hpu{animation:none}.hbody .hscan{display:none}}
+
+
