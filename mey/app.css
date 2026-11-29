@@ -1648,4 +1648,5 @@ body.v-today.roomopen .tdlight{display:none}
 .hbody .hpu{animation:hbpu 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes hbpu{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.hbody .hscan,.hbody .hbr,.hbody .hpu{animation:none}.hbody .hscan{display:none}}
 
-
+/* vitamins: the group time is a quiet link (same muted look as the header), the pencil hints it can be changed */
+.foh4 .vtl{color:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:none;border:0;cursor:pointer;padding:6px 0 6px 10px;margin:-6px 0}.foh4 .vtl span{opacity:.7;margin-left:2px}
