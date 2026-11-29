@@ -2433,21 +2433,71 @@ function healthSystems(){const k=dkey(),f=dayFacts(k),wg=W().goal,now=Date.now()
   {k:"mind",i:"🧠",n:"Mind",v:mind,d:mAvg===null?"Check in to light this up":`Mood ${MNAME[Math.round(mAvg)-1]}${eAvg?" · energy "+ENAME[Math.round(eAvg)-1].toLowerCase():""}`},
   {k:"vit",i:"💊",n:"Vitamins",v:vit,d:vt.total?`${vt.taken} of ${vt.total} taken`:"Add your vitamins to track them"}]}
 function healthScore(sy=healthSystems()){const v=sy.filter(s=>s.v!==null);return v.length?Math.round(avgOf(v.map(s=>s.v))):0}
-// original body figure: muscles tint arms/legs, the torso fills with water, organs glow by their score
-function bodySvg(sy){const g=Object.fromEntries(sy.map(s=>[s.k,s.v===null?40:s.v])),off=s=>sy.find(x=>x.k===s).v===null,wl=Math.min(1,g.hyd/100),glow=v=>`drop-shadow(0 0 ${3+v/14}px ${HCOL(v)})`,mo=.16+g.mus/170;
- const lim=(d)=>`<path d="${d}" fill="${HCOL(g.mus)}" opacity="${mo.toFixed(2)}"/>`;
- return`<svg class="hbody" viewBox="0 0 150 270" role="img" aria-label="Body, score ${healthScore(sy)}">
- <defs><clipPath id="hbt"><path d="M48 70 Q75 62 102 70 L106 150 Q75 162 44 150Z"/></clipPath><linearGradient id="hbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD4F7" stop-opacity=".5"/><stop offset="1" stop-color="#4A8FC4" stop-opacity=".72"/></linearGradient></defs>
- <g fill="#162926" stroke="rgba(221,254,251,.2)" stroke-width="1.2"><circle cx="75" cy="34" r="20"/><path d="M68 52h14v12H68z"/><path d="M48 70 Q75 62 102 70 L106 150 Q75 162 44 150Z"/>
-  <path d="M48 72 Q34 78 30 100 L24 150 Q22 158 30 158 L36 112 Q40 92 50 88Z"/><path d="M102 72 Q116 78 120 100 L126 150 Q128 158 120 158 L114 112 Q110 92 100 88Z"/><path d="M50 154 Q60 160 72 158 L70 250 Q66 258 58 254 Z"/><path d="M100 154 Q90 160 78 158 L80 250 Q84 258 92 254 Z"/></g>
- ${lim("M48 72 Q34 78 30 100 L24 150 Q22 158 30 158 L36 112 Q40 92 50 88Z")}${lim("M102 72 Q116 78 120 100 L126 150 Q128 158 120 158 L114 112 Q110 92 100 88Z")}${lim("M50 154 Q60 160 72 158 L70 250 Q66 258 58 254 Z")}${lim("M100 154 Q90 160 78 158 L80 250 Q84 258 92 254 Z")}
- <rect class="hbwater" clip-path="url(#hbt)" x="40" y="${(160-wl*96).toFixed(1)}" width="70" height="${(wl*96+4).toFixed(1)}" fill="url(#hbw)"/>
- <circle cx="75" cy="30" r="9" fill="${off("mind")?"#314945":HCOL(g.mind)}" opacity=".88" style="filter:${off("mind")?"none":glow(g.mind)}"/>
- <ellipse cx="64" cy="94" rx="9" ry="15" fill="${HCOL(g.lung)}" opacity=".8" style="filter:${glow(g.lung)}"/><ellipse cx="86" cy="94" rx="9" ry="15" fill="${HCOL(g.lung)}" opacity=".8" style="filter:${glow(g.lung)}"/>
- <path d="M75 104 c-6 -7 -14 -2 -10 5 l10 9 l10 -9 c4 -7 -4 -12 -10 -5z" fill="${HCOL(g.heart)}" style="filter:${glow(g.heart)}"/>
- <ellipse cx="75" cy="132" rx="13" ry="9" fill="${HCOL(g.fuel)}" opacity=".82" style="filter:${glow(g.fuel)}"/>
- ${off("vit")?"":`<circle cx="118" cy="62" r="8" fill="${HCOL(g.vit)}" opacity=".9" style="filter:${glow(g.vit)}"/><text x="118" y="65.5" font-size="8.5" text-anchor="middle">💊</text>`}
- ${g.lung<70?`<g fill="#4F6A67" opacity="${((70-g.lung)/90).toFixed(2)}"><circle cx="58" cy="86" r="3"/><circle cx="90" cy="100" r="2.5"/><circle cx="68" cy="104" r="2"/><circle cx="84" cy="84" r="2"/></g>`:""}</svg>`}
+// Body figure, "tactical scan": broad build drawn as a copper HUD outline; water fills the torso, organs glow by score,
+// muscle lines light up with workouts, smoke clouds the lungs, readouts are pinned to each system.
+// Easter egg: tap the body 5 times quickly to suit up (Night -> Day -> off). Suits are original, with the owner's initial.
+const HB_R={head:"M100 14 C113 14 120 24 120 37 C120 47 117 54 111 59 C107 62 104 64 100 64 C96 64 93 62 89 59 C83 54 80 47 80 37 C80 24 87 14 100 14Z",
+ torso:"M99.4 66 L108 66 C112 72 126 76 140 80 C152 83 159 92 158 104 C157 114 150 118 146 122 C147 140 140 160 130 176 C129 184 131 190 132 196 L99.4 202 Z",
+ torsoLine:"M108 66 C112 72 126 76 140 80 C152 83 159 92 158 104 C157 114 150 118 146 122 C147 140 140 160 130 176 C129 184 131 190 132 196",
+ trap:"M108 62 C114 68 126 72 136 76 L110 76 Z",
+ arm:"M146 98 C156 96 163 106 164 120 C166 136 168 150 168 160 C171 176 173 196 172 216 C172 224 170 232 166 236 C162 238 158 234 158 226 C158 208 156 190 152 172 C149 160 147 146 146 132 Z",
+ leg:"M100.6 198 L130 190 C138 214 139 240 134 266 C132 276 133 284 135 296 C137 316 133 332 128 344 C130 350 128 354 122 354 L110 354 C108 348 110 340 110 330 C108 312 107 296 108 282 C106 260 103 230 101 210 Z",
+ pec:"M102 84 C114 80 132 84 142 92 C144 104 136 114 122 116 C112 116 104 112 102 106 Z",
+ delt:"M140 82 C152 84 160 94 158 106 C154 112 148 112 144 108 C144 98 142 90 140 82Z",
+ lat:"M130 118 C136 132 134 152 127 170 L121 168 C125 150 125 134 123 120Z",
+ bicep:"M150 112 C158 116 162 128 162 142 C160 150 154 152 150 146 C148 134 148 122 150 112Z",
+ fore:"M159 170 C166 180 168 198 166 214 L160 214 C158 198 156 184 155 172Z",
+ quad:"M106 206 C116 204 128 206 132 220 C134 240 128 258 120 268 C114 266 110 256 108 244 C106 230 105 216 106 206Z",
+ calf:"M114 290 C124 288 132 298 132 312 C130 324 124 330 118 330 C114 320 112 304 114 290Z",
+ lung:"M104 88 C112 86 123 91 125 103 C127 115 121 123 111 123 C105 121 103 113 103.5 100Z"};
+const hbMir=d=>d.replace(/(-?\d+\.?\d*)[ ,](-?\d+\.?\d*)/g,(m,x,y)=>`${+(200-x).toFixed(1)} ${y}`);
+const hbBoth=(d,a)=>`<path d="${d}" ${a}/><path d="${hbMir(d)}" ${a}/>`;
+const HB_SUITS=["","night","day"];
+function heroInitial(){const n=(S.ui&&S.ui.name)||(typeof APP_OWNER!=="undefined"?APP_OWNER:"")||"J";return esc(n.trim().charAt(0).toUpperCase()||"J")}
+function bodySvg(sy){const g=Object.fromEntries(sy.map(s=>[s.k,s.v])),val=k=>g[k]===null||g[k]===undefined?null:g[k],cu="#E8955A";
+ const col=k=>val(k)===null?"#4A5A57":HCOL(val(k)),glow=k=>val(k)===null?"none":`drop-shadow(0 0 ${3+val(k)/12}px ${HCOL(val(k))})`;
+ const mus=val("mus")??0,mc=HCOL(mus),wl=Math.min(1,(val("hyd")??0)/100),wy=(198-wl*118).toFixed(1),lung=val("lung")??100,suit=HB_SUITS.includes(S.ui.suit)?S.ui.suit:"";
+ const P=HB_R,mus7=a=>["pec","delt","lat","bicep","fore","quad","calf"].map(k=>hbBoth(P[k],a)).join("");
+ const abLines=[120,135,150].map(y=>`<path d="M102 ${y+12.5} h11 M87 ${y+12.5} h11"/>`).join("")+`<path d="M100 118 V166"/>`;
+ const outline=st=>`${hbBoth(P.arm,st)}${hbBoth(P.leg,st)}${hbBoth(P.torsoLine,st)}${hbBoth(P.trap,st)}<path d="${P.head}" ${st}/><path d="M91 54 L88 72 M109 54 L112 72" ${st}/>`;
+ const fill=suit==="night"?"rgba(18,22,20,.92)":suit==="day"?"rgba(18,58,58,.85)":"rgba(232,149,90,.05)";
+ const lab=(x,y,side,ty,t,k)=>{const L=side==="L",v=val(k),ex=L?12:188,ux=L?-56:244,tx=L?10:190,an=L?"end":"start";
+  return`<path d="M${x} ${y} L${ex} ${ty} H${ux}" fill="none" stroke="${cu}" stroke-opacity=".6" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="2" fill="${cu}"/>
+  <text x="${tx}" y="${ty-5}" font-size="10" fill="#C9D8D5" text-anchor="${an}" letter-spacing=".08em">${t}</text><text x="${tx}" y="${ty+15}" font-size="15" font-weight="700" fill="${col(k)}" text-anchor="${an}">${v===null?"–":v}</text>`};
+ const cape=!suit?"":`<path d="M100 70 C130 72 160 82 172 98 C184 160 188 240 180 304 C150 314 120 308 100 302 C80 308 50 314 20 304 C12 240 16 160 28 98 C40 82 70 72 100 70Z" fill="${suit==="day"?"rgba(164,80,42,.55)":"rgba(8,10,9,.85)"}" stroke="${cu}" stroke-opacity=".75" stroke-width="1.1" stroke-dasharray="${suit==="night"?"4 3":"0"}"/>`;
+ const emblem=!suit?"":`<rect x="60" y="182" width="80" height="7" rx="2" fill="${suit==="night"?"#3A3326":cu}" clip-path="url(#hb-t)"/>
+  <path d="M100 73 L111 84.5 L100 96 L89 84.5Z" fill="${suit==="day"?"#F1E6D2":cu}" style="filter:drop-shadow(0 0 6px ${suit==="day"?"#F1E6D2":cu})"/><text x="100" y="89" font-size="11.5" font-weight="800" text-anchor="middle" fill="${suit==="day"?"#A4502A":"#121614"}">${heroInitial()}</text>
+  ${hbBoth("M107 17 L115 1 L119.5 27 Z",`fill="${suit==="day"?"#164848":"#0E1110"}" stroke="${cu}" stroke-width="1.3" stroke-linejoin="round"`)}
+  <path d="${P.head}" fill="${suit==="day"?"#164848":"#0E1110"}" stroke="${cu}" stroke-width="1.3"/>
+  ${hbBoth("M88 35 L97 37.5 L96 39.5 L89 38.5Z",`fill="#F4EFE6" style="filter:drop-shadow(0 0 3px #fff)"`)}`;
+ return`<svg class="hbody hud" viewBox="-64 0 328 360" role="img" aria-label="Body scan, score ${healthScore(sy)}${suit?", "+suit+" suit":""}">
+ <defs><clipPath id="hb-t"><path d="${P.torso}"/><path d="${hbMir(P.torso)}"/></clipPath>
+  <linearGradient id="hb-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD4F7" stop-opacity=".45"/><stop offset="1" stop-color="#3F86BE" stop-opacity=".7"/></linearGradient>
+  <pattern id="hb-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="rgba(232,149,90,.07)" stroke-width=".6"/></pattern></defs>
+ <rect x="-64" y="0" width="328" height="360" fill="url(#hb-grid)"/>
+ ${cape}<g transform="translate(100 0) scale(1.13 1) translate(-100 0)">
+ <g fill="${fill}">${hbBoth(P.arm,"")}${hbBoth(P.leg,"")}${hbBoth(P.torso,"")}${hbBoth(P.trap,"")}<path d="M91 54 L109 54 L112 72 L88 72Z"/><path d="${P.head}"/></g>
+ <g clip-path="url(#hb-t)"><rect class="hbwater" x="40" y="${wy}" width="120" height="${(wl*118+6).toFixed(1)}" fill="url(#hb-w)"/><path d="M40 ${wy} q15 -3 30 0 t30 0 t30 0 t30 0" fill="none" stroke="#BFE4FA" stroke-opacity="${wl?.55:0}" stroke-width="1"/></g>
+ <g fill="none" stroke="${mc}" stroke-opacity="${(.25+mus/140).toFixed(2)}" stroke-width=".9" stroke-dasharray="${mus>=50?"0":"2 2"}">${mus7("")}${abLines}</g>
+ ${outline(`fill="none" stroke="${cu}" stroke-width="1.3" stroke-linejoin="round" style="filter:drop-shadow(0 0 3px rgba(232,149,90,.6))"`)}
+ <g class="hbr">${hbBoth(P.lung,`fill="${col("lung")}" opacity=".78" style="filter:${glow("lung")}"`)}
+  ${lung<70?`<g fill="#4F6A67" opacity="${((70-lung)/80).toFixed(2)}"><circle cx="110" cy="98" r="3"/><circle cx="88" cy="110" r="2.5"/><circle cx="114" cy="112" r="2"/><circle cx="92" cy="94" r="2"/></g>`:""}</g>
+ <path class="hpu" d="M94 100 c-5 -6 -13 -2 -10 5 l10 9 l10 -9 c3 -7 -5 -11 -10 -5z" fill="${col("heart")}" style="filter:${glow("heart")}"/>
+ <ellipse cx="106" cy="142" rx="13" ry="8.5" fill="${col("fuel")}" opacity=".8" style="filter:${glow("fuel")}"/>
+ <ellipse cx="100" cy="33" rx="11" ry="9" fill="${col("mind")}" opacity=".85" style="filter:${glow("mind")}"/>
+ ${emblem}</g>
+ <g class="hscan"><path d="M40 0 H160" stroke="${cu}" stroke-opacity=".7" stroke-width=".8"/><rect x="40" y="-10" width="120" height="10" fill="${cu}" opacity=".07"/></g>
+ <path d="M30 6 h-12 v12 M170 6 h12 v12 M30 356 h-12 v-12 M170 356 h12 v-12" fill="none" stroke="${cu}" stroke-width="1.2"/>
+ <g class="hlab">${lab(100,33,"R",34,"MIND","mind")}${lab(86.4,104,"L",100,"LUNGS","lung")}${lab(93.2,108,"L",146,"HEART","heart")}
+ ${lab(156.5,128,"R",104,"MUSCLE","mus")}${lab(111.3,142,"R",160,"FUEL","fuel")}${lab(120.3,186,"R",214,"WATER","hyd")}</g>
+ ${val("vit")===null?"":`<circle cx="-34" cy="40" r="10" fill="${col("vit")}" opacity=".9" style="filter:${glow("vit")}"/><text x="-34" y="44" font-size="10" text-anchor="middle">💊</text>`}</svg>`}
+// 5 quick taps on the body: Night suit -> Day suit -> off
+let hbTaps=[];
+function bodyTap(){const t=Date.now();hbTaps=hbTaps.filter(x=>t-x<2000);hbTaps.push(t);if(hbTaps.length<5)return;hbTaps=[];
+ const i=HB_SUITS.indexOf(HB_SUITS.includes(S.ui.suit)?S.ui.suit:"");S.ui.suit=HB_SUITS[(i+1)%HB_SUITS.length];save();
+ try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(e){}drawRoom();
+ const b=$("troom").querySelector(".hbody");if(b&&!RM)b.animate([{filter:"brightness(3)"},{filter:"brightness(1)"}],{duration:500});
+ toast(S.ui.suit==="night"?"Night suit on 🦇":S.ui.suit==="day"?"Day suit on ☀️":"Suit off")}
 function healthFeed(){const k=dkey(),f=dayFacts(k),out=[],wg=W().goal,vt=vitToday();
  if(f.water)out.push(["💧",`Drank ${(f.water/1000).toFixed(1).replace(".0","")} L`,`+${hclamp(f.water/wg*100)} hydration`,1]);
  eatLog(k).slice().sort((a,b)=>a.ts-b.ts).slice(-3).forEach(e=>out.push(["🍽️",`${e.name}${e.kcal?" · "+e.kcal+" kcal":""}`,"fuel",1]));
@@ -2478,7 +2528,7 @@ function drawHealthRoom(){const R=$("troom"),tab=RO.tab||"body";let body="";
  R.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{RO.tab=b.dataset.ht;drawRoom();$("trs").scrollTo({top:Math.min($("trs").scrollTop,170)})});
  R.querySelectorAll("[data-ha]").forEach(b=>b.onclick=()=>{const a=b.dataset.ha;if(a==="water"){addWater(W().step,b);drawRoom()}if(a==="eat")editMeal();if(a==="mood")checkIn();if(a==="vit"){RO.tab="vit";drawRoom()}if(a==="smoke")editSmoke()});
  R.querySelectorAll("[data-sy]").forEach(b=>b.onclick=()=>{const s=b.dataset.sy;if(s==="hyd")openWater(b);else if(s==="fuel")openFood("me",b);else if(s==="mind"){RO.tab="mood";drawRoom()}else if(s==="vit"){RO.tab="vit";drawRoom()}else if(s==="lung"){closeRoom(true);go("smoke")}else toast(s==="mus"?"Main workouts this week feed Muscle. Tick them off in Today.":"Heart blends your lungs, water and movement.")});
- const wt=q("#h-wt");if(wt)wt.onclick=()=>weighSheet();const sm=q("#h-sm");if(sm)sm.onclick=()=>{closeRoom(true);go("smoke")};
+ const hb=q(".hbody");if(hb)hb.onclick=bodyTap;const wt=q("#h-wt");if(wt)wt.onclick=()=>weighSheet();const sm=q("#h-sm");if(sm)sm.onclick=()=>{closeRoom(true);go("smoke")};
  bindMoodTab(R);bindVitTab(R)}
 /* ---- mood & energy ---- */
 function moodTab(){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dkey(d),ms=moodsOn(k);return{d,k,m:avgOf(ms.map(x=>x.m)),e:avgOf(ms.filter(x=>x.en).map(x=>x.en))}});
