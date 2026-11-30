@@ -1,10 +1,10 @@
 // Op-Lock In arena: offline support. App files come from the network first (so updates show at once) and fall back
 // to the cache; practice sessions never change, so once loaded they come from the cache.
 // Only touches its own "oparena-" caches: Op-Lock In and its editions share this website and keep their own.
-const VERSION = "oparena-v4";
+const VERSION = "oparena-v5";
 const DATA = "oparena-data";
 const SHELL = ["./", "index.html", "oplock.css?v=2", "oplock-pre.js?v=2", "oplock.js?v=3", "arena_v2.css?v=1", "arena_v2.js?v=2",
-  "js/engine.js?v=1", "js/api.js?v=1", "lightweight-charts.standalone.production.js", "vendor/jszip.min.js", "TEAM_SCHEMA.md", "manifest.webmanifest", "icons/icon-192.png"];
+  "js/engine.js?v=1", "js/api.js?v=2", "lightweight-charts.standalone.production.js", "vendor/jszip.min.js", "TEAM_SCHEMA.md", "manifest.webmanifest", "icons/icon-192.png"];
 self.addEventListener("install", ev => { ev.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", ev => {
   ev.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("oparena-") && k !== VERSION && k !== DATA).map(k => caches.delete(k)))).then(() => self.clients.claim()));
