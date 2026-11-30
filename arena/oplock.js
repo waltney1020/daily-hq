@@ -294,7 +294,11 @@
     else if (T === "ray" && two) m = Math.min(m, segD(x, y, P[0], P[1], 0, 1e6));
     else if (T === "ext" && two) m = Math.min(m, segD(x, y, P[0], P[1], -1e6, 1e6));
     else if ((T === "rect" || T === "meas") && two) { if (boxD(x, y, P[0].x - 4, P[0].y, P[1].x, P[1].y)) m = Math.min(m, soft); const a = P[0], b = P[1], c = { x: b.x, y: a.y }, e = { x: a.x, y: b.y }; [[a, c], [c, b], [b, e], [e, a]].forEach(s => { m = Math.min(m, segD(x, y, s[0], s[1], 0, 1)); }); }
-    else if ((T === "long" || T === "short") && two) { const ys = P.map(q => q.y); if (boxD(x, y, P[0].x, Math.min(...ys) - 4, P[0].x + 80, Math.max(...ys) + 4)) m = Math.min(m, soft); }
+    else if ((T === "long" || T === "short") && two) { const ys = P.map(q => q.y); let B = { x: P[0].x, w: 104 }; try { B = G.__teamV2.posBox(pane, P[0].x, $(pane === "m1" ? "overlay-1m" : "overlay-10s").width); } catch (e) {} if (boxD(x, y, B.x, Math.min(...ys) - 4, B.x + B.w, Math.max(...ys) + 4)) m = Math.min(m, soft); }
+    else if (T === "chan" && two) {
+      const a = P[0], b = P[1], o = P[2] ? P[2].y - a.y : 0; m = Math.min(m, segD(x, y, a, b, 0, 1), segD(x, y, { x: a.x, y: a.y + o }, { x: b.x, y: b.y + o }, 0, 1));
+      if (o && b.x !== a.x && x >= Math.min(a.x, b.x) && x <= Math.max(a.x, b.x)) { const k = (y - (a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x))) / o; if (k >= 0 && k <= 1) m = Math.min(m, soft); }
+    }
     else if (T === "text" && P[0]) { if (boxD(x, y, P[0].x - 4, P[0].y - 22, P[0].x + 10 + 7 * String(d.text || "").length, P[0].y + 6)) m = Math.min(m, 2); }
     else if (T === "structure" && P[0]) { if (boxD(x, y, P[0].x - 6, P[0].y - 12, P[0].x + 18 + 7 * String(d.text || d.tag || "").length, P[0].y + 12)) m = Math.min(m, 2); }
     else for (let i = 1; i < P.length; i++) m = Math.min(m, segD(x, y, P[i - 1], P[i], 0, 1));
@@ -388,6 +392,7 @@
       let axis = W; try { axis = G.chartOf(pane).timeScale().width(); } catch (e) {}
       const raw = pick.points || []; let P = raw.map(q => pxy(pane, q)).filter(Boolean);
       if (pick.type === "hline" && raw[0]) { const y = priceY(pane, raw[0].p); P = y == null ? [] : [{ x: axis / 2, y }]; }
+      if (pick.type === "brush" && P.length > 2) P = [P[0], P[P.length - 1]];
       if (pick.type === "vline" && P[0]) P = [{ x: P[0].x, y: H * 0.4 }];
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, axis, H); ctx.clip();
       P.forEach(q => { ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fillStyle = "#0B1110"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#86D6CC"; ctx.stroke(); });
