@@ -32,7 +32,10 @@
       const u = typeof input === "string" ? input : (input && input.url) || "";
       if (u.indexOf("/api/team/event") >= 0 && init && init.body) {
         const b = JSON.parse(init.body);
-        if (b && b.type === "drawing_add" && b.payload && b.payload.type !== "structure") setTimeout(() => { if (typeof G.setDrawTool === "function") G.setDrawTool("select"); }, 30);
+        if (b && b.type === "drawing_add" && b.payload && b.payload.type !== "structure") {
+          // only if that tool is still the one picked: never cancel a tool chosen in the meantime
+          const t = b.payload.type; setTimeout(() => { if (typeof G.setDrawTool === "function" && G.__teamDebug && G.__teamDebug.tool() === t) G.setDrawTool("select"); }, 30);
+        }
       }
     } catch (e) {}
     return fetch0.apply(this, arguments);
@@ -49,7 +52,7 @@
     document.body.classList.add("ol");
     if (G.OPLOCK_EMBED) document.body.classList.add("ol-embed");
     if (OWNER) document.body.classList.add("ol-owner");
-    buildHome(); buildPractice(); buildDash(); buildSend(); if (OWNER) buildReview(); creditCharts();
+    buildHome(); buildPractice(); buildPick(); buildDash(); buildSend(); if (OWNER) buildReview(); creditCharts();
     // keep the home in step with the page script (it re-renders the hidden originals)
     const mo = new MutationObserver(() => schedule(renderHome));
     ["streak-n", "xp-level", "daily-meta", "day-pips", "pack"].forEach(id => { const e = $(id); if (e) mo.observe(e, { childList: true, subtree: true, characterData: true }); });
@@ -263,9 +266,133 @@
   }
   function closeSheet() { document.body.classList.remove("ol-sheet"); }
   function onSessionStart() {
-    closeSheet(); closeMenu(); relabel();
+    closeSheet(); closeMenu(); relabel(); clearPick(true);
     // phones start on the slower chart alone; wide screens show both side by side
     setTimeout(() => { const b = document.querySelector(`#view-switch [data-view="${narrow() ? "slow" : "both"}"]`); if (b) b.click(); }, 80);
+  }
+
+  /* ================= tap a drawing to select it, then delete it (like TradingView) =================
+     The page owns the drawings (__teamDebug.drawings()). A selection is shown on its own layer, so the round
+     handles never end up in the chart picture saved with a call. */
+  const DNAME = { trend: "Trend line", ray: "Ray", ext: "Extended line", hline: "Horizontal line", vline: "Vertical line", arrow: "Arrow", rect: "Zone", chan: "Channel", fib: "Fib", meas: "Measure", long: "Long", short: "Short", text: "Text", brush: "Brush", structure: "Tag" };
+  const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  let pick = null, pickT = 0, gone = null;
+  const dbg = () => G.__teamDebug, shapes = () => { try { return dbg().drawings(); } catch (e) { return []; } };
+  const shownOn = (d, pane) => d.pane === pane || (!d.chart_only && d.mirror !== false);
+  const pxy = (pane, q) => { try { return G.tpToXY(pane, q.t, q.p); } catch (e) { return null; } };
+  const priceY = (pane, p) => { try { return G.seriesOf(pane).priceToCoordinate(p); } catch (e) { return null; } };
+  function segD(x, y, a, b, lo, hi) { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy; let t = L ? ((x - a.x) * dx + (y - a.y) * dy) / L : 0; t = Math.max(lo, Math.min(hi, t)); return Math.hypot(x - (a.x + t * dx), y - (a.y + t * dy)); }
+  const boxD = (x, y, x0, y0, x1, y1) => x >= Math.min(x0, x1) && x <= Math.max(x0, x1) && y >= Math.min(y0, y1) && y <= Math.max(y0, y1);
+  // how far (px) a tap is from a drawing; inside a filled shape counts, but a line closer by wins
+  function distTo(d, pane, x, y, rad) {
+    const raw = d.points || [], P = raw.map(q => pxy(pane, q)).filter(Boolean), soft = rad * 0.9; let m = Infinity;
+    P.forEach(q => { m = Math.min(m, Math.hypot(q.x - x, q.y - y)); });
+    const T = d.type, two = P.length >= 2;
+    if (T === "hline" && raw[0]) { const yy = priceY(pane, raw[0].p); if (yy != null) m = Math.min(m, Math.abs(yy - y)); }
+    else if (T === "vline" && P[0]) m = Math.min(m, Math.abs(P[0].x - x));
+    else if (T === "fib" && raw.length >= 2) FIB.forEach(l => { const yy = priceY(pane, raw[0].p + (raw[1].p - raw[0].p) * l); if (yy != null) m = Math.min(m, Math.abs(yy - y)); });
+    else if (T === "ray" && two) m = Math.min(m, segD(x, y, P[0], P[1], 0, 1e6));
+    else if (T === "ext" && two) m = Math.min(m, segD(x, y, P[0], P[1], -1e6, 1e6));
+    else if ((T === "rect" || T === "meas") && two) { if (boxD(x, y, P[0].x - 4, P[0].y, P[1].x, P[1].y)) m = Math.min(m, soft); const a = P[0], b = P[1], c = { x: b.x, y: a.y }, e = { x: a.x, y: b.y }; [[a, c], [c, b], [b, e], [e, a]].forEach(s => { m = Math.min(m, segD(x, y, s[0], s[1], 0, 1)); }); }
+    else if ((T === "long" || T === "short") && two) { const ys = P.map(q => q.y); if (boxD(x, y, P[0].x, Math.min(...ys) - 4, P[0].x + 80, Math.max(...ys) + 4)) m = Math.min(m, soft); }
+    else if (T === "text" && P[0]) { if (boxD(x, y, P[0].x - 4, P[0].y - 22, P[0].x + 10 + 7 * String(d.text || "").length, P[0].y + 6)) m = Math.min(m, 2); }
+    else if (T === "structure" && P[0]) { if (boxD(x, y, P[0].x - 6, P[0].y - 12, P[0].x + 18 + 7 * String(d.text || d.tag || "").length, P[0].y + 12)) m = Math.min(m, 2); }
+    else for (let i = 1; i < P.length; i++) m = Math.min(m, segD(x, y, P[i - 1], P[i], 0, 1));
+    return m;
+  }
+  function drawingAt(pane, x, y, rad) {
+    let best = null, bd = rad; const L = shapes();
+    for (let i = L.length - 1; i >= 0; i--) { const d = L[i]; if (!d || !shownOn(d, pane)) continue; const v = distTo(d, pane, x, y, rad); if (v < bd || (best === null && v <= bd)) { best = d; bd = v; } }
+    return best;
+  }
+  function logDraw(type, d) {
+    const who = player(); if (!who) return; let sid = null, st = null; try { sid = dbg().sid(); st = dbg().state(); } catch (e) {}
+    fetch0("/api/team/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: who, player: who, session_id: sid, tape: st && st.tape, symbol: st && st.symbol, type, ts_unix_ms: Date.now(), payload: { type: d.type, id: d.id, source_chart: d.source_chart || d.pane } }) }).catch(() => {});
+  }
+  const redraw = () => { try { G.redrawOverlays(); } catch (e) {} };
+  function buildPick() {
+    const bar = document.createElement("div"); bar.id = "ol-pick"; bar.hidden = true; document.body.appendChild(bar);
+    [["overlay-1m", "m1"], ["overlay-10s", "s10"]].forEach(([id, pane]) => {
+      const ov = $(id); if (!ov) return; const wrap = ov.parentElement;
+      const lay = document.createElement("canvas"); lay.className = "ol-sel"; lay.dataset.pane = pane; wrap.appendChild(lay);
+      let tap = null;
+      const spot = ev => { const r = ov.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+      wrap.addEventListener("pointerdown", ev => {
+        if (ev.isPrimary === false) { tap = null; return; }
+        let tool = "select"; try { tool = dbg().tool(); } catch (e) {}
+        tap = tool === "select" && (ev.button || 0) === 0 ? Object.assign(spot(ev), { id: ev.pointerId, t: Date.now(), far: false, touch: ev.pointerType !== "mouse" }) : null;
+      }, { capture: true });
+      // dragging the price scale moves the candles without moving time, so keep the drawings on them
+      wrap.addEventListener("pointermove", ev => { if (tap && Math.hypot(spot(ev).x - tap.x, spot(ev).y - tap.y) > 8) tap.far = true; if (ev.buttons) soonRedraw(); }, { capture: true });
+      wrap.addEventListener("wheel", soonRedraw, { passive: true }); wrap.addEventListener("dblclick", soonRedraw);
+      G.addEventListener("pointercancel", () => { tap = null; });
+      G.addEventListener("pointerup", ev => {
+        const k = tap; tap = null; if (!k || k.id !== ev.pointerId || k.far || Date.now() - k.t > 600) return;
+        const ch = G.chartOf && G.chartOf(pane); if (!ch) return;
+        if (k.x > ch.timeScale().width() || k.y > $(pane === "m1" ? "chart-1m" : "chart-10s").clientHeight - ch.timeScale().height()) return;   // price or time scale
+        try { if (G.hitSLTP(pane, k.y, 7)) return; } catch (e) {}       // the stop and target lines come first
+        const d = drawingAt(pane, k.x, k.y, k.touch ? 16 : 8);
+        if (d) setPick(d, pane); else if (pick) clearPick();
+      });
+    });
+    document.addEventListener("keydown", ev => {
+      if (!pick || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || "")) return;
+      if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); deletePick(); } else if (ev.key === "Escape") clearPick();
+    });
+    if (G.ResizeObserver) new ResizeObserver(placeBar).observe($("body"));
+  }
+  let rdQ = 0;
+  function soonRedraw() { if (rdQ) return; rdQ = requestAnimationFrame(() => requestAnimationFrame(() => { rdQ = 0; redraw(); })); }
+  G.__olRedrawSoon = soonRedraw;
+  function placeBar() {
+    const bar = $("ol-pick"); if (!bar || bar.hidden) return;
+    const pane = bar.dataset.pane, w = $(pane === "m1" ? "overlay-1m" : "overlay-10s").parentElement, r = w.getBoundingClientRect();
+    if (r.width < 4) { clearPick(true); return; }
+    const bw = bar.offsetWidth, x = Math.max(8, Math.min(G.innerWidth - bw - 8, r.left + (r.width - 56 - bw) / 2));
+    bar.style.left = Math.round(x) + "px"; bar.style.top = Math.round(r.top + 30) + "px";
+  }
+  function setPick(d, pane) {
+    clearTimeout(pickT); gone = null; pick = d; const bar = $("ol-pick"); bar.dataset.pane = pane;
+    bar.innerHTML = `<span>${esc(DNAME[d.type] || "Drawing")}</span><button type="button" class="del" id="ol-pick-del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 10.5v5.5M13.5 10.5v5.5"/></svg>Delete</button><button type="button" class="x" id="ol-pick-x" aria-label="Deselect">✕</button>`;
+    bar.hidden = false; $("ol-pick-del").onclick = deletePick; $("ol-pick-x").onclick = () => clearPick();
+    placeBar(); requestAnimationFrame(selLoop);
+  }
+  function clearPick(all) {
+    pick = null; if (all) gone = null; clearTimeout(pickT); const bar = $("ol-pick"); if (bar) bar.hidden = true; paintSel();
+  }
+  function deletePick() {
+    const d = pick, L = shapes(), i = L.indexOf(d); if (i < 0) { clearPick(true); return; }
+    L.splice(i, 1); pick = null; redraw(); paintSel(); logDraw("drawing_delete", d);
+    let sid = null; try { sid = dbg().sid(); } catch (e) {}
+    gone = { d, i, sid }; const bar = $("ol-pick");
+    bar.innerHTML = `<span>${esc(DNAME[d.type] || "Drawing")} deleted</span><button type="button" class="un" id="ol-pick-un">Undo</button>`;
+    $("ol-pick-un").onclick = () => {
+      const g = gone, pane = bar.dataset.pane; gone = null; if (!g) return; let now = null; try { now = dbg().sid(); } catch (e) {}
+      if (now !== g.sid) { clearPick(true); return; }
+      const A = shapes(); A.splice(Math.min(g.i, A.length), 0, g.d); redraw(); logDraw("drawing_restore", g.d); setPick(g.d, pane);
+    };
+    placeBar(); clearTimeout(pickT); pickT = setTimeout(() => clearPick(true), 5000);
+  }
+  // round handles on the selected drawing; follows the chart while it's selected
+  function selLoop() {
+    if (!pick) { paintSel(); return; }
+    if (shapes().indexOf(pick) < 0 || !document.body.classList.contains("ol-playing")) { clearPick(true); return; }
+    paintSel(); requestAnimationFrame(selLoop);
+  }
+  function paintSel() {
+    document.querySelectorAll("canvas.ol-sel").forEach(c => {
+      const w = c.parentElement, pane = c.dataset.pane, W = w.clientWidth, H = w.clientHeight, dpr = G.devicePixelRatio || 1, ctx = c.getContext("2d");
+      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      if (!pick || W < 4 || !shownOn(pick, pane)) return;
+      let axis = W; try { axis = G.chartOf(pane).timeScale().width(); } catch (e) {}
+      const raw = pick.points || []; let P = raw.map(q => pxy(pane, q)).filter(Boolean);
+      if (pick.type === "hline" && raw[0]) { const y = priceY(pane, raw[0].p); P = y == null ? [] : [{ x: axis / 2, y }]; }
+      if (pick.type === "vline" && P[0]) P = [{ x: P[0].x, y: H * 0.4 }];
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, axis, H); ctx.clip();
+      P.forEach(q => { ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fillStyle = "#0B1110"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#86D6CC"; ctx.stroke(); });
+      ctx.restore();
+    });
   }
 
   /* ================= results ================= */
@@ -414,6 +541,7 @@
     if ($("ol-menu") && !$("ol-menu").hidden) { closeMenu(); return; }
     if (document.body.classList.contains("ol-sheet")) { closeSheet(); return; }
     const tray = $("ph-tools"); if (tray && tray.classList.contains("open")) { tray.classList.remove("open"); return; }
+    if (pick) { clearPick(); return; }
     if ($("main").classList.contains("on")) { const b = $("btn-home-live"); if (b) b.click(); return; }
     if ($("dash") && $("dash").classList.contains("on")) { const b = $("dash-home"); if (b) b.click(); return; }
     if ($("ol-review") && !$("ol-review").hidden) { hideReview(); return; }
