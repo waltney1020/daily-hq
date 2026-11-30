@@ -2659,6 +2659,7 @@ function vitNotifs(now){const V=HL().vit;if(!V.remind||!V.list.length)return[];c
 
 /* More sheet */
 const SECTIONS=[["trades","Trades","linear-gradient(160deg,#2BB08C,#167A62)","#fff",'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>'],
+ ["@arena","Arena","linear-gradient(160deg,#F2D27A,#B8902E)","#fff",'<path d="M5 19l9-9M14 10l3-3 2 2-3 3M14 10l-2-2M7 21l-2-2M19 19l-9-9M10 10L7 7 5 9l3 3M10 10l2-2M17 21l2-2"/>'],
  ["kid","Kid","linear-gradient(160deg,#7FB8F5,#3E77B8)","#fff",'<circle cx="12" cy="6.5" r="3"/><path d="M6.5 21v-5.5a5.5 5.5 0 0 1 11 0V21"/><path d="M9 21v-4M15 21v-4"/>'],
  ["journal","Journal","linear-gradient(160deg,#71E4DA,#41B3A4)","#fff",'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5"/>'],
  ["food","Food","linear-gradient(160deg,#8DBE45,#5A8424)","#fff",'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2 1.5-3 4-3 7h3"/>'],
@@ -2667,24 +2668,37 @@ const SECTIONS=[["trades","Trades","linear-gradient(160deg,#2BB08C,#167A62)","#f
  ["@vit","Vitamins","linear-gradient(160deg,#4FB58A,#257A58)","#fff",'<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10.2 8.2l4.3 6.2"/>']];
 const QUICK=[["checkin","Check in","linear-gradient(160deg,#A48BE8,#6A50C0)","🙂"],["weigh","Weigh-in","linear-gradient(160deg,#7D8C9A,#4E5C69)","⚖️"],["water","Water","linear-gradient(160deg,#5AA8DE,#2D6E9C)","💧"],["calm","Calm","linear-gradient(160deg,#59B394,#2E7D64)","🧘"]];
 // More sheet live cards: each section's accent colour and one live number from your data
-const MORE_ACC={trades:"#3FD3A4",journal:"#71E4DA",food:"#9BCB52",smoke:"#A497F0","@health":"#EE7A8E","@vit":"#5CC799",kid:"#7FB8F5",study:"#5CCFC0",grades:"#8FA0F0",checkin:"#B49DF0",weigh:"#9AA9B6",water:"#6CB8EE",calm:"#6CC4A4"};
+const MORE_ACC={trades:"#3FD3A4",journal:"#71E4DA",food:"#9BCB52",smoke:"#A497F0","@health":"#EE7A8E","@vit":"#5CC799","@arena":"#F2D27A",kid:"#7FB8F5",study:"#5CCFC0",grades:"#8FA0F0",checkin:"#B49DF0",weigh:"#9AA9B6",water:"#6CB8EE",calm:"#6CC4A4"};
 function moreSub(v){try{const em=x=>`<em>${x}</em>`;
  if(v==="trades"){const m=tstats(["poly","pred","cb","fut","dman"],"All");return m.today?em(pnlStr(m.today))+" today":"No trades closed today"}
  if(v==="journal"){const n=jStreak();return n?em(n+"-day")+" streak":"Write today to start a streak"}
  if(v==="food"){const t=foodTotals(),g=FO().goal.kcal;return em(t.kcal.toLocaleString())+" / "+g.toLocaleString()+" kcal"}
  if(v==="smoke"){const X=SM();if(X.active)return em("Session")+" running";const st=smokeStats();return st.last?em(sinceStr(Date.now()-st.last))+" smoke-free":"No sessions logged"}
+ if(v==="@arena")return arenaSub();
  if(v==="@health")return"Body score "+em(healthScore());
  if(v==="@vit"){const t=vitToday();return t.total?em(t.taken)+" of "+t.total+" today":"Add your vitamins"}
  if(v==="kid"&&typeof kidSub==="function")return kidSub();
  if(v==="study"&&typeof studyMin==="function"){const m=studyMin(),g=STU().goal;return em(m)+" / "+g+" min today"}
  if(v==="grades"&&typeof courseGrade==="function"){const gs=GRD().courses.map(courseGrade).filter(x=>x!==null);return gs.length?"Average "+em(Math.round(gs.reduce((a,b)=>a+b,0)/gs.length)+"%"):"Add your courses"}
  }catch(e){}return""}
+/* Arena: paper-trading practice (arena/), opened full screen. Its data stays in this phone's storage; the
+   player's name goes in so there's no sign-up. The owner's copy (James) also gets Team review. */
+function openArena(){if($("arenaw"))return;const ed=typeof ED!=="undefined"&&ED.id;
+ try{localStorage.setItem("oplock_arena_name",((S.ui&&S.ui.name)||(typeof APP_OWNER!=="undefined"?APP_OWNER:"")).trim());localStorage.setItem("oplock_arena_role",ed?"trader":"owner")}catch(e){}
+ const w=document.createElement("div");w.id="arenaw";w.className="arenaw";w.setAttribute("role","dialog");w.setAttribute("aria-label","Arena");
+ const f=document.createElement("iframe");f.title="Arena";f.allow="microphone; clipboard-write; web-share";f.src=new URL((ed?"../":"./")+"arena/?embed=1",location.href).href;
+ w.appendChild(f);document.body.appendChild(w);document.body.classList.add("arenaopen");
+ const back=()=>{try{f.contentWindow.postMessage({oplockArena:true,back:true},location.origin)}catch(e){}layerOpen("arena",back)};layerOpen("arena",back)}
+function closeArena(){const w=$("arenaw");if(!w)return;w.remove();document.body.classList.remove("arenaopen");layerClosed("arena");if(typeof renderCards==="function")renderCards()}
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||!e.data.oplockArena)return;if(e.data.close)closeArena()});
+if($("arenabtn"))$("arenabtn").onclick=()=>openArena();
+function arenaSub(){try{const a=JSON.parse(localStorage.getItem("oplock_arena_summary")||"null");if(!a)return"Practice with paper trades";return(a.streak?`<em>🔥 ${a.streak}-day</em> streak · `:"")+`${a.done} of ${a.total} today`}catch(e){return""}}
 function moreSheet(){
  openSheet(`<h2>More</h2><h3 class="rh">Sections</h3><div class="mcards">${SECTIONS.map(([v,n,bg,fg,ic])=>`<button class="morec" data-go="${v}" style="--c:${MORE_ACC[v]||"#86D6CC"}"><span class="mcic"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="mctx"><b>${n}</b><small>${moreSub(v)}</small></span></button>`).join("")}</div>
  <h3 class="rh">Quick</h3><div class="mquick">${QUICK.map(([q,n,bg,ic])=>`<button class="mq" data-qk="${q}" style="--c:${MORE_ACC[q]||"#86D6CC"}"><span class="mcic e">${ic}</span>${n}</button>`).join("")}</div>
  <h3 class="rh">Shortcuts</h3><div class="sclist">${SHORTCUTS.map((s,i)=>`<button class="scitem" data-sc="${i}"><span class="tile" style="background:${s.bg};color:${s.fg}">${esc(s.tile)}</span>${esc(s.name)}</button>`).join("")}</div>
  <div class="btns" style="justify-content:center"><button class="link" id="mo-set">Settings</button></div>`,root=>{
-  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;closeSheet();if(v[0]==="@")setTimeout(()=>openHealth(v==="@vit"?"vit":"body"),420);else go(v)});
+  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;closeSheet();if(v==="@arena")setTimeout(openArena,420);else if(v[0]==="@")setTimeout(()=>openHealth(v==="@vit"?"vit":"body"),420);else go(v)});
   root.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{const q=b.dataset.qk;closeSheet();setTimeout(()=>{if(q==="checkin")checkIn();if(q==="weigh")weighSheet();if(q==="water"){go("today");openWater()}if(q==="calm")openCalm()},420)});
   root.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{closeSheet();openShortcut(SHORTCUTS[+b.dataset.sc])});
   root.querySelector("#mo-set").onclick=()=>{closeSheet();aboutSheet()}})}
