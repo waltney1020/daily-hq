@@ -432,6 +432,14 @@
     ctx.stroke();
   }
 
+  // where a Long / Short box sits: starts at the entry candle, slides left near the price scale so it stays readable
+  const POS_W = 104;
+  function posBox(pane, ex, w) {
+    let axis = w;
+    try { axis = G.chartOf(pane).timeScale().width() || w; } catch (e) {}
+    return { x: ex - Math.max(0, Math.min(POS_W, ex + POS_W - axis)), w: POS_W, axis };
+  }
+
   function drawExtra(ctx, pane, d, w, h, pts) {
     if (!pts || !pts.length) return false;
     ctx.save();
@@ -455,11 +463,17 @@
       ctx.beginPath(); ctx.moveTo(pts[0].x, 0); ctx.lineTo(pts[0].x, h); ctx.stroke();
       ctx.restore(); return true;
     }
-    if (typ === "chan" && pts.length >= 3) {
-      const dx = pts[1].x-pts[0].x, dy = pts[1].y-pts[0].y;
-      const ox = pts[2].x - pts[0].x, oy = pts[2].y - pts[0].y;
-      extendLine(ctx, pts[0].x, pts[0].y, pts[1].x, pts[1].y, w, h, "ext");
-      extendLine(ctx, pts[0].x+ox, pts[0].y+oy, pts[1].x+ox, pts[1].y+oy, w, h, "ext");
+    if (typ === "chan" && pts.length >= 2) {
+      const a = pts[0], b = pts[1], o = pts[2] ? pts[2].y - a.y : 0;
+      const line = (dy) => { ctx.beginPath(); ctx.moveTo(a.x, a.y + dy); ctx.lineTo(b.x, b.y + dy); ctx.stroke(); };
+      if (o) {
+        ctx.globalAlpha = 0.12;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x, b.y + o); ctx.lineTo(a.x, a.y + o); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+        line(o);
+        ctx.setLineDash([5, 4]); ctx.globalAlpha = 0.6; line(o / 2); ctx.globalAlpha = 1; ctx.setLineDash([]);
+      }
+      line(0);
       ctx.restore(); return true;
     }
     if (typ === "meas" && pts.length >= 2) {
@@ -474,23 +488,27 @@
       ctx.fillText((dp>=0?"+":"") + (Math.abs(dp)>=1?dp.toFixed(2):dp.toFixed(5)) + "  " + pct.toFixed(2) + "%", x+4, y+14);
       ctx.restore(); return true;
     }
-    if ((typ === "long" || typ === "short") && pts.length >= 2) {
-      const entry = pts[0], stop = pts[1], tgt = pts[2] || pts[1];
-      const risk = Math.abs((d.points[1]||{}).p - (d.points[0]||{}).p) || 1;
-      ctx.globalAlpha = 0.18;
-      ctx.fillStyle = typ === "long" ? "#3ee6a0" : "#ff6b7a";
-      const top = Math.min(entry.y, tgt.y), bot = Math.max(entry.y, tgt.y);
-      ctx.fillRect(Math.min(entry.x, (tgt.x||entry.x+80)), top, 80, Math.max(2, bot-top));
-      ctx.fillStyle = typ === "long" ? "#ff6b7a" : "#3ee6a0";
-      const st = Math.min(entry.y, stop.y), sb = Math.max(entry.y, stop.y);
-      ctx.fillRect(Math.min(entry.x, entry.x+80), st, 80, Math.max(2, sb-st));
-      ctx.globalAlpha = 1;
+    if ((typ === "long" || typ === "short") && pts.length >= 3) {
+      const entry = pts[0], stop = pts[1], tgt = pts[2], B = posBox(pane, entry.x, w), P = d.points;
+      ctx.beginPath(); ctx.rect(0, 0, B.axis, h); ctx.clip();
+      const zone = (y, col) => {
+        ctx.fillStyle = ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.2; ctx.fillRect(B.x, Math.min(entry.y, y), B.w, Math.abs(y - entry.y));
+        ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(B.x, y); ctx.lineTo(B.x + B.w, y); ctx.stroke();
+      };
+      zone(tgt.y, "#3ee6a0"); zone(stop.y, "#ff6b7a");
       ctx.strokeStyle = "#e8eef6";
-      ctx.beginPath(); ctx.moveTo(entry.x, entry.y); ctx.lineTo(entry.x+80, entry.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(B.x, entry.y); ctx.lineTo(B.x + B.w, entry.y); ctx.stroke();
+      const risk = Math.abs(P[1].p - P[0].p), rew = Math.abs(P[2].p - P[0].p), pct = v => (P[0].p ? (Math.abs(v / P[0].p) * 100).toFixed(2) : "0.00") + "%";
+      ctx.font = "600 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const say = (y, t, col) => { if (Math.abs(y - entry.y) < 16) return; ctx.fillStyle = col; ctx.fillText(t, B.x + B.w / 2, (y + entry.y) / 2); };
+      say(tgt.y, pct(rew) + (risk ? " \u00b7 " + (rew / risk).toFixed(2) + "R" : ""), "#b9f5da");
+      say(stop.y, pct(risk) + " \u00b7 1R", "#ffc2c9");
       ctx.restore(); return true;
     }
     if (typ === "brush" && pts.length >= 2) {
       ctx.beginPath();
+      ctx.lineWidth = 2; ctx.lineCap = ctx.lineJoin = "round";
       pts.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
       ctx.stroke();
       ctx.restore(); return true;
@@ -542,7 +560,7 @@
   function install(api) {
     enhanceDOM();
     bindStart(api);
-    G.__teamV2 = { state, magnetSnap, drawExtra, markExtra, noteSpeed, syncView, setAvail, collectFree, showDash, showStart };
+    G.__teamV2 = { state, magnetSnap, drawExtra, posBox, markExtra, noteSpeed, syncView, setAvail, collectFree, showDash, showStart };
     return G.__teamV2;
   }
 
