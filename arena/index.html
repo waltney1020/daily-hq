@@ -844,6 +844,8 @@ try {
     function burstConfetti() {
       const c = $("confetti");
       if (!c) return;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const run = burstConfetti.run = (burstConfetti.run || 0) + 1, LIFE = 3200, FADE = 900;
       c.style.display = "block";
       const ctx = c.getContext("2d");
       const w = c.width = window.innerWidth || 1366;
@@ -854,18 +856,24 @@ try {
         s: 4 + Math.random() * 6, r: Math.random() * 6,
         color: ["#7ad0ff","#3ee6a0","#ffc857","#c9a6ff","#ff6b7a","#ffffff"][Math.floor(Math.random()*6)]
       }));
-      let frames = 0;
+      // timed (not counted in frames, so 120 Hz screens match): falls, fades out, then the layer is cleared and hidden
+      const end = () => { if (burstConfetti.run !== run) return; burstConfetti.run += 1; ctx.clearRect(0, 0, w, h); c.style.display = "none"; };
+      setTimeout(end, LIFE + 200);                 // even if the screen was off and animation paused
+      if ($("summary-back")) { const mo = new MutationObserver(() => { if (!$("summary-back").classList.contains("on")) { mo.disconnect(); end(); } }); mo.observe($("summary-back"), { attributes: true, attributeFilter: ["class"] }); setTimeout(() => mo.disconnect(), LIFE + 300); }
+      const t0 = performance.now(); let last = t0;
       function tick() {
+        if (burstConfetti.run !== run) return;
+        const now = performance.now(), k = Math.min(4, (now - last) / 16.67), age = now - t0; last = now;
+        if (age >= LIFE) { end(); return; }
         ctx.clearRect(0, 0, w, h);
+        ctx.globalAlpha = Math.min(1, (LIFE - age) / FADE);
         bits.forEach(b => {
-          b.x += b.vx; b.y += b.vy; b.r += 0.12;
+          b.x += b.vx * k; b.y += b.vy * k; b.r += 0.12 * k;
           ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
           ctx.fillStyle = b.color; ctx.fillRect(-b.s/2, -b.s/4, b.s, b.s/2);
           ctx.restore();
         });
-        frames += 1;
-        if (frames < 160) requestAnimationFrame(tick);
-        else { /* leave a few pieces on screen for a moment */ }
+        requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
     }
