@@ -1742,3 +1742,10 @@ button.kdrow{cursor:pointer}.kdrow b{display:block;font-size:14.5px;font-weight:
 .kdacts{display:flex;align-items:center;gap:12px;white-space:nowrap}.kdacts a{text-decoration:none;font-size:13px}
 .kddays7{display:flex;gap:6px;flex-wrap:wrap}.kddays7 button{flex:1;min-width:40px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:none;color:var(--muted);padding:8px 0;font:600 12px var(--f,inherit);cursor:pointer}.kddays7 button.on{background:#7FB8F5;border-color:#7FB8F5;color:#0B1622}
 .kddays .kdrow small{white-space:normal}
+
+/* ================= Arena (trader editions): full-screen practice room ================= */
+.arenaw{position:fixed;inset:0;z-index:300;background:#070B0A;animation:rin .3s var(--ease,ease) both}
+.arenaw iframe{display:block;width:100%;height:100%;border:0;background:#070B0A}
+body.arenaopen{overflow:hidden}
+.arenabtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:2px 0 4px;padding:13px 16px;border:1px solid rgba(242,210,122,.3);border-radius:16px;background:linear-gradient(135deg,rgba(242,210,122,.14),rgba(255,255,255,.02) 70%);color:var(--ink);font:600 15px var(--f,inherit);cursor:pointer;text-align:left}
+.arenabtn span{color:#F2D27A;font-weight:700}
