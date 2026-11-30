@@ -419,7 +419,9 @@
       ["price", "price1", "price2", "startPrice", "endPrice", "midPrice", "offset", "priceA", "priceB", "entry", "stop", "target"].forEach(k => { if (it[k] != null && it[k] !== "") it[k] = eng.from_display(Number(it[k])); });
       const pts = it.points || it.pts;
       if (Array.isArray(pts)) {
-        const np = pts.map(p => (p && typeof p === "object" && p.price != null && p.price !== "") ? Object.assign({}, p, { price: eng.from_display(Number(p.price)) }) : p);
+        // the page stores points as {t, p}; older shapes used {price}
+        const np = pts.map(p => { if (!p || typeof p !== "object") return p; const q = Object.assign({}, p);
+          ["p", "price"].forEach(k => { if (q[k] != null && q[k] !== "") q[k] = eng.from_display(Number(q[k])); }); return q; });
         if ("points" in it) it.points = np; if ("pts" in it) it.pts = np;
       }
       return it;
@@ -447,7 +449,7 @@
       entry_price: entry, side: (decision === "long" || decision === "short") ? decision : null,
       sl_tp_adjustments: b.sl_adjustments || b.sl_tp_adjustments || [], exit_reason: skipped ? null : outcome.exit, exit_time: null,
       exit_price: skipped ? null : outcome.exit_price, reasons: reasons.slice(), confidence: b.confidence == null ? null : b.confidence,
-      drawings: convertDrawings(eng, b.drawings || []), audio_path: b.audio_id || b.audio_path || null, transcript: b.transcript == null ? null : b.transcript,
+      drawings: convertDrawings(eng, b.drawings || []), drawings_price_space: "real", audio_path: b.audio_id || b.audio_path || null, transcript: b.transcript == null ? null : b.transcript,
       ohlcv_fast: rec.ohlcv_10s || [], r_multiple: rMultiple(decision, entry, stop, target, outcome.exit_price), win: outcome.correct,
       time_to_decision_ms: b.time_to_decision_ms == null ? null : b.time_to_decision_ms, time_spent_ms: b.time_spent_ms == null ? null : b.time_spent_ms,
       replay_speed: b.replay_speed == null ? null : b.replay_speed, side_flips: b.side_flips || 0, hesitated: !!b.hesitated, chased: !!(b.chased || b.fomo),
