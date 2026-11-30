@@ -114,7 +114,7 @@ Exports made on the iPhone home-screen app use the same files and fields. Each d
 | `tool_usage` | Counts of drawing tools used in the session before the mark |
 | `magnet_on` | Whether OHLC snap was on |
 | `replay_speeds_used` | Speeds used before the mark (1, 3, 10, `bar`, …) |
-| `drawings` | Still stored with `type`, `pane`, `source_chart`, `chart_only` / `mirror`, and `points` as `{t, p}` (real prices after conversion). New types: `ray`, `ext`, `arrow`, `vline`, `chan`, `meas`, `long`, `short`, `brush`. |
+| `drawings` | Still stored with `type`, `pane`, `source_chart`, `chart_only` / `mirror`, and `points` as `{t, p}` (real prices after conversion when `drawings_price_space` is `real`; records without that key made in blind mode hold the shifted chart prices. `t` is chart time: real time = `t - now_time_masked + cursor_ts`). New types: `ray`, `ext`, `arrow`, `vline`, `chan`, `meas`, `long`, `short`, `brush`. |
 
 Existing `ohlcv_1m` / `ohlcv_fast`, `drawings`, `confidence`, `stop` / `target`, `replay_speed`, `time_spent_ms`, `outcome` (net bps after 15 bps/side fees, `r_multiple`, `win`) stay as in v1.
 
