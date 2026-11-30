@@ -100,7 +100,7 @@ body.ol #ol-play .controls::-webkit-scrollbar { display:none; }
 body.ol #ol-play .controls button { width:auto !important; min-width:0; flex:1 1 auto !important; height:40px !important; min-height:40px !important; padding:0 6px !important; white-space:nowrap; border-radius:12px !important; border:0 !important; background:rgba(255,255,255,.06) !important; color:var(--text) !important; font-weight:700; font-size:13px; flex:0 0 auto; }
 body.ol #ol-play #btn-play { background:var(--ol-teal) !important; color:#0B1110 !important; min-width:48px; flex-grow:1.6 !important; }
 body.ol #ol-play #btn-ff.on { background:var(--amber) !important; color:#1A1403 !important; }
-body.v2.ol #btn-plus1m, body.v2.ol #btn-plus5m, body.v2.ol #btn-jump { display:inline-flex !important; }
+body.v2.ol #btn-plus1m, body.v2.ol #btn-plus5m, body.v2.ol #btn-jump { display:inline-flex !important; align-items:center; justify-content:center; }
 body.ol #ol-play .controls label { margin:0 !important; flex:0 0 auto; }
 body.ol #speed { height:40px !important; min-height:40px !important; border-radius:12px !important; background-color:rgba(255,255,255,.06) !important; border:0 !important; padding:0 18px 0 8px !important; font-size:16px !important; /* 16px stops iPhones zooming in */ }
 #ol-dec { display:none; flex:0 0 auto; padding:8px 8px calc(10px + env(safe-area-inset-bottom, 0px)); }
@@ -123,6 +123,14 @@ body.ol .chip { background:rgba(255,255,255,.05); border:0; }
 .ol-rsi-axis span { position:absolute; left:6px; transform:translateY(-50%); font-size:11px; color:#8FA19D; font-variant-numeric:tabular-nums; }
 .ol-rsi-axis span.cur { left:2px; right:2px; padding:1px 4px; border-radius:3px; background:#4F6BFF; color:#fff; font-weight:600; }
 .ol-rsi-sep[hidden], .ol-rsi-lab[hidden], .ol-rsi-axis[hidden] { display:none; }
+/* a selected drawing: handles on the chart, and a small bar to delete it */
+canvas.ol-sel { position:absolute; left:0; top:0; width:100%; height:100%; z-index:5; pointer-events:none; }
+#ol-pick { position:fixed; z-index:60; display:flex; align-items:center; gap:4px; padding:4px 4px 4px 14px; border-radius:14px; background:#17211F; border:1px solid rgba(255,255,255,.12); box-shadow:0 10px 28px rgba(0,0,0,.5); font-size:13px; white-space:nowrap; }
+#ol-pick[hidden] { display:none; }
+#ol-pick span { color:var(--text); font-weight:600; padding-right:6px; }
+#ol-pick button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; min-width:40px; border:0; border-radius:11px; background:none; color:var(--muted); font-size:13px; font-weight:700; padding:0 10px; cursor:pointer; }
+#ol-pick .del { color:var(--red); background:rgba(238,122,142,.12); } #ol-pick .un { color:var(--ol-teal); background:rgba(134,214,204,.14); }
+#ol-pick svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 #chips.ol-less .chip:nth-child(n+9) { display:none; }
 .ol-why { color:var(--muted); font-size:12px; margin-top:2px; }
 #ol-chips-more { margin-top:-2px; align-self:flex-start; color:var(--ol-teal); }
