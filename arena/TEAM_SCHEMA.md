@@ -64,7 +64,7 @@ Some fields are legitimately empty: no audio, no drawings, no stop on a skip, no
 
 Every UI action, Unix milliseconds:
 
-`session_open`, `session_close`, `play`, `pause`, `speed_change`, `jump`, `seek`, `fast_forward`, `side_select`, `sl_drag`, `tp_drag`, `sl_input`, `tp_input`, `drawing_add`, `drawing_edit`, `drawing_clear`, `chip_add`, `chip_remove`, `confidence_set`, `voice_start`, `voice_stop`, `mark_submit`, `skip`, `fomo`, `hesitation`, `exit_click`, `cursor_dwell`, `window_blur`, `window_focus`, `blind_toggle`.
+`session_open`, `session_close`, `play`, `pause`, `speed_change`, `jump`, `seek`, `fast_forward`, `side_select`, `sl_drag`, `tp_drag`, `sl_input`, `tp_input`, `drawing_add`, `drawing_edit`, `drawing_delete`, `drawing_restore`, `drawing_clear`, `chip_add`, `chip_remove`, `confidence_set`, `voice_start`, `voice_stop`, `mark_submit`, `skip`, `fomo`, `hesitation`, `exit_click`, `cursor_dwell`, `window_blur`, `window_focus`, `blind_toggle`.
 
 Each event has `id`, `schema_version`, `app_version`, `type`, `ts_unix_ms`, `ts_et`, `player`, `session_id`, `tape`, and a `payload`. Unknown types are allowed.
 
