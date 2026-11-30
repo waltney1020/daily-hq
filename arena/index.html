@@ -678,7 +678,7 @@
   <script src="oplock-pre.js?v=2"></script>
   <script src="vendor/jszip.min.js"></script>
   <script src="js/engine.js?v=1"></script>
-  <script src="js/api.js?v=1"></script>
+  <script src="js/api.js?v=2"></script>
   <script src="arena_v2.js?v=2"></script>
   <script src="oplock.js?v=3"></script>
   
@@ -1483,8 +1483,10 @@ try {
           stop, target,
           confidence,
           drawings: drawings.map(d => ({...d})),
-          sl_adjustments: slHistory.slice(),
-          sl_tp_adjustments: slHistory.slice(),
+          // a new call starts with no changes. Every change made during a trade is saved onto that trade by
+          // /api/train/adjust, in real prices; sending slHistory copied the previous trade's changes in here.
+          sl_adjustments: [],
+          sl_tp_adjustments: [],
           audio_id: pendingVoice && pendingVoice.id,
           transcript: pendingVoice && pendingVoice.transcript,
           time_to_decision_ms: sessionOpenedAt ? (Date.now() - sessionOpenedAt) : null,
