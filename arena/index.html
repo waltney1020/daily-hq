@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Arena · Op-Lock In</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Practice" />
+  <meta name="theme-color" content="#070B0A" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-glow: #1a1630;
+      --panel: #141a2c;
+      --panel-2: #1c243b;
+      --line: #2c3654;
+      --text: #f3f1ff;
+      --muted: #9aa3c2;
+      --green: #3ee6a0;
+      --red: #ff6b7a;
+      --amber: #ffc857;
+      --blue: #7ad0ff;
+      --violet: #c9a6ff;
+      --gold: #ffc857;
+      --flame: #ff8a4c;
+      --good-bg: rgba(62,230,160,.14);
+      --bad-bg: rgba(255,107,122,.14);
+      --warn-bg: rgba(255,200,87,.14);
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(201,166,255,.16), transparent 55%),
+        radial-gradient(900px 420px at 110% 0%, rgba(122,208,255,.12), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
+    }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .muted { color: var(--muted); }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .blue { color: var(--blue); }
+    a { color: var(--blue); text-decoration: none; }
+    #app { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+    .btn {
+      background: var(--blue); color: #081018; border: 0; border-radius: 12px;
+      padding: 9px 14px; font-weight: 700; letter-spacing: .01em;
+      box-shadow: 0 6px 16px rgba(122,208,255,.18);
+    }
+    .btn.secondary {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+      box-shadow: none;
+    }
+    .btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+    .btn.big { padding: 14px 22px; font-size: 16px; border-radius: 14px; }
+    .btn.danger { background: var(--red); color: #140607; box-shadow: none; }
+    .btn.good { background: var(--green); color: #062016; }
+
+    /* start */
+    #start { flex: 1; overflow: auto; padding: 28px 32px 40px; }
+    #start h1 { font-size: 34px; margin: 0 0 8px; font-weight: 750; letter-spacing: -.03em; }
+    .kicker { color: var(--violet); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; margin: 0 0 6px; }
+    .lede { max-width: 640px; color: var(--muted); margin-bottom: 22px; font-size: 15px; }
+    .hero { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; max-width: 920px; margin-bottom: 8px; }
+    .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      padding: 12px 16px; min-width: 150px; box-shadow: var(--shadow);
+    }
+    .stat-flame .n { font-size: 28px; font-weight: 800; color: var(--flame); line-height: 1; }
+    .stat-flame .l { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .xp-track { height: 8px; background: #0d1324; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+    #xp-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--blue)); border-radius: 99px; transition: width .35s ease; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin: 8px 0 14px; }
+    label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+    input, select, textarea { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+    .card {
+      background: rgba(20,26,44,.92); border: 1px solid var(--line); border-radius: 20px;
+      padding: 18px 18px 16px; max-width: 760px; box-shadow: var(--shadow);
+    }
+    .profiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .profile-chip {
+      border: 1px solid var(--line); background: var(--panel-2); border-radius: 999px;
+      padding: 8px 14px; color: var(--text); font-weight: 650;
+    }
+    .profile-chip.on { border-color: var(--blue); background: rgba(122,208,255,.16); color: var(--blue); }
+    .day-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0 12px; }
+    .day-pip { height: 8px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
+    .day-pip.on { background: var(--green); border-color: transparent; }
+    .day-pip.now { background: var(--amber); border-color: transparent; }
+    .pack { display: grid; gap: 8px; margin: 10px 0; }
+    .pack-row {
+      display: flex; justify-content: space-between; gap: 8px; align-items: center;
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px;
+      background: var(--panel-2);
+    }
+    .pack-row.done { opacity: .75; }
+    .pack-row.next { border-color: var(--gold); }
+    .pack-row b.pip { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:99px; background:var(--panel-2); margin-right:6px; font-size:12px; }
+    .pack-row .num {
+      width: 24px; height: 24px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center;
+      background: #0d1324; font-weight: 800; font-size: 12px; margin-right: 8px;
+    }
+    .pack-row.done .num { background: var(--good-bg); color: var(--green); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+    .badge {
+      border: 1px dashed var(--line); color: var(--muted); border-radius: 999px;
+      padding: 5px 10px; font-size: 12px; background: transparent;
+    }
+    .badge.on { border-style: solid; border-color: var(--gold); color: var(--gold); background: rgba(255,200,87,.1); }
+    #start-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0 4px; }
+    .hint { font-size: 13px; color: var(--muted); }
+    .check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 13px; margin: 10px 0; }
+    .check input { width: auto; }
+    #daily-meta { margin: 0 0 8px; }
+    #edge-card { margin-top: 18px; max-width: 760px; }
+    #edge-card h2 { margin: 0 0 8px; font-size: 18px; }
+    .verdict { display: inline-block; border-radius: 999px; padding: 4px 11px; font-weight: 750; font-size: 12px; }
+    .verdict.not { background: var(--warn-bg); color: var(--amber); }
+    .verdict.none { background: var(--bad-bg); color: var(--red); }
+    .verdict.possible { background: rgba(122,208,255,.15); color: var(--blue); }
+    .verdict.real { background: var(--good-bg); color: var(--green); }
+    .beat { margin: 8px 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+    .beat b { font-size: 16px; }
+    .edge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
+    .edge-stat { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; }
+    .edge-stat .k { color: var(--muted); font-size: 11px; }
+    .edge-stat .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    #edge-detail { font-size: 12px; }
+    #edge-detail table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
+    #edge-detail th, #edge-detail td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+    #edge-detail th { color: var(--muted); font-weight: 600; font-size: 11px; }
+    details.more { margin: 14px 0; color: var(--muted); }
+    details.more summary { cursor: pointer; color: var(--text); }
+
+    /* main, one screen — chart is the hero */
+    #main { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; background: #080c16; }
+    #main.on { display: flex; }
+    #top {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap;
+      min-height: 46px; flex: 0 0 auto;
+    }
+    .brand { font-weight: 800; letter-spacing: -.02em; }
+    #day-mini { display: flex; gap: 4px; margin-left: 4px; }
+    #day-mini i { width: 9px; height: 9px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); display: block; }
+    #day-mini i.on { background: var(--green); border-color: transparent; }
+    #day-mini i.now { background: var(--amber); border-color: transparent; }
+    #btn-ff.on { background: var(--amber); color: #1a1403; border-color: var(--amber); }
+    #clock { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+    #window-box {
+      display: flex; align-items: center; gap: 8px; border-radius: 999px;
+      padding: 3px 12px; background: rgba(122,208,255,.1); border: 1px solid rgba(122,208,255,.35);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    #window-box.above { background: var(--good-bg); border-color: rgba(62,230,160,.4); }
+    #window-box.below { background: var(--bad-bg); border-color: rgba(255,107,122,.4); }
+    #side-pill { font-weight: 800; letter-spacing: .04em; }
+    .controls { display: flex; gap: 5px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+    .controls button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; font-weight: 650; }
+    #tools-drawer { display: none; flex: 0 0 auto; flex-direction: column; border-bottom: 1px solid var(--line); background: var(--panel); }
+    #tools-drawer.open { display: flex; }
+    #toggles {
+      display: flex; gap: 10px; align-items: center; padding: 4px 10px 6px;
+      color: var(--muted); font-size: 12px; white-space: nowrap; flex-wrap: wrap;
+    }
+    #toggles label { flex-direction: row; align-items: center; gap: 4px; color: var(--text); font-size: 12px; }
+    #draw-tools { display: flex; gap: 4px; align-items: center; padding: 6px 10px 3px; flex-wrap: wrap; }
+    #draw-tools button, #draw-tools .tool { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; font-size: 12px; }
+    #draw-tools button.on, #draw-tools .tool.on { background: rgba(122,208,255,.2); border-color: var(--blue); color: var(--blue); }
+    #body {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 300px;
+    }
+    .chart-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #0a0e18; }
+    .chart-lab {
+      flex: 0 0 22px; padding: 2px 8px; color: var(--muted); font-size: 11px;
+      text-transform: uppercase; letter-spacing: .05em; display: flex; justify-content: space-between;
+    }
+    .chart { flex: 1; min-height: 0; }
+    .chart-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .draw-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+    .draw-layer.active { pointer-events: auto; cursor: crosshair; }
+    #panel {
+      background: var(--panel); padding: 10px 12px 8px;
+      overflow-x: hidden; overflow-y: auto;
+      display: flex; flex-direction: column; min-height: 0; gap: 8px;
+      min-width: 0;
+    }
+    #panel input, #panel textarea, #panel select { width: 100%; max-width: 100%; min-width: 0; }
+    #panel h4 { margin: 2px 0 4px; font-size: 11px; letter-spacing: .04em; color: var(--muted); font-weight: 700; text-transform: none; }
+    .sides { display: flex; gap: 6px; }
+    .sides button { flex: 1; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 6px; font-weight: 800; font-size: 14px; }
+    .sides .long { color: var(--green); }
+    .sides .short { color: var(--red); }
+    .sides .long.on { background: var(--green); color: #062016; border: 0; }
+    .sides .short.on { background: var(--red); color: #140607; border: 0; }
+    .sides .skip.on { background: var(--amber); color: #1a1403; border: 0; }
+    #chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 9px; font-size: 12px; color: var(--text);
+    }
+    .chip.on { background: rgba(122,208,255,.2); border-color: var(--blue); color: var(--blue); }
+    #note { width: 100%; resize: none; height: 38px; }
+    .ticket-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+    .ticket-grid label { min-width: 0; overflow: hidden; }
+    #flash { min-height: 18px; font-size: 12px; color: var(--green); }
+    #stats-mini { color: var(--muted); font-size: 12px; }
+    #vals { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    #vals b { color: var(--text); font-weight: 650; }
+    #btn-save { padding: 13px 14px; font-size: 15px; width: 100%; }
+    #rr-box { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+    #rr-box b { color: var(--text); }
+    #open-box { display: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+    #open-box.on { display: block; }
+    .toasts { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); max-width: 340px; }
+    .toast.err { border-color: rgba(255,107,122,.5); }
+    .modal-back { position: fixed; inset: 0; background: rgba(6,8,16,.7); z-index: 90; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-back.on { display: flex; }
+    .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; box-shadow: var(--shadow); }
+    .modal h2 { margin: 0 0 8px; letter-spacing: -.02em; }
+    .conf-row { display: flex; gap: 8px; margin: 14px 0; }
+    .conf-row button { flex: 1; padding: 18px 8px; font-size: 16px; font-weight: 800; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; }
+    .conf-row button:hover { border-color: var(--blue); }
+    #onboard .step { display: none; }
+    #onboard .step.on { display: block; }
+    #onboard .step p { font-size: 15px; color: var(--muted); }
+    .onboard-dots { display: flex; gap: 6px; margin: 14px 0 4px; }
+    .onboard-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line); display: block; }
+    .onboard-dots i.on { background: var(--blue); }
+    kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 11px; }
+    .keys-grid { display: grid; grid-template-columns: 140px 1fr; gap: 4px 10px; font-size: 13px; }
+    #mic-btn.rec, #narrate-btn.rec { background: var(--red); color: #fff; border-color: var(--red); }
+    [title] { cursor: help; }
+    #consent-back, #name-back {
+      display: none; position: fixed; inset: 0; background: rgba(6,8,16,.7);
+      z-index: 92; align-items: center; justify-content: center; padding: 24px;
+    }
+    #consent-back.on, #name-back.on { display: flex; }
+    #consent-back .card, #name-back .card { max-width: 460px; width: 100%; }
+    #confetti { position: fixed; inset: 0; z-index: 96; pointer-events: none; display: none; }
+    #reveal-score { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin: 8px 0; }
+    #btn-tools.on, #btn-mute.on { border-color: var(--blue); color: var(--blue); }
+
+
+    .day-pips { display: flex; gap: 8px; height: 8px; margin: 8px 0 12px; max-width: 420px; }
+    .day-pips i { flex: 1; border-radius: 99px; background: #2a3350; display: block; height: 8px; }
+    .day-pips i.on { background: var(--green); }
+    .day-pips i.now { background: var(--flame); }
+    #start { padding: 18px 32px 16px; overflow: auto; }
+    #struct-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel);
+    }
+    #struct-bar button.struct {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 10px; font-size: 12px; color: var(--text);
+    }
+    #struct-bar button.struct.on { border-color: var(--gold); color: var(--gold); background: rgba(255,200,87,.1); }
+    .conf-inline { display: flex; gap: 6px; }
+    .conf-inline button {
+      flex: 1; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 7px 6px; font-weight: 700;
+    }
+    .conf-inline button.on { border-color: var(--blue); color: var(--blue); background: rgba(122,208,255,.16); }
+    #tools-drawer { display: none; }
+    #tools-drawer.open { display: block; }
+    .beat-box {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 12px; font-weight: 700;
+    }
+    #summary-back .modal.reveal { max-width: 520px; }
+    #reveal-score { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin: 4px 0 10px; }
+    #btn-fib { font-weight: 700; }
+    #btn-fib.on { background: rgba(255,200,87,.18); border-color: var(--gold); color: var(--gold); }
+    #btn-tools.on, #btn-mute.on { border-color: var(--blue); color: var(--blue); }
+    @media (max-width: 1400px), (max-height: 800px) {
+      #struct-bar { padding: 4px 8px; }
+      #start { padding: 14px 20px 12px; }
+    }
+
+    /* typical laptop 1366x768 and a bit below */
+    @media (max-width: 1400px), (max-height: 800px) {
+      #start { padding: 18px 20px 28px; }
+      #start h1 { font-size: 28px; }
+      #body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 260px; }
+      .sides button { padding: 11px 4px; font-size: 13px; }
+      #panel { padding: 8px 8px 6px; gap: 6px; }
+      #top { min-height: 40px; padding: 4px 8px; }
+      .controls button { padding: 5px 8px; }
+    }
+    @media (max-width: 1100px) {
+      #body { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+      #panel { grid-column: 1 / -1; max-height: 30vh; }
+    }
+  
+    @media (max-height: 800px) {
+      #start { padding: 10px 24px 8px; }
+      #start h1 { font-size: 26px; margin-bottom: 4px; }
+      .lede { margin-bottom: 10px; font-size: 13px; }
+      .hero { margin-bottom: 4px; gap: 12px; }
+      .stat-card { padding: 8px 12px; }
+      .card { padding: 12px 14px 10px; }
+      .pack-row { padding: 5px 10px; }
+      .day-pips { margin: 4px 0 8px; }
+      .hint { display: none; }
+      #edge-card { margin-top: 8px; padding: 10px 14px; }
+      #edge-card h2 { margin: 0 0 6px; font-size: 16px; }
+    }
+
+    /* ================= iPhone / touch ================= */
+    html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+    body { -webkit-tap-highlight-color: transparent; }
+    #app { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    input, select, textarea { font-size: 16px; color: var(--text); }   /* iOS zooms into inputs smaller than 16px */
+    select { -webkit-appearance: none; appearance: none; min-height: 40px; padding-right: 26px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+    .chart-wrap { overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .chart-wrap.drawing { touch-action: none; }
+    #view-switch { display: none; gap: 4px; }
+    #view-switch button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 12px; color: var(--text); }
+    #view-switch button.on { border-color: var(--blue); color: var(--blue); background: rgba(122,208,255,.16); }
+    #ios-note { margin-top: 12px; border-color: rgba(255,200,87,.45); }
+    #ios-note h2 { margin: 0 0 6px; font-size: 16px; }
+    #ios-note p { margin: 6px 0; font-size: 13px; color: var(--muted); }
+    #ios-note .warn { color: var(--amber); font-weight: 700; }
+    #home-hint { display: none; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 85;
+      background: var(--panel); border: 1px solid rgba(122,208,255,.45); border-radius: 14px; padding: 10px 12px 10px 14px;
+      box-shadow: var(--shadow); align-items: flex-start; gap: 10px; }
+    #home-hint.on { display: flex; }
+    #home-hint p { margin: 0; font-size: 13px; color: var(--text); line-height: 1.35; }
+    #home-hint b { color: var(--blue); }
+    #home-hint-x { flex: 0 0 auto; background: transparent; border: 0; color: var(--muted); font-size: 20px; line-height: 1; padding: 4px 6px; min-height: 44px; min-width: 44px; }
+    #export-share { display: none; }
+    #export-share.on { display: inline-block; }
+    @media (pointer: coarse) {
+      .controls button, #struct-bar button, #draw-tools button, #draw-tools .tool, .chip, .sides button,
+      #view-switch button, .conf-inline button, .profile-chip, .btn, #toggles label, .check { min-height: 44px; }
+      .chip { padding: 8px 12px; font-size: 13px; }
+      #btn-keys, #btn-keys-live, .keys-hint { display: none !important; }
+      [title] { cursor: default; }
+    }
+    /* phone portrait: charts stacked, the call panel below */
+    @media (max-width: 760px) and (orientation: portrait) {
+      #start { padding: 12px 14px 28px; }
+      #start h1 { font-size: 26px; }
+      .lede { font-size: 14px; margin-bottom: 10px; }
+      .hero { gap: 10px; }
+      .hero-stats { width: 100%; }
+      .stat-card { min-width: 0; flex: 1; padding: 10px 12px; }
+      .card { padding: 14px 14px 12px; border-radius: 16px; }
+      #start-actions .btn { flex: 1 1 auto; }
+      #top { gap: 6px; padding: 4px 8px; min-height: 0; }
+      #top > strong, #tape-id { display: none; }
+      #clock { font-size: 13px; }
+      #window-box { padding: 2px 8px; gap: 6px; font-size: 12px; }
+      #window-box .muted { display: none; }
+      .controls { margin-left: 0; width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+      .controls button { flex: 0 0 auto; padding: 6px 11px; }
+      #struct-bar { flex-wrap: nowrap; overflow-x: auto; padding: 4px 8px; -webkit-overflow-scrolling: touch; }
+      #struct-bar > * { flex: 0 0 auto; }
+      #struct-bar > span.muted { display: none; }
+      #draw-tools, #toggles { flex-wrap: nowrap; overflow-x: auto; }
+      #draw-tools > *, #toggles > * { flex: 0 0 auto; }
+      #draw-hint { display: none; }
+      #view-switch { display: flex; }
+      #body { display: flex; flex-direction: column; }
+      .chart-col { flex: 1 1 0; min-height: 110px; border-right: 0; border-bottom: 1px solid var(--line); }
+      #body.view-slow .chart-col:nth-child(2), #body.view-fast .chart-col:nth-child(1) { display: none; }
+      #panel { flex: 0 0 auto; max-height: 38%; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+      .sides button { padding: 11px 4px; font-size: 14px; }
+      .toasts { left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 8px); bottom: auto; }
+      .toast { max-width: none; }
+      .modal { padding: 18px 16px; }
+      #consent-back, #name-back { padding: 14px; }
+    }
+    /* phone landscape: both charts side by side, narrow call panel */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .toasts { right: 12px; left: auto; top: calc(env(safe-area-inset-top) + 6px); bottom: auto; }
+      #start { padding: 10px 18px 20px; }
+      #top { flex-wrap: nowrap; overflow-x: auto; min-height: 0; padding: 3px 8px; gap: 6px; }
+      #top > strong, #tape-id, #window-box .muted { display: none; }
+      .controls { flex-wrap: nowrap; margin-left: 6px; }
+      .controls button { flex: 0 0 auto; padding: 4px 9px; }
+      #struct-bar { flex-wrap: nowrap; overflow-x: auto; padding: 2px 8px; }
+      #struct-bar > * { flex: 0 0 auto; }
+      #struct-bar > span.muted, #draw-hint, #vals { display: none; }
+      #draw-tools, #toggles { flex-wrap: nowrap; overflow-x: auto; padding-top: 3px; padding-bottom: 3px; }
+      #draw-tools > *, #toggles > * { flex: 0 0 auto; }
+      #view-switch { display: flex; }
+      #body { display: flex; flex-direction: row; overflow: hidden; }
+      .chart-col { flex: 1 1 0; min-width: 0; min-height: 0; }
+      #panel { flex: 0 0 236px; width: 236px; }
+      #body.view-slow .chart-col:nth-child(2), #body.view-fast .chart-col:nth-child(1) { display: none; }
+      #panel { grid-column: auto; max-height: none; padding: 6px 8px; gap: 5px; }
+      .sides button { padding: 9px 3px; font-size: 13px; }
+      #panel p.muted { display: none; }
+    }
+
+  </style>
+
+</head>
+<link rel="stylesheet" href="arena_v2.css?v=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="oplock.css?v=1" />
+<body>
+  <div id="app">
+    <section id="start">
+      <p class="kicker">Daily chart practice</p>
+      <div class="hero">
+        <div>
+          <h1>Sharpen your eye.</h1>
+          <p class="lede">
+            Five short sessions a day, lots of different markets — crypto, gold, and USD currency pairs.
+            Fake money only — nothing goes to a broker. Your notes stay on this phone unless you export a file and choose to share it.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card stat-flame">
+            <div class="n" id="streak-n">0</div>
+            <div class="l">day streak</div>
+          </div>
+          <div class="stat-card">
+            <div id="xp-level"><b>Level 1 · Getting started</b></div>
+            <div class="xp-track"><div id="xp-fill"></div></div>
+            <div class="muted" id="xp-meta">0 XP</div>
+            <div class="muted" id="best-streak">Personal best streak: 0 days</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="muted" style="margin-top:0" id="cache-note">Loading…</p>
+        <label>Who is practicing on this phone?
+          <div class="profiles" id="profiles"></div>
+        </label>
+        <div class="row">
+          <button class="btn secondary" id="btn-add-name">Add my name</button>
+        </div>
+        <input type="hidden" id="user" value="" />
+        <p id="daily-meta" class="muted">Today: 0 of 5 sessions done.</p>
+        <div class="day-pips" id="day-pips" aria-hidden="true"></div>
+        <div id="start-actions">
+          <button class="btn big" id="btn-random" title="Start today's five-session practice.">Start today's practice</button>
+          <button class="btn secondary" id="btn-start" style="display:none">Start this session</button>
+          <button class="btn secondary" id="btn-export">Export my data</button>
+          <button class="btn secondary" id="btn-help">How this works</button>
+          <button class="btn secondary" id="btn-keys">Keys</button>
+        </div>
+        <div class="pack" id="pack"></div>
+        <div class="badges" id="badges"></div>
+        <label class="check"><input type="checkbox" id="blind" /> Hide the market name and shift the price scale <span class="muted" title="Blind mode. The real prices are still saved underneath.">(optional)</span></label>
+        <p class="hint">You won't see the same window twice until you've been through the pool. Three sessions in a row won't be the same market and market type. The market type stays hidden until you finish a session.</p>
+        <select id="mix" style="display:none"><option value="random_mix" selected>Random mix</option></select>
+        <select id="session" style="display:none"></select>
+        <p class="muted" id="ds-stats" style="margin-top:12px"></p>
+      </div>
+      <div class="card" id="ios-note">
+        <h2>Keep your practice safe</h2>
+        <p id="ios-store-line">Everything stays on this phone only. There is no account and nothing is uploaded.</p>
+        <p id="ios-home-line" class="warn">iPhone can erase a website's saved data if you don't open it for about 7 weeks. Add this app to your Home Screen (Share ⬆ → Add to Home Screen) so it's kept, and export your data now and then.</p>
+        <p id="ios-export-line">Last export: never.</p>
+      </div>
+      <div class="card" id="edge-card">
+        <h2>How you're doing</h2>
+        <div id="edge-summary">Add your name to see your progress.</div>
+      </div>
+    </section>
+
+    <section id="main">
+      <div id="top">
+        <strong>Practice</strong>
+        <span class="muted" id="tape-id"></span>
+        <span class="muted" id="sym-lab"></span>
+        <span id="clock">—</span>
+        <div id="window-box">
+          <span class="muted">15-min line</span>
+          <b id="tgt-px">—</b>
+          <span id="side-pill">—</span>
+          <span id="countdown">0:00</span>
+        </div>
+        <div class="controls">
+          <button id="btn-play" title="Space">Play</button>
+          <button id="btn-ff" title="Hold F or hold this button">Fast-forward</button>
+          <button id="btn-plus1m" title="Jump +1 minute">+1m</button>
+          <button id="btn-plus5m" title="Jump +5 minutes">+5m</button>
+          <button id="btn-jump" title="J  next 15m window">Next window</button>
+          <button type="button" id="btn-fib" title="Draw a Fibonacci retracement. Click two points, then drag to adjust. Click again to redraw.">Fib</button>
+          <button type="button" id="btn-tools" title="Drawing tools, indicators, and voice notes">Tools</button>
+          <button type="button" id="btn-mute" title="Turn practice sounds on or off">Sound on</button>
+          <button id="btn-end" title="Finish this session and see the market type">I'm done</button>
+          <button id="btn-step" title="→  step 10s" style="display:none">+10s</button>
+          <button id="btn-plus15m" title="Jump +15 minutes" style="display:none">+15m</button>
+          <button id="btn-keys-live" title="Keyboard shortcuts" style="display:none">?</button>
+        </div>
+      </div>
+      <div id="struct-bar">
+        <span id="view-switch" role="group" aria-label="Charts"><button type="button" class="on" data-view="both">Both</button><button type="button" data-view="slow" id="view-slow-btn">Slow</button><button type="button" data-view="fast" id="view-fast-btn">Fast</button></span>
+        <span class="muted">Tag structure</span>
+        <button type="button" class="struct" data-tag="higher_high" title="Mark a higher high on the chart. Saved with your call.">Higher high</button>
+        <button type="button" class="struct" data-tag="higher_low" title="Mark a higher low.">Higher low</button>
+        <button type="button" class="struct" data-tag="lower_high" title="Mark a lower high.">Lower high</button>
+        <button type="button" class="struct" data-tag="lower_low" title="Mark a lower low.">Lower low</button>
+        <button type="button" class="struct" data-tag="break" title="Mark a break of structure.">Break</button>
+        <label class="check" style="flex-direction:row;align-items:center;gap:6px;margin:0" title="Automatic higher-high and lower-low marks from the tape."><input type="checkbox" id="tg-struct" checked /> Market structure</label>
+        <label class="check" style="flex-direction:row;align-items:center;gap:6px;margin:0" title="When on, the next drawing stays on this timeframe only. Otherwise it shows on both charts, anchored by price and time."><input type="checkbox" id="tg-chart-only" /> This chart only</label>
+      </div>
+      <div id="tools-drawer">
+        <div id="draw-tools">
+          <span class="muted">Draw</span>
+          <button type="button" class="tool on" data-tool="select" title="Select / drag stop, target, and Fib points">Select</button>
+          <button type="button" class="tool" data-tool="hline" title="Horizontal line">H-line</button>
+          <button type="button" class="tool" data-tool="trend" title="Trend line">Trend</button>
+          <button type="button" class="tool" data-tool="rect" title="Rectangle / zone">Zone</button>
+          <button type="button" class="tool" data-tool="fib" title="Fibonacci retracement">Fib</button>
+          <button type="button" class="tool" data-tool="text" title="Text label">Text</button>
+          <button type="button" id="btn-undraw" title="Delete last drawing">Undo</button>
+          <button type="button" id="btn-cleardraw" title="Clear all drawings">Clear</button>
+          <span class="muted" id="draw-hint">Drawings are saved with each mark and show on both charts unless you pick “this chart only.”</span>
+        </div>
+        <div id="toggles">
+          <label><input type="checkbox" id="tg-rsi" checked /> <span title="Relative Strength Index levels">RSI levels</span></label>
+          <label><input type="checkbox" id="tg-ema9" checked /> <span title="9-period exponential moving average">EMA 9</span></label>
+          <label><input type="checkbox" id="tg-ema21" checked /> <span title="21-period exponential moving average">EMA 21</span></label>
+          <label><input type="checkbox" id="tg-ema50" checked /> <span title="50-period exponential moving average">EMA 50</span></label>
+          <label><input type="checkbox" id="tg-tgt" checked /> 15-min line</label>
+          <label style="flex-direction:row;gap:6px;color:var(--text);font-size:12px">Speed
+            <select id="speed">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value="5" selected>5x</option>
+              <option value="10">10x</option>
+              <option value="25">25x</option>
+              <option value="50">50x</option>
+              <option value="100">100x</option>
+            </select>
+          </label>
+          <button id="narrate-btn" title="Record a continuous voice narration of this session">Narrate</button>
+          <button type="button" id="mic-btn" class="skip" title="Hold or click to record a voice note for this mark">Mic</button>
+          <span id="vals"></span>
+        </div>
+      </div>
+      <div id="body">
+        <div class="chart-col">
+          <div class="chart-lab"><span id="lab-slow-name">5 minute</span><span id="lab-1m"></span></div>
+          <div class="chart-wrap"><div class="chart" id="chart-1m"></div><canvas class="draw-layer" id="overlay-1m"></canvas></div>
+        </div>
+        <div class="chart-col">
+          <div class="chart-lab"><span id="lab-fast-name">1 minute</span><span id="lab-10s"></span></div>
+          <div class="chart-wrap"><div class="chart" id="chart-10s"></div><canvas class="draw-layer" id="overlay-10s"></canvas></div>
+        </div>
+        <aside id="panel">
+          <h4>What would you do here?</h4>
+          <div class="sides">
+            <button class="long" id="btn-long" title="Buy / go long. The saved side is still logged as long.">Buy</button>
+            <button class="short" id="btn-short" title="Sell / go short. The saved side is still logged as short.">Sell</button>
+            <button class="skip" id="btn-skip" title="Sit this one out. The saved decision is still logged as skip.">Sit this one out</button>
+          </div>
+          <div class="ticket-grid">
+            <label>Stop (where you bail)<input id="stop" type="number" step="0.1" placeholder="optional" /></label>
+            <label>Target (where you cash out)<input id="target" type="number" step="0.1" placeholder="optional" /></label>
+          </div>
+          <div id="rr-box">Reward vs risk <b id="rr-val">—</b> &nbsp; <span id="sl-tp-lab"></span></div>
+          <div>
+            <div class="muted" style="margin-bottom:4px">How sure are you?</div>
+            <div class="conf-inline" id="conf-inline">
+              <button type="button" data-c="1" title="A little sure">😐 1</button>
+              <button type="button" data-c="2" title="Fairly sure">🙂 2</button>
+              <button type="button" data-c="3" title="Very sure">🔥 3</button>
+            </div>
+          </div>
+          <button class="btn" id="btn-save">Save this call</button>
+          <h4>Why? Tap all that fit</h4>
+          <div id="chips"></div>
+          <textarea id="note" placeholder="Optional note"></textarea>
+          <div id="open-box">
+            <div class="muted" style="margin-bottom:6px">Open trade <b id="open-side"></b> @ <span id="open-entry"></span></div>
+            <div class="sides">
+              <button type="button" class="long" id="btn-tp" title="Mark a take-profit at the current price">Take profit</button>
+              <button type="button" class="short" id="btn-exit" title="Mark an exit at the current price">Exit</button>
+            </div>
+          </div>
+          <div id="flash"></div>
+          <div id="stats-mini"></div>
+          <p class="muted keys-hint" style="font-size:11px;margin:0">Keys: Space play, hold F to fast-forward, 1 / 5 jump, J next window, L buy, S sell, K sit out, E exit, ? help. Date is hidden. Paper only.</p>
+        </aside>
+      </div>
+    </section>
+  </div>
+  <div class="toasts" id="toasts"></div>
+  <div class="modal-back" id="conf-back">
+    <div class="modal" role="dialog" aria-label="Confidence">
+      <h2>How sure are you?</h2>
+      <p class="muted">Quick 1–2–3 after you place the trade. You can also press 1, 2 or 3.</p>
+      <div class="conf-row">
+        <button type="button" data-c="1">😐 1</button>
+        <button type="button" data-c="2">🙂 2</button>
+        <button type="button" data-c="3">🔥 3</button>
+      </div>
+      <button class="btn secondary" id="conf-skip">Skip rating</button>
+    </div>
+  </div>
+  <div class="modal-back" id="onboard">
+    <div class="modal" role="dialog" aria-label="How this works">
+      <div class="step on" data-step="0">
+        <h2>Pick a name, then practice</h2>
+        <p>This is practice with fake money, not a live broker. Add your name so your notes stay on this phone. Nothing is sent unless you export a file.</p>
+      </div>
+      <div class="step" data-step="1">
+        <h2>Two charts, one moment</h2>
+        <p>The slower chart is on top (or left) and the faster one below (or right). They stay in sync and never show the future. Use Play, hold Fast-forward, or jump ahead. A Fib button sits on the main screen — tap two points, then drag the dots to adjust. Pinch to zoom, drag to pan.</p>
+      </div>
+      <div class="step" data-step="2">
+        <h2>Make your call</h2>
+        <p>Choose Buy, Sell, or Sit this one out. Set a stop (where you bail) and a target (where you cash out), say how sure you are, and save. Lines you draw show on both charts. When you finish, you'll see how many of today's five you called right.</p>
+      </div>
+      <div class="onboard-dots" id="onboard-dots"><i class="on"></i><i></i><i></i></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn secondary" id="onboard-skip">Close</button>
+        <button class="btn" id="onboard-next">Next</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-back" id="keys-back">
+    <div class="modal" role="dialog" aria-label="Keyboard shortcuts">
+      <h2>Keyboard</h2>
+      <div class="keys-grid">
+        <div><kbd>Space</kbd></div><div>Play / pause</div>
+        <div><kbd>F</kbd> or <kbd>Shift</kbd>+<kbd>→</kbd></div><div>Hold to fast-forward</div>
+        <div><kbd>→</kbd></div><div>+10 seconds</div>
+        <div><kbd>1</kbd> / <kbd>5</kbd></div><div>Jump +1m / +5m (not while the confidence popup is open)</div>
+        <div><kbd>J</kbd></div><div>Next 15-minute window</div>
+        <div><kbd>L</kbd> <kbd>S</kbd> <kbd>K</kbd></div><div>Buy / Sell / Sit this one out</div>
+        <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div><div>Confidence, only while that popup is open</div>
+        <div><kbd>E</kbd></div><div>Exit the open trade at the current price</div>
+        <div><kbd>V</kbd></div><div>Start / stop a voice note</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Enter</kbd></div><div>Save this call</div>
+        <div><kbd>?</kbd></div><div>This cheat-sheet</div>
+      </div>
+      <p style="text-align:right;margin:16px 0 0"><button class="btn" id="keys-close">Got it</button></p>
+    </div>
+  </div>
+  <canvas id="confetti" width="1366" height="768"></canvas>
+  <div id="home-hint" role="status">
+    <p>Add this to your <b>Home Screen</b> so your practice is kept. Tap the Share button, then <b>Add to Home Screen</b>.</p>
+    <button type="button" id="home-hint-x" aria-label="Dismiss">×</button>
+  </div>
+
+  <div class="modal-back" id="summary-back">
+    <div class="modal reveal" role="dialog" aria-label="Session results">
+      <p class="kicker">Results</p>
+      <h2 id="summary-title">Nice work.</h2>
+      <p id="reveal-score">You called 0 of 5 right</p>
+      <p id="summary-body" class="lede" style="margin:0 0 12px"></p>
+      <div class="beat-box" id="beat-box">Beat random? Too soon to say.</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button class="btn secondary" id="summary-home">Home</button>
+        <button class="btn" id="summary-next">Next session</button>
+      </div>
+    </div>
+  </div>
+  <script src="lightweight-charts.standalone.production.js"></script>
+  <script src="oplock-pre.js?v=1"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/engine.js?v=1"></script>
+  <script src="js/api.js?v=1"></script>
+  <script src="arena_v2.js?v=1"></script>
+  <script src="oplock.js?v=1"></script>
+  
+    <div id="name-back">
+      <div class="card">
+        <h2>Add your name</h2>
+        <p class="muted">This stays on this phone. It is not an account and is not shared with anyone.</p>
+        <label>Name <input id="new-name" placeholder="Your name" /></label>
+        <div class="row">
+          <button class="btn" id="name-ok">Save</button>
+          <button class="btn secondary" id="name-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div id="consent-back">
+      <div class="card">
+        <h2>Export my data</h2>
+        <p>This builds a file on this phone. Nothing is uploaded. You can send the file if you want to. You can use a nickname so your real name is not on the file.</p>
+        <label>Nickname on the file (optional) <input id="export-alias" placeholder="Same as your name if left blank" /></label>
+        <label class="check"><input type="checkbox" id="export-consent" /> I understand this file has my practice marks, and I choose to export it.</label>
+        <p class="muted" id="export-status"></p>
+        <div class="row">
+          <button class="btn" id="export-ok">Export file</button>
+          <button class="btn good" id="export-share">Send or save the file</button>
+          <button class="btn secondary" id="export-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+<script>
+/* boot-wrap */
+try {
+
+    const $ = id => document.getElementById(id);
+    const api = (path, opt) => fetch(path, opt).then(async r => {
+      const t = await r.text();
+      let j; try { j = JSON.parse(t); } catch { throw new Error(t || r.status); }
+      if (!r.ok) throw new Error(j.error || t);
+      return j;
+    });
+    let SID = null, STATE = null, PLAY = false, timer = null;
+    let slLines = [];
+    let side = "long";
+    let chipsOn = new Set();
+    let LAST_PRACTICE = null, LAST_EDGE = null, pendingConfidence = 0;
+    let soundOn = localStorage.getItem("team_sound_on") !== "0";
+    const LEVELS = ["Getting started", "Sharp eye", "Steady hand", "Chart sense", "Market reader", "Veteran eye"];
+    const BADGE_DEFS = [
+      { id: "first_full_day", icon: "★", name: "First full day", hint: "Finish all 5 sessions in a day." },
+      { id: "five_day_streak", icon: "🔥", name: "5-day streak", hint: "Practice 5 days in a row." },
+      { id: "fifty_calls", icon: "🎯", name: "50 calls", hint: "Save 50 calls. Too soon to claim an edge before this." },
+      { id: "patient_sitter", icon: "🛡", name: "Patient sitter", hint: "Sit out 5 charts you're not sure about." }
+    ];
+    function isChartOnly() { return !!( $("tg-chart-only") && $("tg-chart-only").checked ); }
+    function funKey() { return "team_fun_v1_" + (currentPlayer() || "anon"); }
+    function loadFun() {
+      try { return JSON.parse(localStorage.getItem(funKey()) || "{}") || {}; } catch (e) { return {}; }
+    }
+    function saveFun(f) { localStorage.setItem(funKey(), JSON.stringify(f)); }
+    function addXP(n) {
+      const f = loadFun();
+      f.xp = Math.max(0, int(f.xp) + n);
+      f.best_streak = Math.max(int(f.best_streak), int(f._seen_streak));
+      saveFun(f);
+    }
+    function int(v) { return Math.max(0, parseInt(v, 10) || 0); }
+    function levelOf(xp) {
+      const lv = Math.floor(int(xp) / 100) + 1;
+      return { level: lv, name: LEVELS[Math.min(LEVELS.length - 1, lv - 1)], into: int(xp) % 100 };
+    }
+    function renderDayPips(info) {
+      const box = $("day-pips");
+      if (!box) return;
+      const total = info.total || 5;
+      const done = info.done || 0;
+      box.innerHTML = "";
+      for (let i = 0; i < total; i++) {
+        const el = document.createElement("i");
+        if (i < done) el.className = "on";
+        else if (i === done) el.className = "now";
+        box.appendChild(el);
+      }
+    }
+    function renderFun(info) {
+      info = info || LAST_PRACTICE || {};
+      const f = loadFun();
+      const streak = int(info.streak);
+      f._seen_streak = streak;
+      f.best_streak = Math.max(int(f.best_streak), streak);
+      const stats = info.stats || {};
+      if (info.complete) (f.badges = f.badges || {}).first_full_day = true;
+      if (streak >= 5) (f.badges = f.badges || {}).five_day_streak = true;
+      if (int(stats.n) >= 50 || int(info.seen) >= 50) (f.badges = f.badges || {}).fifty_calls = true;
+      if (int(stats.skips) >= 5) (f.badges = f.badges || {}).patient_sitter = true;
+      saveFun(f);
+      const lv = levelOf(f.xp);
+      if ($("streak-n")) $("streak-n").textContent = String(streak);
+      if ($("xp-level")) $("xp-level").innerHTML = `<b>Level ${lv.level} · ${lv.name}</b>`;
+      if ($("xp-fill")) $("xp-fill").style.width = lv.into + "%";
+      if ($("xp-meta")) $("xp-meta").textContent = `${int(f.xp)} XP · ${100 - lv.into} to the next level`;
+      if ($("best-streak")) $("best-streak").textContent = "Personal best streak: " + int(f.best_streak) + " days";
+      const box = $("badges");
+      if (box) {
+        box.innerHTML = "";
+        BADGE_DEFS.forEach(b => {
+          const el = document.createElement("span");
+          el.className = "badge" + ((f.badges || {})[b.id] ? " on" : "");
+          el.title = b.hint;
+          el.textContent = b.icon + " " + b.name;
+          box.appendChild(el);
+        });
+      }
+      if ($("btn-mute")) $("btn-mute").textContent = soundOn ? "Sound on" : "Sound off";
+    }
+    function awardForSession(pr) {
+      addXP(20);
+      if (pr && pr.complete) addXP(40);
+      renderFun(pr);
+    }
+    function renderBeatBox(edge) {
+      const el = $("beat-box");
+      const e = edge || {};
+      const n = int(e.n_takes || e.takes || 0);
+      const v = String(e.verdict || "");
+      let line, extra;
+      if (n < 50 || v === "not enough data yet" || !v) {
+        line = "Beat random? Too soon to say.";
+        extra = "A yes or no comes after 50 calls you actually took, compared with a coin flip on the same charts, after fees. You've made " + n + " so far.";
+      } else if (v === "edge looks real") {
+        line = "Beat random? Yes — after fees, on the takes you've made.";
+        extra = e.verdict_detail || "";
+      } else if (v === "possible edge") {
+        line = "Beat random? Not yet — the sample is still mixed after fees.";
+        extra = e.verdict_detail || "";
+      } else {
+        line = "Beat random? Not yet — after fees, not ahead of a coin flip yet.";
+        extra = e.verdict_detail || "";
+      }
+      if (el) el.innerHTML = `<div>${line}</div><div class="muted" style="font-weight:500;margin-top:4px">${extra}</div>`;
+      return { line, extra };
+    }
+    function getAudioCtx() {
+      if (!window._ac) window._ac = new (window.AudioContext || window.webkitAudioContext)();
+      return window._ac;
+    }
+    function beep(freq, ms, vol) {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.value = vol || 0.04;
+        o.connect(g); g.connect(ctx.destination);
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (ms || 80) / 1000);
+        o.stop(ctx.currentTime + (ms || 80) / 1000 + 0.02);
+      } catch (e) {}
+    }
+    function sndClick() { beep(620, 50, 0.03); }
+    function sndCelebrate() { beep(660, 90, 0.05); setTimeout(() => beep(880, 140, 0.05), 100); setTimeout(() => beep(990, 180, 0.04), 230); }
+    function burstConfetti() {
+      const c = $("confetti");
+      if (!c) return;
+      c.style.display = "block";
+      const ctx = c.getContext("2d");
+      const w = c.width = window.innerWidth || 1366;
+      const h = c.height = window.innerHeight || 768;
+      const bits = Array.from({ length: 90 }, () => ({
+        x: Math.random() * w, y: -20 - Math.random() * 80,
+        vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+        s: 4 + Math.random() * 6, r: Math.random() * 6,
+        color: ["#7ad0ff","#3ee6a0","#ffc857","#c9a6ff","#ff6b7a","#ffffff"][Math.floor(Math.random()*6)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        bits.forEach(b => {
+          b.x += b.vx; b.y += b.vy; b.r += 0.12;
+          ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
+          ctx.fillStyle = b.color; ctx.fillRect(-b.s/2, -b.s/4, b.s, b.s/2);
+          ctx.restore();
+        });
+        frames += 1;
+        if (frames < 160) requestAnimationFrame(tick);
+        else { /* leave a few pieces on screen for a moment */ }
+      }
+      requestAnimationFrame(tick);
+    }
+    let PLAYER = localStorage.getItem("team_arena_player") || "";
+    let sessionOpenedAt = 0, sideFlips = 0, lastSide = null, lastJumpAt = 0;
+    let dwellTimer = null, dwellLogged = false, lastCursor = null;
+    if ($("user")) $("user").value = PLAYER;
+    let charts = { m1: null, s10: null };
+    let series = {};
+    let emaLines = { m1: {}, s10: {} };
+    let priceLines = [];
+
+    function money(n) {
+      if (n == null || isNaN(n)) return "—";
+      return Number(n).toLocaleString(undefined, { maximumFractionDigits: pxDec(n) });
+    }
+    // FX pairs sit around 0.6-160 and need more decimals than crypto: stops, targets and labels follow the price size
+    function pxDec(p) { p = Math.abs(Number(p)); if (!isFinite(p) || p === 0) return 2; return p < 2 ? 5 : p < 20 ? 4 : p < 500 ? 3 : 2; }
+
+    function currentPlayer() {
+      return ($("user") && $("user").value.trim()) || PLAYER || "";
+    }
+    function setPlayer(name) {
+      PLAYER = (name || "").trim();
+      if ($("user")) $("user").value = PLAYER;
+      if (PLAYER) localStorage.setItem("team_arena_player", PLAYER);
+      document.querySelectorAll(".profile-chip").forEach(b => b.classList.toggle("on", b.dataset.name === PLAYER));
+    }
+    async function logEvent(type, payload) {
+      const who = currentPlayer();
+      if (!who) return;
+      try {
+        await fetch("/api/team/event", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({
+            user: who,
+            player: who,
+            session_id: SID,
+            tape: STATE && STATE.tape,
+            symbol: STATE && STATE.symbol,
+            type,
+            ts_unix_ms: Date.now(),
+            payload: payload || {},
+          }),
+        });
+      } catch (e) {}
+    }
+    async function bootStart() {
+      const profs = await api("/api/team/profiles");
+      const box = $("profiles");
+      box.innerHTML = "";
+      (profs.profiles || []).forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "profile-chip" + (p.name === PLAYER || p.slug === PLAYER ? " on" : "");
+        b.dataset.name = p.name;
+        b.textContent = p.name;
+        b.onclick = () => { setPlayer(p.name); bootPractice(); };
+        box.appendChild(b);
+      });
+      if (!PLAYER && (profs.profiles || []).length === 1) setPlayer(profs.profiles[0].name);
+      const pool = (profs.pool && profs.pool.n) ? profs.pool.n : "";
+      $("cache-note").textContent = pool
+        ? `${pool} practice sessions in this app. Your marks stay on this phone unless you export a file.`
+        : (profs.note || "Add your name to begin. Data stays on this phone.");
+      if (currentPlayer()) await bootPractice();
+      else {
+        $("daily-meta").textContent = "Add your name to start. It is only saved on this phone.";
+        $("ds-stats").textContent = "";
+      }
+    }
+    async function bootPractice() {
+      const who = currentPlayer();
+      if (!who) return;
+      const info = await api("/api/team/practice?player=" + encodeURIComponent(who) + "&make=1");
+      const done = info.done || 0, total = info.total || 5;
+      LAST_PRACTICE = info;
+      LAST_EDGE = info.edge || {};
+      $("daily-meta").textContent = `Today: ${done} of ${total} sessions done.`;
+      renderDayPips(info);
+      const pack = $("pack");
+      pack.innerHTML = "";
+      (info.sessions || []).forEach((s, i) => {
+        const row = document.createElement("div");
+        const finished = (info.completed || [])[i];
+        row.className = "pack-row" + (finished ? " done" : (i === done ? " next" : ""));
+        const name = (s.display_symbol && s.display_symbol !== "hidden") ? s.display_symbol : (s.symbol && s.symbol !== "hidden" ? s.symbol : "");
+        const kindLab = s.kind === "10s" ? "closer look (10-second chart)" : "5-min + 1-min charts" + (s.has_fast_tape === false || (s.kind !== "10s") ? "" : "");
+        const noFast = (s.kind !== "10s") ? "" : "";
+        const lab = finished
+          ? `${name} · ${s.regime_label || "done"}`
+          : `${s.weekday || ""} ${s.start_clock_et || ""} · ${s.kind === "10s" ? "closer look (10-second chart)" : "5-min + 1-min charts"}` + (name ? ` · ${name}` : "");
+        row.innerHTML = `<span><b class="pip">${i+1}</b> ${lab}</span><span class="muted">${finished ? "done" : (i === done ? "up next" : "up next")}</span>`;
+        if (!finished) {
+          row.style.cursor = "pointer";
+          row.onclick = () => start(s.id);
+        }
+        pack.appendChild(row);
+      });
+      const st = info.stats || {};
+      $("ds-stats").textContent = st.n
+        ? `${st.n} calls saved on this phone (${st.takes} takes, ${st.skips} sits).`
+        : "No calls yet. Takes and sits both help later — if you choose to export them.";
+      renderEdge(info.edge || {});
+      renderFun(info);
+    }
+
+    $("btn-add-name").onclick = () => { $("name-back").classList.add("on"); $("new-name").focus(); };
+    $("name-cancel").onclick = () => $("name-back").classList.remove("on");
+    $("name-ok").onclick = async () => {
+      const name = ($("new-name").value || "").trim();
+      if (!name) { toast("Type a name first", true); return; }
+      const r = await api("/api/team/profiles", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ name }) });
+      if (r.error) { toast(r.error, true); return; }
+      setPlayer(name);
+      $("name-back").classList.remove("on");
+      await bootStart();
+    };
+    $("btn-start").onclick = () => start($("session").value);
+    $("btn-random").onclick = () => { window.__practiceMode = "daily5"; start(null, null, { mode: "daily5" }); };
+    $("btn-export").onclick = () => {
+      if (!currentPlayer()) { toast("Add your name first", true); return; }
+      $("export-alias").value = currentPlayer();
+      $("export-consent").checked = false;
+      $("export-status").textContent = "";
+      $("export-share").classList.remove("on");
+      window.__exportFile = null;
+      $("consent-back").classList.add("on");
+    };
+    $("export-cancel").onclick = () => { $("consent-back").classList.remove("on"); $("export-share").classList.remove("on"); };
+    $("export-share").onclick = async () => {
+      const file = window.__exportFile;
+      if (!file) return;
+      // called straight from the tap so iOS allows the share sheet
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "Team practice export" });
+          $("export-status").textContent = "Done. Send it to Waltney only if you want to.";
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") { $("export-status").textContent = "Not sent. The file is still ready if you want it."; return; }
+        }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      $("export-status").textContent = "Saved to your downloads (Files app). Nothing was uploaded.";
+    };
+    $("export-ok").onclick = async () => {
+      if (!$("export-consent").checked) { $("export-status").textContent = "Check the box if you want to export."; return; }
+      $("export-status").textContent = "Building the file on this phone…";
+      try {
+        const res = await fetch("/api/team/export", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({
+            player: currentPlayer(),
+            user: currentPlayer(),
+            alias: $("export-alias").value || currentPlayer(),
+            consent: true,
+            consent_ts_unix_ms: Date.now(),
+          }),
+        });
+        if (!res.ok) {
+          let msg = "Export failed";
+          try { const j = await res.json(); msg = j.error || msg; } catch(e) {}
+          $("export-status").textContent = msg;
+          return;
+        }
+        const blob = await res.blob();
+        const fname = res.headers.get("X-Filename") || ((currentPlayer() || "practice") + "-export.zip");
+        window.__exportFile = new File([blob], fname, { type: "application/zip" });
+        try { await TeamLocal.setLastExport(Date.now()); } catch (e) {}
+        $("export-share").classList.add("on");
+        $("export-status").textContent = `File ready (${Math.max(1, Math.round(blob.size / 1024))} KB). Tap “Send or save the file”. Nothing was uploaded.`;
+        renderIOSNote();
+      } catch (e) {
+        $("export-status").textContent = e.message || "Export failed";
+      }
+    };
+
+    async function start(sessionId, mix) {
+      const who = currentPlayer();
+      if (!who) { toast("Add your name first. It stays on this phone.", true); return; }
+      const opts = arguments[2] || window.__startOpts || {};
+      const mode = opts.mode || window.__practiceMode || "daily5";
+      const body = {
+        session_id: sessionId || opts.session_id || null,
+        user: who,
+        player: who,
+        make: mode !== "free",
+        blind: (opts.blind != null) ? !!opts.blind : !!( $("blind") && $("blind").checked ),
+        mode,
+        symbol: opts.symbol,
+        start_choice: opts.start_choice,
+        left_tf: opts.left_tf,
+        right_tf: opts.right_tf,
+      };
+      window.__practiceMode = mode;
+      const r = await api("/api/team/start", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      SID = r.session_id;
+      sessionOpenedAt = Date.now();
+      sideFlips = 0;
+      lastSide = side;
+      lastJumpAt = 0;
+      drawings.length = 0;
+      // a new session starts clean: no stop/target/note left over from the last one
+      try { $("stop").value = ""; $("target").value = ""; if ($("note")) $("note").value = ""; if (typeof clearSLLines === "function") clearSLLines(); } catch (e) {}
+      pendingVoice = null;
+      summaryShown = false;
+      $("start").style.display = "none";
+      $("main").classList.add("on");
+      $("summary-back").classList.remove("on");
+      setupCharts();
+      bindOverlays();
+      stateEpoch += 1;
+      applyState(r.state, stateEpoch);
+      if (window.__teamV2) window.__teamV2.syncView(r.state);
+      renderChips(r.state.chips || []);
+      refreshStats();
+      toast("Session started. Mark takes and skips as you go.");
+    }
+
+    window.start = start;
+    function setupCharts() {
+      // dispose the previous session's charts, or every new session leaks a chart pair + observers
+      (window.__chartObservers || []).forEach(o => { try { o.disconnect(); } catch (e) {} });
+      window.__chartObservers = [];
+      ["m1", "s10"].forEach(k => {
+        const old = charts[k];
+        if (!old) return;
+        // park the old chart off-screen and dispose it a moment later, after its pending paint
+        // frame has run (disposing at once makes the chart library throw "Object is disposed")
+        try {
+          const holder = document.createElement("div");
+          holder.style.cssText = "position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden";
+          document.body.appendChild(holder);
+          if (old.chartElement) holder.appendChild(old.chartElement());
+          setTimeout(() => { try { old.remove(); } catch (e) {} holder.remove(); }, 1500);
+        } catch (e) { try { old.remove(); } catch (e2) {} }
+      });
+      const etFmt = (t, withSec) => {
+        const sec = typeof t === "number" ? t : (t && (t.timestamp || t));
+        if (sec == null) return "";
+        const opts = { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", hour12: false };
+        if (withSec) opts.second = "2-digit";
+        return new Intl.DateTimeFormat("en-US", opts).format(new Date(sec * 1000));
+      };
+      const scaleOpts = (withSec) => ({
+        borderColor: "#2a3544",
+        timeVisible: true,
+        secondsVisible: !!withSec,
+        tickMarkFormatter: (t) => etFmt(t, false),
+      });
+      const opt = {
+        layout: { background: { color: "#0b0f14" }, textColor: "#8b9bb0" },
+        grid: { vertLines: { color: "#1a222d" }, horzLines: { color: "#1a222d" } },
+        rightPriceScale: { borderColor: "#2a3544" },
+        timeScale: scaleOpts(true),
+        localization: { timeFormatter: (t) => etFmt(t, true) },
+        crosshair: { mode: 0 },
+      };
+      function makeChart(el, extra) {
+        const c = LightweightCharts.createChart(el, Object.assign({}, opt, extra || {}, { width: el.clientWidth, height: el.clientHeight }));
+        const ro = new ResizeObserver(() => c.applyOptions({ width: el.clientWidth, height: el.clientHeight }));
+        ro.observe(el); window.__chartObservers.push(ro);
+        return c;
+      }
+      charts.m1 = makeChart($("chart-1m"), { timeScale: Object.assign({}, opt.timeScale, { secondsVisible: false }) });
+      charts.s10 = makeChart($("chart-10s"));
+      const candle = {
+        upColor: "#3dd68c", downColor: "#f0616d",
+        wickUpColor: "#3dd68c", wickDownColor: "#f0616d",
+        borderVisible: false,
+      };
+      series.m1 = charts.m1.addCandlestickSeries(candle);
+      series.s10 = charts.s10.addCandlestickSeries(candle);
+      const mk = (chart, color) => chart.addLineSeries({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+      emaLines.m1 = { 9: mk(charts.m1, "#f5c84c"), 21: mk(charts.m1, "#6ea8ff"), 50: mk(charts.m1, "#c484fc") };
+      emaLines.s10 = { 9: mk(charts.s10, "#f5c84c"), 21: mk(charts.s10, "#6ea8ff"), 50: mk(charts.s10, "#c484fc") };
+    }
+
+    function clearPriceLines() {
+      priceLines.forEach(p => { try { p.series.removePriceLine(p.line); } catch(e){} });
+      priceLines = [];
+    }
+    function addLine(ser, price, color, title) {
+      if (price == null) return;
+      const line = ser.createPriceLine({ price, color, lineWidth: 2, axisLabelVisible: true, title, lineStyle: 2 });
+      priceLines.push({ series: ser, line });
+    }
+
+    let stateEpoch = 0;
+    function applyState(st, epoch) {
+      if (epoch != null && epoch !== stateEpoch) return;
+      STATE = st;
+      window.STATE = st;
+      window.charts = charts;
+      window.series = series;
+      window.drawings = drawings;
+      { const pd = pxDec(st.price);
+        ["m1", "s10"].forEach(k => { const se = series[k]; if (se && se.__pd !== pd) { se.__pd = pd; se.applyOptions({ priceFormat: { type: "price", precision: pd, minMove: Math.pow(10, -pd) } }); } }); }
+      $("clock").textContent = st.clock_et;
+      $("tape-id").textContent = st.tape || "";
+      const w = st.window || {};
+      $("tgt-px").textContent = w.target != null ? money(w.target) : "—";
+      const pill = $("side-pill");
+      const box = $("window-box");
+      box.className = w.side === "above" ? "above" : w.side === "below" ? "below" : "";
+      box.id = "window-box";
+      if (w.side === "above") { pill.textContent = "▲ ABOVE"; pill.className = "green"; }
+      else if (w.side === "below") { pill.textContent = "▼ BELOW"; pill.className = "red"; }
+      else { pill.textContent = w.side === "even" ? "EVEN" : "—"; pill.className = "muted"; }
+      $("countdown").textContent = w.countdown || "0:00";
+      const e1 = st.ema_1m || {}, e10 = st.ema_10s || {};
+      $("vals").innerHTML =
+        `1m RSI <b>${st.rsi_value_1m != null ? st.rsi_value_1m.toFixed(1) : "—"}</b>
+         &nbsp; EMA 9/21/50 <b>${[e1["9"],e1["21"],e1["50"]].map(v => v!=null?v.toFixed(Math.max(1, pxDec(v) - 1)):"—").join(" / ")}</b>
+         &nbsp; 10s RSI <b>${st.rsi_value_10s != null ? st.rsi_value_10s.toFixed(1) : "—"}</b>`;
+      if ($("lab-slow-name")) $("lab-slow-name").textContent = st.slow_label || "5 minute";
+      if ($("lab-fast-name")) $("lab-fast-name").textContent = st.fast_label || "1 minute";
+      $("lab-1m").textContent = money(st.price);
+      $("lab-10s").textContent = money(st.price);
+      const vals10 = (st.fast_label || "10s");
+      $("vals").innerHTML =
+        `${st.slow_label || "1m"} RSI <b>${st.rsi_value_1m != null ? st.rsi_value_1m.toFixed(1) : "—"}</b>
+         &nbsp; EMA 9/21/50 <b>${[e1["9"],e1["21"],e1["50"]].map(v => v!=null?v.toFixed(Math.max(1, pxDec(v) - 1)):"—").join(" / ")}</b>
+         &nbsp; ${st.fast_label || "10s"} RSI <b>${st.rsi_value_10s != null ? st.rsi_value_10s.toFixed(1) : "—"}</b>`;
+
+      const leftBars = st.bars_left || st.bars_1m || [];
+      const rightBars = st.bars_right || st.bars_10s || [];
+      series.m1.setData(leftBars);
+      series.s10.setData(rightBars);
+      const show = {
+        9: $("tg-ema9").checked,
+        21: $("tg-ema21").checked,
+        50: $("tg-ema50").checked,
+      };
+      for (const n of [9,21,50]) {
+        const eL = st.ema_left_series || st.ema_1m_series || {};
+        const eR = st.ema_right_series || st.ema_10s_series || {};
+        emaLines.m1[n].setData(show[n] ? (eL[n] || eL[String(n)] || []) : []);
+        emaLines.s10[n].setData(show[n] ? (eR[n] || eR[String(n)] || []) : []);
+        emaLines.m1[n].applyOptions({ visible: show[n] });
+        emaLines.s10[n].applyOptions({ visible: show[n] });
+      }
+      clearPriceLines();
+      if ($("tg-tgt").checked && w.target != null) {
+        addLine(series.m1, w.target, "#50b4ff", "15m");
+        addLine(series.s10, w.target, "#50b4ff", "15m");
+      }
+      if ($("tg-rsi").checked) {
+        (st.rsi_levels_1m || []).forEach(lv => {
+          const col = (lv.kind || "").includes("res") ? "#f0616d" : "#3dd68c";
+          addLine(series.m1, lv.price, col, lv.tf || lv.tag || "");
+        });
+        (st.rsi_levels_10s || []).forEach(lv => {
+          const col = (lv.kind || "").includes("res") ? "#f0616d" : "#3dd68c";
+          addLine(series.s10, lv.price, col, lv.tf || lv.tag || "");
+        });
+      }
+      const mk = (arr) => (arr || []).map(m => ({
+        time: m.time,
+        position: m.position || (m.kind === "high" || m.kind === "bos_up" ? "aboveBar" : "belowBar"),
+        color: m.color || "#6ea8ff",
+        shape: m.kind === "bos_up" || m.kind === "bos_down" ? "arrowUp" : "circle",
+        text: m.label,
+      }));
+      if ($("tg-struct").checked) {
+        series.m1.setMarkers(mk(st.structure_1m));
+        series.s10.setMarkers(mk(st.structure_10s));
+      } else {
+        series.m1.setMarkers([]);
+        series.s10.setMarkers([]);
+      }
+      // Both panes share the same right edge: the current replay moment (ET clock).
+      const nowT = st.now_time || (st.bars_10s && st.bars_10s.length ? st.bars_10s[st.bars_10s.length-1].time : null);
+      const align = (chart, bars, backSec) => {
+        if (!bars || !bars.length || nowT == null) {
+          chart.timeScale().fitContent();
+          return;
+        }
+        const from = Math.max(bars[0].time, nowT - backSec);
+        try { chart.timeScale().setVisibleRange({ from, to: nowT }); }
+        catch (e) { chart.timeScale().fitContent(); }
+      };
+      const leftTf = st.left_tf || st.slow_seconds || 60;
+      const rightTf = st.right_tf || st.fast_seconds || 10;
+      const slowBack = leftTf >= 900 ? 18 * 60 * 60 : (leftTf >= 300 ? 6 * 60 * 60 : 90 * 60);
+      const fastBack = rightTf <= 10 ? 22 * 60 : (rightTf <= 60 ? 90 * 60 : 6 * 60 * 60);
+      align(charts.m1, leftBars, slowBack);
+      align(charts.s10, rightBars, fastBack);
+      if (window.__teamV2) window.__teamV2.syncView(st);
+      if ($("sym-lab")) $("sym-lab").textContent = (st.display_symbol && st.display_symbol !== "hidden" ? st.display_symbol : (st.symbol || ""));
+      if ($("tape-id") && st.tape) $("tape-id").textContent = st.tape;
+      redrawOverlays();
+      drawSLTP();
+      updateOpenTradeUI(st);
+      if (st.just_closed) {
+        const c = st.just_closed.close || st.just_closed;
+        toast((c.exit === "target" ? "Target hit" : c.exit === "stop" ? "Stop hit" : "Trade closed") + (c.net_bps != null ? ` · ${Number(c.net_bps).toFixed(1)} bps after fees` : ""));
+      }
+      if (st.status && st.status !== "open") {
+        stopPlay(); stopFF();
+        maybeShowSummary(st);
+      }
+    }
+
+    ["tg-rsi","tg-ema9","tg-ema21","tg-ema50","tg-struct","tg-tgt"].forEach(id => {
+      $(id).onchange = () => { if (STATE) applyState(STATE); };
+    });
+
+    const CHIP_LABELS = {
+      "price at low RSI level": "Price looks washed out",
+      "price at high RSI level": "Price looks stretched",
+      "RSI level bounce": "Bounced off a level",
+      "support break + 2 candles confirm": "Broke support, then held",
+      "resistance break + 2 candles confirm": "Broke resistance, then held",
+      "EMA 9/21 cross": "The faster average crossed the slower one",
+      "EMA reclaim": "Price took back the average",
+      "HH/HL structure": "Making higher highs",
+      "LH/LL structure": "Making lower lows",
+      "fakeout wait": "Looked like a break, then failed",
+      "too choppy": "Too messy / choppy",
+      "trend continuation": "Staying with the move",
+      "above target line": "Above the 15-minute line",
+      "below target line": "Below the 15-minute line",
+      "custom": "Something else"
+    };
+    function renderChips(list) {
+      const box = $("chips");
+      box.innerHTML = "";
+      chipsOn.clear();
+      list.forEach(name => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.dataset.chip = name;
+        b.textContent = CHIP_LABELS[name] || name;
+        b.title = name;
+        b.onclick = () => {
+          if (chipsOn.has(name)) { chipsOn.delete(name); b.classList.remove("on"); logEvent("chip_remove", { chip: name }); }
+          else { chipsOn.add(name); b.classList.add("on"); logEvent("chip_add", { chip: name }); }
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function setSide(s) {
+      if (lastSide && lastSide !== s) {
+        sideFlips += 1;
+        logEvent("side_select", { from: lastSide, to: s, side_flips: sideFlips });
+      } else if (lastSide !== s) {
+        logEvent("side_select", { to: s });
+      }
+      lastSide = s;
+      side = s;
+      $("btn-long").classList.toggle("on", s === "long");
+      $("btn-short").classList.toggle("on", s === "short");
+      $("btn-skip").classList.toggle("on", s === "skip");
+      if (s === "skip") {
+        if (!openTrade()) { $("stop").value = ""; $("target").value = ""; }
+      } else if (!openTrade()) {
+        armDefaultStops(s);
+      }
+      updateRR();
+      drawSLTP();
+    }
+    $("btn-long").onclick = () => setSide("long");
+    $("btn-short").onclick = () => setSide("short");
+    $("btn-skip").onclick = () => setSide("skip");
+    setSide("long");
+
+    async function step(n, jump, seconds) {
+      if (!SID) return;
+      const epoch = stateEpoch;
+      const body = { session_id: SID };
+      if (jump) body.jump_window = true;
+      else if (seconds) body.seconds = seconds;
+      else body.n = n || 1;
+      const r = await api("/api/train/step", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(body),
+      });
+      if (epoch !== stateEpoch) return r;
+      applyState(r, epoch);
+      if (r.status !== "open") { stopPlay(); stopFF(); }
+    }
+
+    function speedValue() {
+      const raw = $("speed") ? $("speed").value : "1";
+      if (raw === "bar") return "bar";
+      return Number(raw || 1);
+    }
+    $("speed") && $("speed").addEventListener("change", () => {
+      const sp = speedValue();
+      logEvent("speed_change", { speed: sp });
+      if (window.__teamV2) window.__teamV2.noteSpeed(sp);
+    });
+    function intervalMs() { return 40; }
+    function burstSeconds() {
+      const sp = speedValue();
+      if (sp === "bar") return 0;
+      return Math.max(1, Number(sp) || 1);
+    }
+    function startPlay() {
+      if (PLAY) return;
+      stopFF();
+      PLAY = true;
+      if ($("btn-play")) { $("btn-play").textContent = "Pause"; $("btn-play").title = "Pause"; }
+      logEvent("play", { speed: speedValue(), clock: "realtime" });
+      if (window.__teamV2) window.__teamV2.noteSpeed(speedValue());
+      let last = performance.now();
+      let acc = 0, barAcc = 0;
+      const tick = async () => {
+        if (!PLAY) return;
+        const now = performance.now();
+        const dt = Math.min(0.25, (now - last) / 1000);
+        last = now;
+        const sp = speedValue();
+        if (sp === "bar") {
+          barAcc += dt;
+          if (barAcc >= 1) {
+            const n = Math.floor(barAcc);
+            barAcc -= n;
+            await step(n);
+          }
+        } else {
+          acc += dt * (Number(sp) || 1);
+          if (acc >= 1) {
+            const sec = Math.floor(acc);
+            acc -= sec;
+            await step(0, false, sec);
+          }
+        }
+        if (PLAY) timer = setTimeout(tick, 40);
+      };
+      tick();
+    }
+    function stopPlay() {
+      PLAY = false;
+      if ($("btn-play")) { $("btn-play").textContent = "Play"; $("btn-play").title = "Play / pause (Space)"; }
+      logEvent("pause", {});
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+
+    let FF = false, ffTimer = null;
+    async function startFF() {
+      if (FF) return;
+      stopPlay();
+      FF = true;
+      logEvent("fast_forward", { start: true });
+      $("btn-ff").classList.add("on");
+      const tick = async () => {
+        if (!FF) return;
+        await step(0, false, 60); // ~1 minute of tape per tick while held
+        if (FF) ffTimer = setTimeout(tick, 40);
+      };
+      tick();
+    }
+    function stopFF() {
+      if (FF) logEvent("fast_forward", { stop: true });
+      FF = false;
+      $("btn-ff").classList.remove("on");
+      if (ffTimer) { clearTimeout(ffTimer); ffTimer = null; }
+    }
+
+    $("btn-play").onclick = () => PLAY ? stopPlay() : startPlay();
+    $("btn-step").onclick = () => { stopPlay(); stopFF(); step(1); };
+    $("btn-plus1m").onclick = () => { stopPlay(); stopFF(); lastJumpAt = Date.now(); logEvent("jump", { seconds: 60 }); step(0, false, 60); };
+    $("btn-plus5m").onclick = () => { stopPlay(); stopFF(); lastJumpAt = Date.now(); logEvent("jump", { seconds: 300 }); step(0, false, 300); };
+    $("btn-plus15m").onclick = () => { stopPlay(); stopFF(); lastJumpAt = Date.now(); logEvent("jump", { seconds: 900 }); step(0, false, 900); };
+    $("btn-jump").onclick = () => { stopPlay(); stopFF(); lastJumpAt = Date.now(); logEvent("jump", { window: true }); step(1, true); };
+    const ffBtn = $("btn-ff");
+    ffBtn.addEventListener("mousedown", ev => { ev.preventDefault(); startFF(); });
+    ffBtn.addEventListener("touchstart", ev => { ev.preventDefault(); startFF(); }, { passive: false });
+    ["mouseup","mouseleave","touchend","touchcancel"].forEach(ev => window.addEventListener(ev, () => { if (FF) stopFF(); }));
+
+    $("btn-save").onclick = () => beginSave();
+    async function beginSave() {
+      if (!SID) return;
+      sndClick();
+      if (side === "skip") return commitSave(null);
+      if (pendingConfidence) return commitSave(pendingConfidence);
+      // After placing a take, ask for confidence if they have not already picked 1–3 on the panel.
+      openConfidence().then(c => commitSave(c));
+    }
+    async function commitSave(confidence) {
+      if (!SID) return;
+      if (confidence != null) logEvent("confidence_set", { confidence });
+      if (noteRecorder && noteRecorder.state === "recording") await stopNote(true);
+      const stop = $("stop").value ? Number($("stop").value) : null;
+      const target = $("target").value ? Number($("target").value) : null;
+      const r = await api("/api/train/mark", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          session_id: SID,
+          user: currentPlayer(),
+          player: currentPlayer(),
+          decision: side,
+          reasons: Array.from(chipsOn),
+          note: $("note").value,
+          stop, target,
+          confidence,
+          drawings: drawings.map(d => ({...d})),
+          sl_adjustments: slHistory.slice(),
+          sl_tp_adjustments: slHistory.slice(),
+          audio_id: pendingVoice && pendingVoice.id,
+          transcript: pendingVoice && pendingVoice.transcript,
+          time_to_decision_ms: sessionOpenedAt ? (Date.now() - sessionOpenedAt) : null,
+          time_spent_ms: sessionOpenedAt ? (Date.now() - sessionOpenedAt) : null,
+          replay_speed: speedValue(),
+          side_flips: sideFlips,
+          hesitated: sideFlips >= 2 || (sessionOpenedAt && (Date.now() - sessionOpenedAt) > 20000 && side === "skip"),
+          chased: !!(lastJumpAt && (Date.now() - lastJumpAt) < 2500 && side !== "skip"),
+          skipped: side === "skip",
+          ...(window.__teamV2 ? window.__teamV2.markExtra() : {}),
+        }),
+      });
+      pendingVoice = null;
+      slHistory = [];
+      $("flash").textContent = r.ok
+        ? `Saved ${side}` + (confidence ? ` · confidence ${confidence}` : "") + `. Outcome is stored quietly for later study.`
+        : (r.error || "Not saved");
+      toast(r.ok ? `Saved ${side}` : (r.error || "Not saved"), !r.ok);
+      $("note").value = "";
+      chipsOn.clear();
+      document.querySelectorAll(".chip.on").forEach(el => el.classList.remove("on"));
+      if (r.state) applyState(r.state);
+      refreshStats();
+    }
+
+    async function refreshStats() {
+      try {
+        const user = currentPlayer();
+        if (!user) return;
+        const s = await api("/api/train/stats?user=" + encodeURIComponent(user));
+        const st = s.stats || s;
+        $("stats-mini").textContent = st.n
+          ? `${st.n} marks · ${st.takes} takes · ${st.skips} skips` + (st.resolved && st.win_rate != null ? ` · window ${ (st.win_rate*100).toFixed(0)}%` : "")
+          : "No marks yet";
+      } catch(e) {}
+    }
+
+    window.addEventListener("keydown", ev => {
+      if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA" || ev.target.tagName === "SELECT")) return;
+      if (confidenceOpen) {
+        if (ev.key === "1" || ev.key === "2" || ev.key === "3") {
+          ev.preventDefault();
+          resolveConfidence(Number(ev.key));
+        }
+        if (ev.key === "Escape") resolveConfidence(null);
+        return; // do not treat 1/5 as jumps while the popup is open
+      }
+      if (ev.key === "?" || (ev.shiftKey && ev.key === "/")) { ev.preventDefault(); openKeys(); return; }
+      if (ev.code === "Space") { ev.preventDefault(); PLAY ? stopPlay() : startPlay(); return; }
+      if (ev.code === "ArrowRight") {
+        ev.preventDefault();
+        if (ev.shiftKey) { if (!ev.repeat) startFF(); }
+        else { stopPlay(); stopFF(); step(1); }
+        return;
+      }
+      if ((ev.key === "f" || ev.key === "F") && !ev.repeat) { ev.preventDefault(); startFF(); return; }
+      if (ev.key === "1") { stopPlay(); stopFF(); step(0, false, 60); return; }
+      if (ev.key === "5") { stopPlay(); stopFF(); step(0, false, 300); return; }
+      if (ev.key === "m" || ev.key === "M") { stopPlay(); stopFF(); step(0, false, 60); return; }
+      if (ev.key === "v" || ev.key === "V") { ev.preventDefault(); toggleNote(); return; }
+      if (ev.key === "j" || ev.key === "J") { stopPlay(); stopFF(); step(1, true); return; }
+      if (ev.key === "e" || ev.key === "E") { ev.preventDefault(); exitTrade("manual"); return; }
+      if (ev.key === "l" || ev.key === "L") setSide("long");
+      if (ev.key === "s" || ev.key === "S") setSide("short");
+      if (ev.key === "k" || ev.key === "K") setSide("skip");
+      if (ev.key === "Enter" && ev.ctrlKey) beginSave();
+      if (ev.key === "Escape") setDrawTool("select");
+    });
+    window.addEventListener("keyup", ev => {
+      if (ev.key === "f" || ev.key === "F" || ev.code === "ArrowRight") stopFF();
+    });
+
+
+    // -------- toasts, onboarding, edge, drawings, SL/TP, voice, confidence --------
+    const drawings = [];
+    let drawTool = "select";
+    let draft = null;
+    let slHistory = [];
+    let pendingVoice = null;
+    let noteRecorder = null, noteChunks = [];
+    let narrRecorder = null, narrChunks = [], narrCues = [], narrating = false;
+    let mediaStream = null;
+    let confidenceOpen = false, confidenceResolver = null;
+    let summaryShown = false;
+    let slDrag = null; // {kind, pane}
+    let adjustTimer = null;
+
+    function toast(msg, err) {
+      const box = $("toasts");
+      if (!box) return;
+      const el = document.createElement("div");
+      el.className = "toast" + (err ? " err" : "");
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4200);
+    }
+
+    function openKeys() { $("keys-back").classList.add("on"); }
+    function closeKeys() { $("keys-back").classList.remove("on"); }
+    $("btn-keys") && ($("btn-keys").onclick = openKeys);
+    $("btn-keys-live") && ($("btn-keys-live").onclick = openKeys);
+    $("keys-close") && ($("keys-close").onclick = closeKeys);
+    $("keys-back") && $("keys-back").addEventListener("click", ev => { if (ev.target === $("keys-back")) closeKeys(); });
+
+    let onboardStep = 0;
+    function showOnboard(force) {
+      if (!force && localStorage.getItem("team_practice_onboarded_v1")) return;
+      onboardStep = 0;
+      syncOnboard();
+      $("onboard").classList.add("on");
+    }
+    function syncOnboard() {
+      $("onboard").querySelectorAll(".step").forEach(el => el.classList.toggle("on", Number(el.dataset.step) === onboardStep));
+      $("onboard-next").textContent = onboardStep >= 2 ? "Get started" : "Next";
+      const dots = $("onboard-dots");
+      if (dots) dots.querySelectorAll("i").forEach((el, i) => el.classList.toggle("on", i === onboardStep));
+    }
+    function closeOnboard() {
+      localStorage.setItem("team_practice_onboarded_v1", "1");
+      $("onboard").classList.remove("on");
+    }
+    $("btn-help") && ($("btn-help").onclick = () => showOnboard(true));
+    $("onboard-skip") && ($("onboard-skip").onclick = closeOnboard);
+    $("onboard-next") && ($("onboard-next").onclick = () => {
+      if (onboardStep >= 2) closeOnboard();
+      else { onboardStep += 1; syncOnboard(); }
+    });
+
+    function fmtPct(v) { return v == null || isNaN(v) ? "—" : (v * 100).toFixed(1) + "%"; }
+    function fmtNum(v, d) { return v == null || isNaN(v) ? "—" : Number(v).toFixed(d == null ? 1 : d); }
+    function verdictClass(v) {
+      if (v === "edge looks real") return "real";
+      if (v === "possible edge") return "possible";
+      if (v === "no edge yet") return "none";
+      return "not";
+    }
+    function edgeTable(title, rows) {
+      if (!rows || !rows.length) return "";
+      let h = `<h3 style="margin:12px 0 4px;font-size:13px">${title}</h3><table><tr><th>Group</th><th>N</th><th>Win</th><th>bps</th><th>$</th></tr>`;
+      rows.forEach(r => {
+        h += `<tr><td>${r.name}</td><td>${r.n}</td><td>${fmtPct(r.win_rate)}</td><td>${fmtNum(r.avg_net_bps,1)}</td><td>${fmtNum(r.avg_usd,2)}</td></tr>`;
+      });
+      return h + "</table>";
+    }
+    function renderEdge(edge) {
+      LAST_EDGE = edge || {};
+      renderBeatBox(edge);
+
+      const el = $("edge-summary");
+      if (!el) return;
+      const beat = renderBeatBox(edge);
+      const v = edge.verdict || "not enough data yet";
+      const wr = (edge.window && edge.window.win_rate) != null ? edge.window.win_rate : edge.window_win_rate;
+      const st = edge.stop_target || {};
+      const rnd = edge.vs_random_bps || {};
+      const sk = edge.skips || {};
+      el.innerHTML = `
+        <div class="beat-box" style="margin-bottom:10px"><div>${beat.line}</div><div class="muted" style="font-weight:500;margin-top:4px">${beat.extra}</div></div>
+        <span class="verdict ${verdictClass(v)}" title="The tracker's technical verdict">${v}</span>
+        <p class="muted">${edge.verdict_detail || "Mark takes and skips. After 50 takes I'll say whether the edge looks real versus random entries on the same sessions."}</p>
+        <div class="edge-grid">
+          <div class="edge-stat"><div class="k">Marks</div><div class="v">${edge.n_marks||0}</div></div>
+          <div class="edge-stat"><div class="k">Takes / skips</div><div class="v">${edge.n_takes||0} / ${edge.n_skips||0}</div></div>
+          <div class="edge-stat"><div class="k">Win vs 15m line</div><div class="v">${fmtPct(wr)}</div></div>
+          <div class="edge-stat"><div class="k">Win vs stop/target</div><div class="v">${fmtPct(st.win_rate)}</div></div>
+          <div class="edge-stat"><div class="k">Avg after fees</div><div class="v">${fmtNum(edge.avg_net_bps,1)} bps</div></div>
+          <div class="edge-stat"><div class="k">Avg $ / take</div><div class="v">${fmtNum(edge.avg_usd,2)}</div></div>
+          <div class="edge-stat"><div class="k">Avg R</div><div class="v">${fmtNum(edge.avg_r,2)}</div></div>
+          <div class="edge-stat"><div class="k">Vs random</div><div class="v">${rnd.mean==null?"—":(rnd.mean>=0?"+":"")+fmtNum(rnd.mean,1)+" bps"}</div></div>
+        </div>
+        <p class="hint">${edge.fee_note || "Coinbase Intro-like fees, $1,000 notional per take."} Polymarket-style even-money 15m EV: $${fmtNum((edge.polymarket||{}).ev_per_100,2)} per $100.</p>
+        <div id="edge-detail">
+          ${edgeTable("By reason", edge.by_reason)}
+          ${edge.by_regime && edge.by_regime.length ? edgeTable("By market type (only after you've finished a session)", edge.by_regime) : ""}
+          ${edgeTable("By time of day (ET)", edge.by_time)}
+          ${edgeTable("Long vs short", edge.by_side)}
+          ${sk.n ? `<h3 style="margin:12px 0 4px;font-size:13px">Skips quality</h3>
+            <p class="muted">If you had followed the side price already had vs the line, skipped moments would have won ${fmtPct(sk.follow_through_would_win)}. Good skips (flat/tiny finish): ${fmtPct(sk.good_skip_pct)}. Missed ≥0.15% moves: ${fmtPct(sk.missed_move_pct)}.</p>` : ""}
+        </div>`;
+    }
+
+    function openTrade() { return STATE && STATE.open_trade; }
+    function armDefaultStops(s) {
+      const px = STATE && STATE.price;
+      if (!px) return;
+      const stopPct = 0.0025, tgtPct = 0.005;
+      if (s === "long") {
+        $("stop").value = (px * (1 - stopPct)).toFixed(pxDec(px));
+        $("target").value = (px * (1 + tgtPct)).toFixed(pxDec(px));
+      } else if (s === "short") {
+        $("stop").value = (px * (1 + stopPct)).toFixed(pxDec(px));
+        $("target").value = (px * (1 - tgtPct)).toFixed(pxDec(px));
+      }
+    }
+    function updateRR() {
+      const px = (openTrade() && openTrade().entry) || (STATE && STATE.price);
+      const stop = Number($("stop").value);
+      const tgt = Number($("target").value);
+      const el = $("rr-val");
+      if (!el) return;
+      if (!px || !stop || !tgt || Math.abs(px - stop) < 1e-9) { el.textContent = "—"; return; }
+      const rr = Math.abs(tgt - px) / Math.abs(px - stop);
+      el.textContent = rr.toFixed(2) + "R";
+      const lab = $("sl-tp-lab");
+      if (lab) lab.textContent = `SL ${money(stop)}  TP ${money(tgt)}`;
+    }
+    ["stop","target"].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("input", () => { updateRR(); drawSLTP(); scheduleAdjust(); });
+    });
+    function updateOpenTradeUI(st) {
+      const t = st && st.open_trade;
+      const box = $("open-box");
+      if (!box) return;
+      box.classList.toggle("on", !!t);
+      if (t) {
+        $("open-side").textContent = t.decision;
+        $("open-entry").textContent = money(t.entry);
+        if (t.stop != null) $("stop").value = t.stop;
+        if (t.target != null) $("target").value = t.target;
+        if (t.rr != null) $("rr-val").textContent = Number(t.rr).toFixed(2) + "R";
+      }
+      updateRR();
+    }
+    function scheduleAdjust() {
+      if (!SID || !openTrade()) return;
+      clearTimeout(adjustTimer);
+      adjustTimer = setTimeout(pushAdjust, 280);
+    }
+    async function pushAdjust() {
+      if (!SID || !openTrade()) return;
+      const stop = $("stop").value ? Number($("stop").value) : null;
+      const target = $("target").value ? Number($("target").value) : null;
+      slHistory.push({ clock_et: STATE && STATE.clock_et, stop, target, price: STATE && STATE.price });
+      try {
+        const r = await api("/api/train/adjust", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ session_id: SID, stop, target }),
+        });
+        if (r.state) { STATE = r.state; updateOpenTradeUI(r.state); }
+      } catch (e) { toast(e.message || "Adjust failed", true); }
+    }
+    async function exitTrade(reason) {
+      if (!SID || !openTrade()) { toast("No open trade to exit"); return; }
+      try {
+        const r = await api("/api/train/exit", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ session_id: SID, reason: reason || "manual", price: STATE && STATE.price }),
+        });
+        toast(reason === "target" ? "Take-profit marked" : "Exit marked");
+        if (r.state) applyState(r.state);
+        refreshStats();
+      } catch (e) { toast(e.message || "Exit failed", true); }
+    }
+    $("btn-tp") && ($("btn-tp").onclick = () => exitTrade("target"));
+    $("btn-exit") && ($("btn-exit").onclick = () => exitTrade("manual"));
+
+    function openConfidence() {
+      confidenceOpen = true;
+      $("conf-back").classList.add("on");
+      return new Promise(res => { confidenceResolver = res; });
+    }
+    function resolveConfidence(v) {
+      $("conf-back").classList.remove("on");
+      confidenceOpen = false;
+      const r = confidenceResolver;
+      confidenceResolver = null;
+      if (r) r(v);
+    }
+    $("conf-back") && $("conf-back").querySelectorAll("button[data-c]").forEach(b => {
+      b.onclick = () => resolveConfidence(Number(b.dataset.c));
+    });
+    $("conf-skip") && ($("conf-skip").onclick = () => resolveConfidence(null));
+
+
+    $("btn-tools") && ($("btn-tools").onclick = () => {
+      const d = $("tools-drawer");
+      if (!d) return;
+      d.classList.toggle("open");
+      $("btn-tools").classList.toggle("on", d.classList.contains("open"));
+    });
+    $("btn-mute") && ($("btn-mute").onclick = () => {
+      soundOn = !soundOn;
+      localStorage.setItem("team_sound_on", soundOn ? "1" : "0");
+      $("btn-mute").textContent = soundOn ? "Sound on" : "Sound off";
+      $("btn-mute").classList.toggle("on", soundOn);
+      sndClick();
+    });
+    $("btn-fib") && ($("btn-fib").onclick = () => { setDrawTool("fib"); $("btn-fib").classList.add("on"); sndClick(); });
+    document.querySelectorAll("#struct-bar button.struct").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("#struct-bar button.struct").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        setDrawTool("structure");
+        window._structTag = b.dataset.tag;
+        window._structLabel = b.textContent.trim();
+        toast("Tap the chart to tag a " + b.textContent.trim().toLowerCase());
+      };
+    });
+    $("conf-inline") && $("conf-inline").querySelectorAll("button[data-c]").forEach(b => {
+      b.onclick = () => {
+        pendingConfidence = Number(b.dataset.c);
+        $("conf-inline").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        logEvent("confidence_set", { confidence: pendingConfidence, source: "panel" });
+      };
+    });
+
+    async function endSession() {
+      if (!SID) return;
+      if (narrating) await stopNarration();
+      try {
+        const r = await api("/api/train/end", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ session_id: SID }),
+        });
+        if (r.state) applyState(r.state);
+        maybeShowSummary(r.state || {}, r.summary, r.practice);
+      } catch (e) { toast(e.message || "Could not end session", true); }
+    }
+    $("btn-end") && ($("btn-end").onclick = endSession);
+    function maybeShowSummary(st, summary, practice) {
+      if (summaryShown) return;
+      if (!st || st.status === "open") return;
+      summaryShown = true;
+      const s = summary || {};
+      const typ = st.regime_label || s.regime_label || "unlabeled type";
+      const hours = st.hours_label || s.hours_label || "";
+      const hoursBit = hours && hours.toLowerCase() !== String(typ).toLowerCase() ? " (" + hours + ")" : "";
+      const sym = st.display_symbol || st.symbol || "";
+      const pr = practice || LAST_PRACTICE || {};
+      const right = pr.called_right != null ? pr.called_right : 0;
+      const of = pr.pack_total || pr.called_of || pr.total || 5;
+      if ($("reveal-score")) $("reveal-score").textContent = `You called ${right} of ${of} right`;
+      if ($("summary-title")) $("summary-title").textContent = right >= 3 ? "Nice work." : "Session in the books.";
+      $("summary-body").innerHTML = `This was a <b>${typ}</b>${hoursBit} chart on <b>${sym}</b>. We hid the type while you practiced so it couldn't steer you.`;
+      renderBeatBox(pr.edge || LAST_EDGE);
+      $("summary-back").classList.add("on");
+      burstConfetti();
+      sndCelebrate();
+      awardForSession(pr);
+    }
+    $("summary-home") && ($("summary-home").onclick = () => { location.href = location.pathname; });
+    $("summary-next") && ($("summary-next").onclick = () => { summaryShown = false; $("summary-back").classList.remove("on"); start(null); });
+
+    // Drawings
+    function setDrawTool(t) {
+      drawTool = t;
+      const hadDraft = !!draft;
+      draft = null;
+      if (hadDraft) { try { redrawOverlays(); } catch (e) {} }  // clear a half-drawn preview
+      document.querySelectorAll("#draw-tools .tool, #toolbox .tool, #ph-tb .tool").forEach(b => {
+        if (b.dataset.tool !== "magnet") b.classList.toggle("on", b.dataset.tool === t);
+      });
+      if ($("btn-fib")) $("btn-fib").classList.toggle("on", t === "fib");
+      logEvent("tool_select", { tool: t });
+      ["overlay-1m","overlay-10s"].forEach(id => {
+        const c = $(id);
+        if (c) { c.classList.toggle("active", t !== "select"); if (c.parentElement) c.parentElement.classList.toggle("drawing", t !== "select"); }
+      });
+      $("draw-hint").textContent = t === "select" ? "Drag stop (red) and target (green) after a take. Drawings save with each mark." : "Tap to place. A second tap (or drag and lift) finishes a trend, zone, or fib.";
+    }
+    document.querySelectorAll("#draw-tools .tool").forEach(b => b.onclick = () => setDrawTool(b.dataset.tool));
+    $("btn-undraw") && ($("btn-undraw").onclick = () => { drawings.pop(); redrawOverlays(); });
+    $("btn-cleardraw") && ($("btn-cleardraw").onclick = () => { drawings.length = 0; redrawOverlays(); logEvent("drawing_clear", {}); toast("Drawings cleared"); });
+
+    function paneOf(canvas) { return canvas.id === "overlay-1m" ? "m1" : "s10"; }
+    function chartOf(pane) { return pane === "m1" ? charts.m1 : charts.s10; }
+    function seriesOf(pane) { return pane === "m1" ? series.m1 : series.s10; }
+    function xyToTP(pane, x, y) {
+      const ch = chartOf(pane), ser = seriesOf(pane);
+      if (!ch || !ser) return null;
+      const t = ch.timeScale().coordinateToTime(x);
+      const p = ser.coordinateToPrice(y);
+      if (t == null || p == null) return null;
+      let tp = { t, p };
+      if (window.__teamV2 && window.__teamV2.magnetSnap) tp = window.__teamV2.magnetSnap(pane, t, p) || tp;
+      return tp;
+    }
+    function timeToX(pane, t) {
+      const ch = chartOf(pane);
+      if (!ch) return null;
+      let x = ch.timeScale().timeToCoordinate(t);
+      if (x != null) return x;
+      // If the timestamp is outside this pane's visible window, extend the
+      // scale so a trend or Fib still draws on the other chart (same time axis).
+      const vr = ch.timeScale().getVisibleRange();
+      if (!vr || vr.to == vr.from) return null;
+      const x0 = ch.timeScale().timeToCoordinate(vr.from);
+      const x1 = ch.timeScale().timeToCoordinate(vr.to);
+      if (x0 == null || x1 == null) return null;
+      return x0 + (t - vr.from) / (vr.to - vr.from) * (x1 - x0);
+    }
+    function tpToXY(pane, t, p) {
+      const ch = chartOf(pane), ser = seriesOf(pane);
+      if (!ch || !ser) return null;
+      const x = timeToX(pane, t);
+      const y = ser.priceToCoordinate(p);
+      if (x == null || y == null) return null;
+      return { x, y };
+    }
+    function resizeOverlay(canvas) {
+      const wrap = canvas.parentElement;
+      const r = wrap.getBoundingClientRect();
+      const lab = 22;
+      const w = Math.max(1, Math.floor(r.width)), h = Math.max(1, Math.floor(r.height - lab));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    }
+    function strokeH(ctx, y, color, dash, label, w) {
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      if (label) {
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.font = "11px sans-serif";
+        ctx.fillText(label, 6, y - 4);
+      }
+      ctx.restore();
+    }
+    function redrawOverlays() {
+      ["overlay-1m","overlay-10s"].forEach(id => {
+        const canvas = $(id);
+        if (!canvas) return;
+        resizeOverlay(canvas);
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const pane = paneOf(canvas);
+        const vis = (d) => d && (d.pane === pane || (!d.chart_only && d.mirror !== false));
+        const items = drawings.filter(vis);
+        if (vis(draft)) items.push(draft);
+        items.forEach(d => drawOne(ctx, pane, d, canvas.width, canvas.height));
+        // SL / TP preview (also drawn as price lines; overlay labels help while dragging)
+      });
+    }
+    function drawOne(ctx, pane, d, w, h) {
+      const pts = (d.points || []).map(pt => tpToXY(pane, pt.t, pt.p)).filter(Boolean);
+      ctx.save();
+      ctx.strokeStyle = d.color || "#6ea8ff";
+      ctx.fillStyle = d.color || "rgba(110,168,255,.18)";
+      ctx.lineWidth = 1.6;
+      if (window.__teamV2 && window.__teamV2.drawExtra(ctx, pane, d, w, h, pts)) { ctx.restore(); return; }
+      if (d.type === "hline" && d.points && d.points[0]) {
+        const y = seriesOf(pane) && seriesOf(pane).priceToCoordinate(d.points[0].p);
+        if (y != null) strokeH(ctx, y, d.color || "#c484fc", [5,4], d.text || "", w);
+      } else if (d.type === "trend" && pts.length >= 2) {
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke();
+      } else if (d.type === "rect" && pts.length >= 2) {
+        const x = Math.min(pts[0].x, pts[1].x), y = Math.min(pts[0].y, pts[1].y);
+        const rw = Math.abs(pts[1].x - pts[0].x), rh = Math.abs(pts[1].y - pts[0].y);
+        ctx.globalAlpha = 0.18; ctx.fillRect(x, y, rw, rh); ctx.globalAlpha = 1;
+        ctx.strokeRect(x, y, rw, rh);
+      } else if (d.type === "fib" && d.points && d.points.length >= 2) {
+        const a = d.points[0].p, b = d.points[1].p;
+        const levels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+        const x0 = pts[0] ? pts[0].x : 40, x1 = pts[1] ? pts[1].x : w - 40;
+        const left = Math.min(x0, x1), right = Math.max(x0, x1);
+        levels.forEach(lv => {
+          const p = a + (b - a) * lv;
+          const y = seriesOf(pane) && seriesOf(pane).priceToCoordinate(p);
+          if (y == null) return;
+          strokeH(ctx, y, "rgba(245,200,76,.9)", [4,3], lv.toFixed(3), w);
+          ctx.strokeStyle = "rgba(245,200,76,.5)";
+          ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+        });
+      } else if (d.type === "text" && pts[0]) {
+        ctx.fillStyle = d.color || "#e8eef6";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(d.text || "", pts[0].x + 4, pts[0].y - 4);
+      } else if (d.type === "structure" && pts[0]) {
+        const y = pts[0].y, x = pts[0].x;
+        ctx.strokeStyle = "#ffc857";
+        ctx.fillStyle = "#ffc857";
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10, y - 6); ctx.lineTo(x + 10, y + 6); ctx.closePath(); ctx.fill();
+        ctx.font = "12px sans-serif";
+        ctx.fillText(d.text || d.tag || "structure", x + 14, y + 4);
+      }
+      ctx.restore();
+    }
+    function eventXY(canvas, ev) {
+      const r = canvas.getBoundingClientRect();
+      return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+    }
+
+    function hitDrawing(pane, x, y, rad) {
+      rad = rad || 9;
+      for (let i = drawings.length - 1; i >= 0; i--) {
+        const d = drawings[i];
+        if (d.chart_only && d.pane !== pane) continue;
+        if (d.mirror === false && d.pane !== pane && d.chart_only) continue;
+        const pts = d.points || [];
+        for (let j = 0; j < pts.length; j++) {
+          const xy = tpToXY(pane, pts[j].t, pts[j].p);
+          if (xy && Math.hypot(xy.x - x, xy.y - y) <= rad) return { d, idx: j };
+        }
+        if (d.type === "hline" && pts[0] && seriesOf(pane)) {
+          const yy = seriesOf(pane).priceToCoordinate(pts[0].p);
+          if (yy != null && Math.abs(yy - y) <= Math.max(6, rad * 0.65)) return { d, idx: 0 };
+        }
+      }
+      return null;
+    }
+    function hitSLTP(pane, y, rad) {
+      rad = rad || 7;
+      const stop = $("stop").value ? Number($("stop").value) : null;
+      const tgt = $("target").value ? Number($("target").value) : null;
+      const ser = seriesOf(pane);
+      if (!ser) return null;
+      const near = (price, kind) => {
+        if (price == null) return null;
+        const yy = ser.priceToCoordinate(price);
+        if (yy == null) return null;
+        return Math.abs(yy - y) <= rad ? kind : null;
+      };
+      return near(stop, "stop") || near(tgt, "target");
+    }
+    function bindOverlays() {
+      // One handler per chart for mouse AND touch (pointer events).
+      // Select mode: a finger on a stop/target line or a drawing dot drags it; anywhere else the
+      // chart gets the touch (drag to pan, pinch to zoom). Draw modes: the touch belongs to the drawing.
+      ["overlay-1m","overlay-10s"].forEach(id => {
+        const canvas = $(id);
+        if (!canvas || canvas._bound) return;
+        canvas._bound = true;
+        const wrap = canvas.parentElement;
+        let down = null;
+        const take = ev => { ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); };
+        const COARSE = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        const coarse = ev => (ev.pointerType ? ev.pointerType !== "mouse" : false) || COARSE;
+        function addDrawing(rec, pane) {
+          drawings.push(rec);
+          logEvent("drawing_add", Object.assign({ type: rec.type, source_chart: pane, chart_only: !!rec.chart_only }, rec.tag ? { tag: rec.tag } : {}));
+          redrawOverlays();
+        }
+        function finishDraft(pane, tp) {
+          if (!draft) return;
+          if (tp) draft.points[1] = tp;
+          draft.source_chart = draft.pane;
+          draft.chart_only = isChartOnly();
+          draft.mirror = !draft.chart_only;
+          const d = draft; draft = null;
+          addDrawing(d, pane);
+        }
+        wrap.addEventListener("pointerdown", ev => {
+          if (ev.isPrimary === false) { down = null; return; }   // 2nd finger: pinch belongs to the chart
+          const pane = paneOf(canvas);
+          const { x, y } = eventXY(canvas, ev);
+          if (drawTool === "select") {
+            const sl = hitSLTP(pane, y, coarse(ev) ? 18 : 7);
+            if (sl) { slDrag = { kind: sl, pane }; down = { pid: ev.pointerId, x, y }; take(ev); return; }
+            const dh = hitDrawing(pane, x, y, coarse(ev) ? 24 : 9);
+            if (dh) { slDrag = { kind: "drawing", pane, drawing: dh.d, idx: dh.idx }; down = { pid: ev.pointerId, x, y }; take(ev); return; }
+            return;
+          }
+          take(ev);
+          const tp = xyToTP(pane, x, y);
+          if (!tp) return;
+          down = { pid: ev.pointerId, x, y, pane };
+          if (drawTool === "structure") {
+            const tag = window._structTag || "break";
+            const label = window._structLabel || "Break";
+            addDrawing({ id: Date.now(), type: "structure", tag, text: label, pane, points: [tp], source_chart: pane, chart_only: isChartOnly(), mirror: !isChartOnly() }, pane);
+            down = null; return;
+          }
+          if (drawTool === "hline") {
+            addDrawing({ id: Date.now(), type: "hline", pane, points: [tp], source_chart: pane, chart_only: isChartOnly(), mirror: !isChartOnly() }, pane);
+            down = null; return;
+          }
+          if (drawTool === "text") {
+            down = null;
+            setTimeout(() => {
+              const label = prompt("Label text");
+              if (label) addDrawing({ id: Date.now(), type: "text", pane, points: [tp], text: label, source_chart: pane, chart_only: isChartOnly(), mirror: !isChartOnly() }, pane);
+            }, 0);
+            return;
+          }
+          if (!draft || draft.pane !== pane) {
+            draft = { id: Date.now(), type: drawTool, pane, points: [tp, tp], chart_only: isChartOnly(), mirror: !isChartOnly() };
+            down.startedDraft = true;
+            redrawOverlays();
+            return;
+          }
+          finishDraft(pane, tp);   // second tap
+          down = null;
+        }, { capture: true });
+        wrap.addEventListener("pointermove", ev => {
+          if (!slDrag && !draft) return;
+          if (down && ev.pointerId !== down.pid) return;
+          const pane = slDrag ? slDrag.pane : draft.pane;
+          if (pane !== paneOf(canvas)) return;
+          const { x, y } = eventXY(canvas, ev);
+          if (down && Math.hypot(x - down.x, y - down.y) > 12) down.moved = true;
+          if (slDrag) take(ev);
+          if (slDrag && slDrag.kind === "drawing") {
+            let tp = xyToTP(pane, x, y);
+            if (!tp && slDrag.drawing) {
+              const ser = seriesOf(pane), cur = (slDrag.drawing.points || [])[slDrag.idx];
+              const pp = ser && ser.coordinateToPrice(y);
+              if (cur && pp != null) tp = { t: cur.t, p: pp };
+            }
+            if (tp && slDrag.drawing) {
+              const d = slDrag.drawing; const pts = d.points || [];
+              if (d.type === "hline" && pts[0]) { pts[0] = { t: pts[0].t, p: tp.p }; redrawOverlays(); }
+              else if (pts[slDrag.idx]) { pts[slDrag.idx] = tp; d.points = pts; redrawOverlays(); }
+            }
+            return;
+          }
+          if (slDrag) {
+            const ser = seriesOf(pane);
+            const price = ser && ser.coordinateToPrice(y);
+            if (price != null) { $(slDrag.kind === "stop" ? "stop" : "target").value = Number(price).toFixed(pxDec(price)); updateRR(); drawSLTP(); }
+            return;
+          }
+          if (draft && (down || !coarse(ev))) {
+            const tp = xyToTP(pane, x, y);
+            if (tp) { draft.points[1] = tp; redrawOverlays(); }
+          }
+        }, { capture: true });
+        const up = ev => {
+          if (down && ev && ev.pointerId !== undefined && ev.pointerId !== down.pid) return;
+          if (slDrag) { const k = slDrag.kind; slDrag = null; if (k !== "drawing") scheduleAdjust(); }
+          else if (draft && down && down.startedDraft && down.moved && draft.pane === paneOf(canvas)) finishDraft(draft.pane, null);  // drag and lift
+          down = null;
+        };
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", up);
+        // the chart library listens to touch/mouse too: keep a touch we took away from it
+        ["touchstart", "touchmove", "mousedown"].forEach(type => wrap.addEventListener(type, ev => {
+          if (slDrag || drawTool !== "select") { ev.stopPropagation(); if (ev.cancelable && type !== "mousedown") ev.preventDefault(); }
+        }, { capture: true, passive: false }));
+      });
+      setDrawTool("select");
+    }
+
+    function clearSLLines() {
+      slLines.forEach(p => { try { p.series.removePriceLine(p.line); } catch(e){} });
+      slLines = [];
+    }
+    function addSL(ser, price, color, title) {
+      if (price == null || !ser) return;
+      const line = ser.createPriceLine({ price, color, lineWidth: 2, axisLabelVisible: true, title, lineStyle: 0 });
+      slLines.push({ series: ser, line });
+    }
+    function drawSLTP() {
+      clearSLLines();
+      if (!series.m1 || !series.s10) return;
+      const stop = $("stop").value ? Number($("stop").value) : null;
+      const tgt = $("target").value ? Number($("target").value) : null;
+      if (stop == null && tgt == null) return;
+      addSL(series.m1, stop, "#f0616d", "SL");
+      addSL(series.s10, stop, "#f0616d", "SL");
+      addSL(series.m1, tgt, "#3dd68c", "TP");
+      addSL(series.s10, tgt, "#3dd68c", "TP");
+      const entry = openTrade() && openTrade().entry;
+      if (entry) {
+        addSL(series.m1, entry, "#f5c84c", "Entry");
+        addSL(series.s10, entry, "#f5c84c", "Entry");
+      }
+    }
+
+    // Voice
+    async function ensureMic() {
+      if (mediaStream) return mediaStream;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("This phone or browser cannot record audio here.");
+      }
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      return mediaStream;
+    }
+    function recorderFor(stream) {
+      const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mime = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+      return mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    }
+    function blobToB64(blob) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result).split(",")[1] || "");
+        r.onerror = rej;
+        r.readAsDataURL(blob);
+      });
+    }
+    async function uploadAudio(blob, kind, cues, markId) {
+      const data = await blobToB64(blob);
+      const r = await api("/api/train/audio", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          session_id: SID,
+          user: currentPlayer(),
+          kind, mime: blob.type || "audio/webm",
+          data_b64: data,
+          replay_ts: STATE && STATE.now_time,
+          clock_et: STATE && STATE.clock_et,
+          duration_ms: blob.duration || undefined,
+          mark_id: markId,
+          cues: cues || [],
+        }),
+      });
+      return r.audio;
+    }
+    async function toggleNote() {
+      if (noteRecorder && noteRecorder.state === "recording") return stopNote(true);
+      return startNote();
+    }
+    async function startNote() {
+      try {
+        const stream = await ensureMic();
+        noteChunks = [];
+        noteRecorder = recorderFor(stream);
+        noteRecorder.ondataavailable = e => { if (e.data && e.data.size) noteChunks.push(e.data); };
+        noteRecorder.start();
+        $("mic-btn").classList.add("rec");
+        $("mic-btn").textContent = "Stop mic";
+        logEvent("voice_start", { kind: "note" });
+        toast("Recording a voice note…");
+      } catch (e) { toast(e.message || "Mic failed", true); }
+    }
+    function stopNote(upload) {
+      return new Promise(res => {
+        if (!noteRecorder) return res(null);
+        const rec = noteRecorder;
+        rec.onstop = async () => {
+          $("mic-btn").classList.remove("rec");
+          $("mic-btn").textContent = "Mic";
+          logEvent("voice_stop", { kind: "note" });
+          noteRecorder = null;
+          if (!upload || !noteChunks.length) return res(null);
+          const blob = new Blob(noteChunks, { type: rec.mimeType || "audio/webm" });
+          try {
+            pendingVoice = await uploadAudio(blob, "note", [{
+              replay_ts: STATE && STATE.now_time,
+              clock_et: STATE && STATE.clock_et,
+            }]);
+            toast(pendingVoice && pendingVoice.transcript ? "Voice note saved + transcribed" : "Voice note saved");
+            res(pendingVoice);
+          } catch (e) { toast(e.message || "Could not save audio", true); res(null); }
+        };
+        try { rec.stop(); } catch (e) { res(null); }
+      });
+    }
+    $("mic-btn") && ($("mic-btn").onclick = () => toggleNote());
+
+    async function toggleNarrate() {
+      if (narrating) return stopNarration();
+      try {
+        const stream = await ensureMic();
+        narrChunks = []; narrCues = [];
+        narrRecorder = recorderFor(stream);
+        narrRecorder.ondataavailable = e => { if (e.data && e.data.size) narrChunks.push(e.data); };
+        narrRecorder.start(1000);
+        narrating = true;
+        $("narrate-btn").classList.add("rec");
+        $("narrate-btn").textContent = "Stop narrating";
+        cueNarration();
+        toast("Narrating this session. I'll keep timestamps on the tape.");
+      } catch (e) { toast(e.message || "Mic failed", true); }
+    }
+    function cueNarration() {
+      if (!narrating) return;
+      narrCues.push({ replay_ts: STATE && STATE.now_time, clock_et: STATE && STATE.clock_et, wall: Date.now() });
+    }
+    async function stopNarration() {
+      if (!narrating || !narrRecorder) return;
+      cueNarration();
+      const rec = narrRecorder;
+      narrating = false;
+      $("narrate-btn").classList.remove("rec");
+      $("narrate-btn").textContent = "Narrate";
+      await new Promise(res => {
+        rec.onstop = res;
+        try { rec.stop(); } catch (e) { res(); }
+      });
+      narrRecorder = null;
+      if (!narrChunks.length) return;
+      const blob = new Blob(narrChunks, { type: rec.mimeType || "audio/webm" });
+      try {
+        const audio = await uploadAudio(blob, "narration", narrCues);
+        toast(audio && audio.transcript ? "Narration saved + transcribed" : "Narration saved with timestamps");
+      } catch (e) { toast(e.message || "Could not save narration", true); }
+    }
+    $("narrate-btn") && ($("narrate-btn").onclick = () => toggleNarrate());
+
+    // hook cues when saving / stepping is already covered by periodic? add to save and play
+    const _apply = applyState;
+    // already hooked in applyState body
+
+
+
+    window.addEventListener("blur", () => logEvent("window_blur", {}));
+    window.addEventListener("focus", () => logEvent("window_focus", {}));
+    function armDwell(ev) {
+      lastCursor = { x: ev.clientX, y: ev.clientY, t: Date.now() };
+      dwellLogged = false;
+      if (dwellTimer) clearTimeout(dwellTimer);
+      dwellTimer = setTimeout(() => {
+        if (!dwellLogged && SID) {
+          dwellLogged = true;
+          logEvent("cursor_dwell", { x: lastCursor && lastCursor.x, y: lastCursor && lastCursor.y, ms: 800 });
+        }
+      }, 800);
+    }
+    ["overlay-1m","overlay-10s","chart-1m","chart-10s"].forEach(id => {
+      const el = $(id) || document.getElementById(id);
+      if (el) {
+        el.addEventListener("mousemove", armDwell);
+        el.addEventListener("mouseleave", () => { if (dwellTimer) clearTimeout(dwellTimer); });
+      }
+    });
+
+    async function changeTf(left, right) {
+      if (!SID) return;
+      try {
+        stateEpoch += 1;
+        const epoch = stateEpoch;
+        const r = await api("/api/train/view", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ session_id: SID, left_tf: left, right_tf: right }) });
+        applyState(r.state || r, epoch);
+        logEvent("tf_change", { left_tf: left, right_tf: right });
+      } catch (e) { toast(e.message || "Could not change timeframe", true); }
+    }
+    async function startFree(opts) {
+      window.__practiceMode = "free";
+      window.__startOpts = opts;
+      await start(opts.session_id || null, null, opts);
+      window.__startOpts = null;
+    }
+    function goHome() {
+      stopPlay(); stopFF();
+      $("main").classList.remove("on");
+      $("start").style.display = "";
+      if ($("dash")) $("dash").classList.remove("on");
+      bootPractice().catch(() => {});
+    }
+    if (window.TeamV2) {
+      window.__teamV2 = window.TeamV2.install({
+        startFree,
+        changeTf,
+        goHome,
+        setTool: setDrawTool,
+        undo: () => { drawings.pop(); redrawOverlays(); },
+        clear: () => { drawings.length = 0; redrawOverlays(); logEvent("drawing_clear", {}); },
+        onMagnet: (on) => { logEvent("magnet", { on: !!on }); },
+        windows: async (symbol) => api("/api/team/windows?symbol=" + encodeURIComponent(symbol || "")),
+        dashboard: async (month) => api("/api/team/dashboard?player=" + encodeURIComponent(currentPlayer()) + (month ? "&month=" + encodeURIComponent(month) : "")),
+        showDash: null,
+      });
+    }
+    // ===== iPhone extras =====
+    function setView(v) {
+      const body = $("body"); if (!body) return;
+      body.classList.toggle("view-slow", v === "slow");
+      body.classList.toggle("view-fast", v === "fast");
+      document.querySelectorAll("#view-switch button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+      setTimeout(() => { try { redrawOverlays(); } catch (e) {} }, 60);
+    }
+    document.querySelectorAll("#view-switch button").forEach(b => b.onclick = () => setView(b.dataset.view));
+    function syncViewLabels(st) {
+      if ($("view-slow-btn")) $("view-slow-btn").textContent = (st && st.slow_label || "Slow").replace(" minute", "m").replace(" second", "s");
+      if ($("view-fast-btn")) $("view-fast-btn").textContent = (st && st.fast_label || "Fast").replace(" minute", "m").replace(" second", "s");
+    }
+    const _applyStateIOS = applyState;
+    applyState = function (st) { _applyStateIOS(st); syncViewLabels(st); };
+    window.addEventListener("orientationchange", () => setTimeout(() => { try { redrawOverlays(); drawSLTP(); } catch (e) {} }, 250));
+    window.addEventListener("resize", () => { try { redrawOverlays(); } catch (e) {} });
+    if (window.ResizeObserver) {
+      let rq = 0;
+      const ro = new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => { try { redrawOverlays(); drawSLTP(); } catch (e) {} }); });
+      document.querySelectorAll(".chart-wrap").forEach(w => ro.observe(w));
+    }
+    document.addEventListener("visibilitychange", () => logEvent(document.hidden ? "window_blur" : "window_focus", { source: "visibility" }));
+    if (!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      ["mic-btn", "narrate-btn"].forEach(id => { if ($(id)) $(id).style.display = "none"; });
+    }
+    // Chart picture saved with each call (both charts + your drawings)
+    window.__teamSnapshot = async function () {
+      if (!charts.m1 || !charts.s10) return null;
+      const parts = [["m1", "overlay-1m"], ["s10", "overlay-10s"]].map(([k, ov]) => {
+        const shot = charts[k].takeScreenshot(); const o = $(ov);
+        return { shot, o, w: shot.width, h: shot.height };
+      }).filter(p => p.w > 2 && p.h > 2);
+      if (!parts.length) return null;
+      const W = parts.reduce((a, p) => a + p.w, 0), H = Math.max(...parts.map(p => p.h));
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#0b0f14"; ctx.fillRect(0, 0, W, H);
+      let x = 0;
+      parts.forEach(p => { ctx.drawImage(p.shot, x, 0); if (p.o && p.o.width) ctx.drawImage(p.o, x, 0, p.w, p.h * (p.o.height / Math.max(1, p.o.height))); x += p.w; });
+      return await new Promise(res => c.toBlob(b => res(b), "image/png"));
+    };
+    async function renderIOSNote() {
+      const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      const kept = await TeamLocal.persisted();
+      if ($("ios-home-line")) $("ios-home-line").style.display = (standalone && kept) ? "none" : "";
+      if ($("ios-store-line")) $("ios-store-line").textContent = "Everything stays on this phone only. There is no account and nothing is uploaded." + (kept ? " Storage is marked as keep." : "");
+      let last = null; try { last = await TeamLocal.lastExport(); } catch (e) {}
+      const el = $("ios-export-line");
+      if (el) {
+        if (!last) el.textContent = "Last export: never. Export every week or two so your practice is never lost.";
+        else {
+          const days = Math.floor((Date.now() - last) / 86400000);
+          el.textContent = "Last export: " + (days <= 0 ? "today" : days + (days === 1 ? " day" : " days") + " ago") + (days >= 14 ? ". Time to export again." : ".");
+          el.classList.toggle("warn", days >= 14);
+        }
+      }
+    }
+    window.__teamDebug = { drawings: () => drawings, draft: () => draft, tool: () => drawTool, state: () => STATE, sid: () => SID };
+    TeamLocal.requestPersist().finally(renderIOSNote);
+
+    // Safari-only hint: add to Home Screen so iPhone keeps the data
+    (function showHomeHint() {
+      try {
+        if (localStorage.getItem("team_home_hint_dismissed")) return;
+        const ua = navigator.userAgent || "";
+        const ios = /iPhone|iPad|iPod/.test(ua);
+        const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome/.test(ua);
+        const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+        if (ios && safari && !standalone && $("home-hint")) $("home-hint").classList.add("on");
+      } catch (e) {}
+    })();
+    $("home-hint-x") && ($("home-hint-x").onclick = () => { $("home-hint").classList.remove("on"); try { localStorage.setItem("team_home_hint_dismissed", "1"); } catch (e) {} });
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+        const params = new URLSearchParams(location.search);
+    if (params.get("player")) setPlayer(params.get("player"));
+    bootStart()
+      .then(async () => {
+        if (params.get("nointro") === "1") closeOnboard();
+        const demo = params.get("demo");
+        if (!demo) return;
+        const who = params.get("player") || "demo-player";
+        await api("/api/team/profiles", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ name: who }) });
+        setPlayer(who);
+        if ($("blind") && params.get("blind") === "1") $("blind").checked = true;
+        await bootPractice();
+        closeOnboard();
+        let sid = (demo !== "1") ? demo : null;
+        await start(sid);
+        for (let i = 0; i < 4; i++) await step(4);
+        setSide("long");
+        [...document.querySelectorAll(".chip")].forEach(c => {
+          if (/RSI level bounce|HH\/HL structure|above target line/.test(c.dataset.chip || c.textContent)) c.click();
+        });
+        if ($("conf-inline")) {
+          const b = $("conf-inline").querySelector('button[data-c="2"]');
+          if (b) b.click();
+        }
+        if (params.get("reveal") === "1") {
+          try { await endSession(); } catch (e) { console.warn(e); }
+        }
+        window.__trainReady = true;
+      })
+      .catch(e => { $("cache-note").textContent = e.message; });
+  
+} catch (e) {
+  console.error(e);
+  const n = document.getElementById('cache-note');
+  if (n) n.textContent = (e && (e.stack || e.message)) || String(e);
+}
+</script>
+</body>
+</html>
