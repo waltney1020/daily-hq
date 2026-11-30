@@ -679,8 +679,8 @@
   <script src="vendor/jszip.min.js"></script>
   <script src="js/engine.js?v=1"></script>
   <script src="js/api.js?v=1"></script>
-  <script src="arena_v2.js?v=1"></script>
-  <script src="oplock.js?v=2"></script>
+  <script src="arena_v2.js?v=2"></script>
+  <script src="oplock.js?v=3"></script>
   
     <div id="name-back">
       <div class="card">
@@ -1864,11 +1864,108 @@ try {
       if (window.__teamV2 && window.__teamV2.magnetSnap) tp = window.__teamV2.magnetSnap(pane, t, p) || tp;
       return tp;
     }
+    function paneBars(pane) {
+      const st = STATE || {};
+      return (pane === "m1" ? (st.bars_left || st.bars_1m) : (st.bars_right || st.bars_10s)) || [];
+    }
+    // Brush: follows the finger. No magnet, and times fall between bars instead of jumping bar to bar.
+    function xyToFree(pane, x, y) {
+      const ch = chartOf(pane), ser = seriesOf(pane);
+      if (!ch || !ser) return null;
+      const ts = ch.timeScale(), t0 = ts.coordinateToTime(x), p = ser.coordinateToPrice(y);
+      if (t0 == null || p == null) return null;
+      const x0 = ts.timeToCoordinate(t0), step = x >= x0 ? 1 : -1;
+      const bars = paneBars(pane);
+      let lo = 0, hi = bars.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (bars[mid].time < t0) lo = mid + 1; else hi = mid; }
+      const nb = bars[lo] && bars[lo].time === t0 ? bars[lo + step] : null;
+      const x1 = nb ? ts.timeToCoordinate(nb.time) : null;
+      if (x1 == null || x1 === x0) return { t: t0, p };
+      const k = Math.max(0, Math.min(1, (x - x0) / (x1 - x0)));
+      return { t: Math.round((t0 + k * (nb.time - t0)) * 100) / 100, p };
+    }
+    // Long / Short in the empty space right of the last candle: use the last candle
+    function xyToLast(pane, x, y) {
+      const ch = chartOf(pane), ser = seriesOf(pane), bars = paneBars(pane);
+      if (!ch || !ser || !bars.length || x > ch.timeScale().width()) return null;
+      const t = bars[bars.length - 1].time, bx = ch.timeScale().timeToCoordinate(t), p = ser.coordinateToPrice(y);
+      return (bx != null && x >= bx && p != null) ? { t, p } : null;
+    }
+    function isPos(type) { return type === "long" || type === "short"; }
+    // entry, stop, target. Dragging to the losing side sets the stop, to the winning side the target;
+    // the other one starts at 2 to 1. A plain tap gives a box about a tenth of the chart high. All three can be dragged after.
+    function posPoints(type, pane, entry, dragP) {
+      const ser = seriesOf(pane), sg = type === "long" ? 1 : -1;
+      const y = ser.priceToCoordinate(entry.p), hh = chartOf(pane).options().height || 300;
+      let risk = 0, rew = 0;
+      const d = dragP == null ? 0 : (dragP - entry.p) * sg;
+      if (d < 0) { risk = -d; rew = 2 * risk; } else if (d > 0) { rew = d; risk = d / 2; }
+      if (!(risk > 0)) {
+        const q = ser.coordinateToPrice(y + Math.max(24, hh * 0.09));
+        risk = (q != null && Math.abs(q - entry.p)) || Math.abs(entry.p) * 0.001 || 1; rew = 2 * risk;
+      }
+      return [entry, { t: entry.t, p: entry.p - sg * risk }, { t: entry.t, p: entry.p + sg * rew }];
+    }
+    // Channel: the width is kept as a third point straight above or below the first one
+    function chanWidth(pane, pts, tp) {
+      const A = tpToXY(pane, pts[0].t, pts[0].p), B = tpToXY(pane, pts[1].t, pts[1].p), C = tpToXY(pane, tp.t, tp.p), ser = seriesOf(pane);
+      if (!A || !B || !C || A.x === B.x) return null;
+      const off = C.y - (A.y + (B.y - A.y) * (C.x - A.x) / (B.x - A.x)), p = ser.coordinateToPrice(A.y + off);
+      return p == null ? null : { t: pts[0].t, p };
+    }
+    // drop brush points that add nothing (within 1 px of the line), so the saved drawing stays small
+    function thinBrush(pane, pts) {
+      const P = pts.map(q => tpToXY(pane, q.t, q.p));
+      if (P.some(q => !q)) return pts;
+      const keep = new Array(pts.length).fill(false), st = [[0, pts.length - 1]];
+      keep[0] = keep[pts.length - 1] = true;
+      while (st.length) {
+        const [i, j] = st.pop(); let m = 1, at = -1;
+        const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+        for (let k = i + 1; k < j; k++) {
+          const u = L ? Math.max(0, Math.min(1, ((P[k].x - a.x) * dx + (P[k].y - a.y) * dy) / L)) : 0;
+          const v = Math.hypot(P[k].x - a.x - u * dx, P[k].y - a.y - u * dy);
+          if (v > m) { m = v; at = k; }
+        }
+        if (at > 0) { keep[at] = true; st.push([i, at], [at, j]); }
+      }
+      return pts.filter((q, i) => keep[i]);
+    }
+    // move one handle of a finished drawing
+    function editPoint(d, idx, tp) {
+      const pts = d.points || [];
+      if (!pts[idx]) return;
+      if (d.type === "hline") { pts[0] = { t: pts[0].t, p: tp.p }; return; }
+      if (isPos(d.type) && pts.length === 3) {
+        const sg = d.type === "long" ? 1 : -1, v = (tp.p - pts[0].p) * sg;
+        if (idx === 0) {                                   // entry: stays between stop and target; moves the box in time
+          if ((tp.p - pts[1].p) * sg > 0 && (pts[2].p - tp.p) * sg > 0) pts[0] = { t: tp.t, p: tp.p };
+          else pts[0] = { t: tp.t, p: pts[0].p };
+          pts[1] = { t: tp.t, p: pts[1].p }; pts[2] = { t: tp.t, p: pts[2].p };
+        } else if (idx === 1 ? v < 0 : v > 0) pts[idx] = { t: pts[0].t, p: tp.p };
+        return;
+      }
+      if (d.type === "chan" && pts.length === 3) {
+        if (idx === 2) { pts[2] = { t: pts[0].t, p: tp.p }; return; }
+        if (tp.t === pts[1 - idx].t) return;               // never straight up and down
+        if (idx === 0) pts[2] = { t: tp.t, p: pts[2].p + (tp.p - pts[0].p) };
+      }
+      pts[idx] = tp;
+    }
     function timeToX(pane, t) {
       const ch = chartOf(pane);
       if (!ch) return null;
       let x = ch.timeScale().timeToCoordinate(t);
       if (x != null) return x;
+      // between two bars (freehand brush, or a time from the faster chart): place it between them,
+      // so a gap in the data does not shift it
+      const bars = paneBars(pane), n = bars.length;
+      if (n > 1 && t > bars[0].time && t < bars[n - 1].time) {
+        let lo = 0, hi = n - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (bars[mid].time <= t) lo = mid; else hi = mid; }
+        const a = ch.timeScale().timeToCoordinate(bars[lo].time), b = ch.timeScale().timeToCoordinate(bars[hi].time);
+        if (a != null && b != null) return a + (t - bars[lo].time) / (bars[hi].time - bars[lo].time) * (b - a);
+      }
       // If the timestamp is outside this pane's visible window, extend the
       // scale so a trend or Fib still draws on the other chart (same time axis).
       const vr = ch.timeScale().getVisibleRange();
@@ -1976,11 +2073,14 @@ try {
         const d = drawings[i];
         if (d.chart_only && d.pane !== pane) continue;
         if (d.mirror === false && d.pane !== pane && d.chart_only) continue;
+        if (d.type === "brush") continue;
         const pts = d.points || [];
+        let bj = -1, bd = rad;
         for (let j = 0; j < pts.length; j++) {
-          const xy = tpToXY(pane, pts[j].t, pts[j].p);
-          if (xy && Math.hypot(xy.x - x, xy.y - y) <= rad) return { d, idx: j };
+          const xy = tpToXY(pane, pts[j].t, pts[j].p), v = xy ? Math.hypot(xy.x - x, xy.y - y) : Infinity;
+          if (v < bd || (bj < 0 && v <= bd)) { bd = v; bj = j; }
         }
+        if (bj >= 0) return { d, idx: bj };
         if (d.type === "hline" && pts[0] && seriesOf(pane)) {
           const yy = seriesOf(pane).priceToCoordinate(pts[0].p);
           if (yy != null && Math.abs(yy - y) <= Math.max(6, rad * 0.65)) return { d, idx: 0 };
@@ -2023,6 +2123,15 @@ try {
         function finishDraft(pane, tp) {
           if (!draft) return;
           if (tp) draft.points[1] = tp;
+          if (draft.type === "brush") {
+            if (draft.points.length < 2) { draft = null; redrawOverlays(); return; }   // a tap draws nothing
+            draft.points = thinBrush(draft.pane, draft.points);
+          }
+          if (draft.type === "chan" && draft.points.length < 3) {                      // base line done, now the width
+            if (draft.points[0].t === draft.points[1].t) { redrawOverlays(); toast("Place the second point on another candle"); return; }
+            draft.points.push(draft.points[0]);
+            redrawOverlays(); toast("Now tap where the other side goes"); return;
+          }
           draft.source_chart = draft.pane;
           draft.chart_only = isChartOnly();
           draft.mirror = !draft.chart_only;
@@ -2030,7 +2139,7 @@ try {
           addDrawing(d, pane);
         }
         wrap.addEventListener("pointerdown", ev => {
-          if (ev.isPrimary === false) { down = null; return; }   // 2nd finger: pinch belongs to the chart
+          if (ev.isPrimary === false) { if (draft && draft.type === "brush") { draft = null; redrawOverlays(); } down = null; return; }   // 2nd finger: pinch belongs to the chart
           const pane = paneOf(canvas);
           const { x, y } = eventXY(canvas, ev);
           if (drawTool === "select") {
@@ -2041,7 +2150,7 @@ try {
             return;
           }
           take(ev);
-          const tp = xyToTP(pane, x, y);
+          const tp = drawTool === "brush" ? xyToFree(pane, x, y) : (xyToTP(pane, x, y) || (isPos(drawTool) ? xyToLast(pane, x, y) : null));
           if (!tp) return;
           down = { pid: ev.pointerId, x, y, pane };
           if (drawTool === "structure") {
@@ -2060,6 +2169,19 @@ try {
               const label = prompt("Label text");
               if (label) addDrawing({ id: Date.now(), type: "text", pane, points: [tp], text: label, source_chart: pane, chart_only: isChartOnly(), mirror: !isChartOnly() }, pane);
             }, 0);
+            return;
+          }
+          if (drawTool === "brush" || isPos(drawTool)) {     // one stroke, or one tap / drag
+            draft = { id: Date.now(), type: drawTool, pane, points: isPos(drawTool) ? posPoints(drawTool, pane, tp) : [tp], chart_only: isChartOnly(), mirror: !isChartOnly() };
+            down.startedDraft = true; down.lx = x; down.ly = y;
+            redrawOverlays();
+            return;
+          }
+          if (draft && draft.type === "chan" && draft.pane === pane && draft.points.length === 3) {   // the width: tap, or slide and lift
+            const w = chanWidth(pane, draft.points, tp);
+            if (w) draft.points[2] = w;
+            down.startedDraft = true; down.width = true;
+            redrawOverlays();
             return;
           }
           if (!draft || draft.pane !== pane) {
@@ -2088,8 +2210,7 @@ try {
             }
             if (tp && slDrag.drawing) {
               const d = slDrag.drawing; const pts = d.points || [];
-              if (d.type === "hline" && pts[0]) { pts[0] = { t: pts[0].t, p: tp.p }; redrawOverlays(); }
-              else if (pts[slDrag.idx]) { pts[slDrag.idx] = tp; d.points = pts; redrawOverlays(); }
+              if (pts[slDrag.idx]) { editPoint(d, slDrag.idx, tp); redrawOverlays(); }
             }
             return;
           }
@@ -2100,14 +2221,30 @@ try {
             return;
           }
           if (draft && (down || !coarse(ev))) {
+            if (draft.type === "brush") {
+              if (!down) return;
+              if (Math.hypot(x - down.lx, y - down.ly) < 2) return;
+              const q = xyToFree(pane, x, y);
+              if (q) { draft.points.push(q); down.lx = x; down.ly = y; redrawOverlays(); }
+              return;
+            }
+            if (isPos(draft.type)) {
+              if (!down || !down.moved) return;
+              const ser = seriesOf(pane), q = xyToTP(pane, x, y), pp = q ? q.p : ser && ser.coordinateToPrice(y);
+              if (pp != null) { draft.points = posPoints(draft.type, pane, draft.points[0], pp); redrawOverlays(); }
+              return;
+            }
             const tp = xyToTP(pane, x, y);
-            if (tp) { draft.points[1] = tp; redrawOverlays(); }
+            if (tp && draft.type === "chan" && draft.points.length === 3) {
+              const w = chanWidth(pane, draft.points, tp);
+              if (w) { draft.points[2] = w; redrawOverlays(); }
+            } else if (tp) { draft.points[1] = tp; redrawOverlays(); }
           }
         }, { capture: true });
         const up = ev => {
           if (down && ev && ev.pointerId !== undefined && ev.pointerId !== down.pid) return;
           if (slDrag) { const k = slDrag.kind; slDrag = null; if (k !== "drawing") scheduleAdjust(); }
-          else if (draft && down && down.startedDraft && down.moved && draft.pane === paneOf(canvas)) finishDraft(draft.pane, null);  // drag and lift
+          else if (draft && down && down.startedDraft && (down.moved || down.width || draft.type === "brush" || isPos(draft.type)) && draft.pane === paneOf(canvas)) finishDraft(draft.pane, null);  // drag and lift
           down = null;
         };
         window.addEventListener("pointerup", up);
