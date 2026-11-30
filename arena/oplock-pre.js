@@ -37,6 +37,8 @@
       ts.setVisibleRange = function (r) { const x = svr(r); later(); return x; };
       ts.fitContent = function () { const x = fc(); later(); return x; };
     } catch (e) {}
+    // the page only redraws drawings on a new bar; keep them on the candles while the chart is panned or zoomed too
+    try { chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (G.__olRedrawSoon) G.__olRedrawSoon(); }); } catch (e) {}
     const addC = chart.addCandlestickSeries.bind(chart);
     chart.addCandlestickSeries = function (so) {
       const s = addC(Object.assign({}, so, { upColor: "#3FD3A4", downColor: "#EE7A8E", wickUpColor: "#3FD3A4", wickDownColor: "#EE7A8E" }));
