@@ -1473,6 +1473,8 @@ body.v-today .q3{width:400px;height:400px;left:-200px;bottom:-200px;background:v
 body.v-today .q4{width:280px;height:280px;left:-140px;bottom:-140px;background:var(--q4,#D28B5C);transition-delay:160ms}
 /* the quick-log rings: the Today copy above hides them, so they also need the open state on Today */
 body.v-today .qorbit.open .disc{opacity:1;transform:none}
+/* on Today the rings use Today's own colours (the Home card's scene colours are set on <html>; these win on the page body): deep greens outside, copper inside */
+body.v-today{--q0:#26331A;--q1:#34431F;--q2:#4B5B2C;--q3:#9A5F3A;--q4:#E39B68;--qink:#2B1B11}
 body.v-today .ql0{bottom:328px;color:#FFD7B8;transition-delay:.1s}
 body.v-today .ql1{bottom:268px;color:#FFD7B8;transition-delay:.13s}
 body.v-today .ql2{bottom:208px;color:#FFD7B8;transition-delay:.16s}
