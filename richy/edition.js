@@ -3,7 +3,6 @@
 window.EDITION = {
   id: "richy",
   owner: "Richy",
-  version: "Richy · v2",
   storeKey: "oplock.richy.v1",
   focus: "trading",
   food: { kcal: 2400, prot: 140 },
