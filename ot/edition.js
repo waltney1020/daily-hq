@@ -3,7 +3,6 @@
 window.EDITION = {
   id: "ot",
   owner: "OT",
-  version: "OT · v2",
   storeKey: "oplock.ot.v1",
   focus: "trading",
   food: { kcal: 2400, prot: 140 },
