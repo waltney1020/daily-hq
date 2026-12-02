@@ -2222,7 +2222,7 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
 /* ================= settings ================= */
 // the version shown in Settings follows the published build number (the ?v= on app.js), so it never goes stale
 const APP_BUILD=(()=>{try{return new URL(document.currentScript.src).searchParams.get("v")}catch(e){return null}})();
-const APP_NAME="Op-Lock In",APP_VERSION=ED.version||("v"+(APP_BUILD||"58")),APP_OWNER=ED.owner||"James";
+const APP_NAME="Op-Lock In",APP_VERSION="v"+(APP_BUILD||"58"),APP_OWNER=ED.owner||"James";
 function aboutSheet(){openSheet(`<div class="about"><img src="icon-192.png" alt="" width="84" height="84"><h2>${APP_NAME}</h2><span class="chip">${APP_VERSION}</span>
  <p class="made">Made for <b>${esc((S.ui&&S.ui.name)||APP_OWNER)}</b></p>
  <blockquote>Thank you for trying my app. I hope it can help you organize your life like it has done for me.</blockquote></div>
