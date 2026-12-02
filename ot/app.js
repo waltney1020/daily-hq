@@ -1341,7 +1341,9 @@ function renderMoney(){const M=MO(),st=moneyStats();
  const ringCol=pct>=100?"var(--rose)":pct>85?"#E9C46A":"var(--mint)";
  $("moneysum").innerHTML=`<div class="msrow"><button class="msring" id="m-budget" aria-label="${b?"Change monthly budget":"Set a monthly budget"}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4" ${b?"":'stroke-dasharray="3 3"'}/>${b?`<circle cx="18" cy="18" r="15" fill="none" stroke="${ringCol}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(pct/100*RC).toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 18 18)"/>`:""}</svg><b>${b?Math.round(st.month/b*100)+"%":"Set<br>budget"}</b></button>
   <div class="msmain"><span class="eyebrow">${new Date().toLocaleDateString([], {month:"long"})} spending</span><div class="msbig">${usd(st.month)}</div><div class="sub">${b?(st.month>b?`${usd(st.month-b)} over your ${usd(b)} budget`:`${usd(b-st.month)} left of ${usd(b)} · ~${usd(perDay)}/day`):"Tap the ring to set a monthly budget"}</div></div></div>
-  <div class="msminis"><div><small>Today</small><b>${usd(st.today)}</b></div><div><small>7 days</small><b>${usd(st.week)}</b></div><div><small>vs last month</small><b class="${vs>0?"dn":vs<0?"up":""}">${vs===null?"—":(vs>0?"+":"−")+usd(Math.abs(vs))}</b></div></div>`;
+  <div class="msminis"><div><small>Today</small><b>${usd(st.today)}</b></div><div><small>7 days</small><b>${usd(st.week)}</b></div><div><small>vs last month</small><b class="${vs>0?"dn":vs<0?"up":""}">${vs===null?"—":(vs>0?"+":"−")+usd(Math.abs(vs))}</b></div></div>
+  <button class="mcoins" id="m-coins"></button>`;
+ mCoins();
  $("m-budget").onclick=()=>openSheet(`<h2>Monthly budget</h2><p class="desc">The ring fills as you spend. Below it you'll see what's left and what you can spend per day to stay on track.</p><div class="field"><label for="bud">Budget ($)</label><input id="bud" type="number" inputmode="decimal" value="${b||""}" placeholder="2000"></div><div class="btns"><button class="action p" id="bud-s">Save</button></div>`,r=>{r.querySelector("#bud-s").onclick=()=>{M.budget=Math.max(0,+r.querySelector("#bud").value||0);save();closeSheet();renderMoney();toast("Budget saved")}});
  const mx=Math.max(1,...st.cats.map(c=>c[1]));
  $("moneycats").innerHTML=`<div class="mchead"><b>Top categories</b><span class="eyebrow">This month</span></div>${st.cats.length?st.cats.slice(0,5).map(([c,v])=>`<div class="mcat"><i style="background:${mcol(c)}2E">${MICO[c]||"•"}</i><div class="m">${esc(c)}<small>${Math.round(v/Math.max(1,st.month)*100)}% of the month</small><div class="bar"><b style="width:${v/mx*100}%;background:${mcol(c)}"></b></div></div><b class="num">${usd(v)}</b></div>`).join(""):`<div class="empty"><b>Nothing logged this month</b>Your top categories show up here.</div>`}`;
@@ -1864,12 +1866,17 @@ const TIER_DAYS={Starter:0,Bronze:3,Silver:7,Gold:30,Diamond:100};
 const MILES=[[3,100],[7,300],[14,500],[30,1000],[60,1500],[100,2000],[180,3000],[365,5000]];
 const XP_LABEL={10:"Task done",[-10]:"Task unchecked",5:"Logged an entry",[-5]:"Entry removed",15:"Beat a smoke urge"};
 function earn(n,label){if(!n)return;const r=RW(),L=r.ledger,last=L[L.length-1];
- if(last&&last.amt===-n&&Date.now()-last.ts<90000&&(XP_LABEL[-n]===last.label||label===XP_LABEL[n])){L.pop();r.coins=Math.max(0,r.coins+n);return} // quick undo cancels out
+ if(last&&last.amt===-n&&Date.now()-last.ts<90000&&(XP_LABEL[-n]===last.label||label===XP_LABEL[n])){L.pop();r.coins=Math.max(0,r.coins+n);renderStreakChip();return} // quick undo cancels out
  r.coins=Math.max(0,r.coins+n);L.push({ts:Date.now(),amt:n,label});if(L.length>400)L.splice(0,L.length-400);renderStreakChip()}
 function earnOnce(n,label,key){const r=RW();if(r.got[key])return;r.got[key]=1;earn(n,label)}
 function unearn(n,label,key){const r=RW();if(!r.got[key])return;delete r.got[key];earn(-n,label)}
 function checkMilestones(){const s=streak();for(const [d,bonus] of MILES)if(s>=d&&!RW().got["mile:"+d]){earnOnce(bonus,`Milestone: ${d}-day streak`,"mile:"+d);setTimeout(()=>toast(`🏆 ${d}-day streak! +${bonus} 🪙`),400)}}
-function renderStreakChip(){const l=$("streaklbl");if(l)l.textContent=streak()+(streak()===1?" day":" days")}
+// Money page: your coins and the next reward, one tap to the Store
+function mCoins(){const b=$("m-coins");if(!b)return;const r=RW(),s=streak(),c=r.coins,open=storeItems().filter(x=>TIER_DAYS[x.t]<=s),
+  ready=open.filter(x=>x.p<=c).length,next=open.filter(x=>x.p>c).sort((a,b)=>a.p-b.p)[0];
+ b.innerHTML=`<span class="c">🪙 ${c.toLocaleString()}</span><span class="n">${next?`${(next.p-c).toLocaleString()} more for ${esc(next.n)}`:ready?`${ready} reward${ready===1?"":"s"} ready`:"Finish tasks to earn coins"}</span><span class="go">Store →</span>`;
+ b.setAttribute("aria-label",`${c} coins. Open the Store`);b.onclick=()=>openStreak(b,"store")}
+function renderStreakChip(){mCoins();const l=$("streaklbl");if(l)l.textContent=streak()+(streak()===1?" day":" days")}
 // ---- store ----
 const STORE_DEFAULT=[
  {id:"d1",c:"Do",ic:"🎮",n:"1 hour of gaming",d:"Guilt-free",p:200,t:"Bronze"},{id:"d2",c:"Do",ic:"🎬",n:"Movie night",d:"Phone off, full movie",p:250,t:"Bronze"},
@@ -1972,7 +1979,7 @@ function drawStreakRoom(){const R=$("troom"),r=RW(),s=streak(),best=Math.max(S.b
  R.querySelectorAll(".coact").forEach(b=>b.onclick=()=>applyFix(b.dataset.id,b.dataset.fix));
  R.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{RO.cat=b.dataset.cat;drawRoom()});
  R.querySelectorAll(".stbuy").forEach(b=>b.onclick=()=>{const x=storeItems().find(i=>i.id===b.dataset.id);if(!x)return;if(TIER_DAYS[x.t]>s){toast(`Reach ${x.t} (a ${TIER_DAYS[x.t]}-day streak) to unlock this`);return}if(x.p>r.coins){toast(`${(x.p-r.coins).toLocaleString()} more 🪙 needed`);return}
-  r.coins-=x.p;r.ledger.push({ts:Date.now(),amt:-x.p,label:"Bought: "+x.n});save();burst(b,["#F3C64F","#54F8E7","#FFE7A3"]);toast("Enjoy it: "+x.n);drawRoom()});
+  r.coins-=x.p;r.ledger.push({ts:Date.now(),amt:-x.p,label:"Bought: "+x.n});save();burst(b,["#F3C64F","#54F8E7","#FFE7A3"]);toast("Enjoy it: "+x.n);drawRoom();mCoins()});
  R.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{r.items=r.items.filter(i=>i.id!==b.dataset.del);save();drawRoom()});
  const ad=q("#st-add");if(ad)ad.onclick=()=>openSheet(`<h2>Add a reward</h2><p class="desc">Something you'd enjoy that you want to earn.</p>
   <div class="field"><label for="rw-n">Reward</label><input id="rw-n" placeholder="New video game, night out…" autocomplete="off"></div>
