@@ -2251,7 +2251,11 @@ function openSettings(focus){const s=S.settings,hidden=Object.keys(ACCTS).reduce
   const un=root.querySelector("#s-unhide");if(un)un.onclick=()=>{for(const a in ACCTS)S.trades[a].forEach(t=>delete t.hidden);save();closeSheet();renderAll();toast("Hidden trades restored")};
   const r=root.querySelector("#s-reset");r.onclick=()=>{if(!r.dataset.sure){r.dataset.sure=1;r.textContent="Tap again to erase";root.querySelector("#s-conf").innerHTML=`<div class="confirm">This deletes all trades, tasks, journal entries and settings on this phone. Save a backup first if you might want them back.</div>`;return}
    S=defaults();save();closeSheet();renderAll();toast("Everything erased")}})}
-function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`oplock-${ED.id||"james"}-backup-${dkey()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("Backup saved to your downloads")}
+// Backup: on phones use the share sheet (AirDrop, Messages, Save to Files). A plain download gets stuck in an iPhone Home Screen app.
+function exportData(){const json=JSON.stringify(S,null,1),name=`oplock-${ED.id||"james"}-backup-${dkey()}.json`;
+ const dl=()=>{const blob=new Blob([json],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("Backup saved to your downloads")};
+ let file=null;try{file=new File([json],name,{type:"application/json"})}catch(e){}
+ if(file&&matchMedia("(hover:none)").matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Op-Lock In backup"}).then(()=>toast("Backup shared")).catch(e=>{if(e&&e.name!=="AbortError")dl()});else dl()}
 $("importfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.v!==1||!d.trades||!d.journal)throw 0;S=d;save();closeSheet();renderAll();toast("Backup restored")}catch(x){toast("That file isn't a Op-Lock In backup")}e.target.value=""};
 
 /* ================= home theatre ================= */
