@@ -1,6 +1,6 @@
 // Richy's edition: offline support. App files come from the network when possible and fall back to the cache.
 // Only touches its own "richy-" caches, so it never clears another edition's files on the same device.
-const CACHE = "richy-v80";
+const CACHE = "richy-v81";
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const ml = (e.notification.data && e.notification.data.step) || 500;
@@ -10,7 +10,7 @@ self.addEventListener("notificationclick", e => {
     return self.clients.openWindow(e.action === "log" ? `./?water=${ml}#today` : "./#today");
   }));
 });
-const FILES = ["./", "index.html", "edition.js?v=80", "baby.js?v=80", "app.css?v=80", "art.js?v=80", "app.js?v=80", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "index.html", "edition.js?v=81", "baby.js?v=81", "app.css?v=81", "art.js?v=81", "app.js?v=81", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
