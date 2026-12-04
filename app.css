@@ -1688,3 +1688,18 @@ body.v-today.roomopen .tdlight{display:none}
 body.arenaopen{overflow:hidden}
 .arenabtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:2px 0 4px;padding:13px 16px;border:1px solid rgba(242,210,122,.3);border-radius:16px;background:linear-gradient(135deg,rgba(242,210,122,.14),rgba(255,255,255,.02) 70%);color:var(--ink);font:600 15px var(--f,inherit);cursor:pointer;text-align:left}
 .arenabtn span{color:#F2D27A;font-weight:700}
+
+/* iPhone (Safari) Home cards: keep the tilt and shine inside the rounded corners, no stuck hover after a tap,
+   and dim the side cards with a plain layer instead of an animated filter (Safari flickers on that). */
+@supports (-webkit-touch-callout:none){
+.card{transform-style:flat;filter:none}
+.surf{border-radius:inherit;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(3,13,17,.24);opacity:1;transition:opacity .6s ease;pointer-events:none;z-index:2}
+.card.c::after{opacity:0}
+}
+@media (hover:none){
+.card.c:hover{transform:translate(calc(-50% + var(--dx,0px)),-50%);box-shadow:16px 30px 80px rgba(1,10,14,.46)}
+.card.c:hover canvas{transform:scale(1.02)}
+.card.c:hover:not(.lit) .glare{opacity:0}
+.card.c:hover:not(.peek):not(.hot) .cover strong{color:inherit}
+}
