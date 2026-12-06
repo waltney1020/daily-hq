@@ -1773,3 +1773,23 @@ body.arenaopen{overflow:hidden}
 .card.c:hover:not(.lit) .glare{opacity:0}
 .card.c:hover:not(.peek):not(.hot) .cover strong{color:inherit}
 }
+/* + menu: six rings, Ask in the center (smaller rings; Log a puff one ring out) */
+body .qorbit .q0{width:624px;height:624px;left:-312px;bottom:-312px;background:var(--q0);transition-delay:0ms}
+body .qorbit .q1{width:544px;height:544px;left:-272px;bottom:-272px;background:var(--q1);transition-delay:40ms}
+body .qorbit .q2{width:464px;height:464px;left:-232px;bottom:-232px;background:var(--q2);transition-delay:80ms}
+body .qorbit .q3{width:384px;height:384px;left:-192px;bottom:-192px;background:var(--q3);transition-delay:120ms}
+body .qorbit .q4{width:304px;height:304px;left:-152px;bottom:-152px;background:var(--q4m,var(--q4));background:var(--q4m,color-mix(in srgb,var(--q3) 50%,var(--q4)));transition-delay:160ms}
+body .qorbit .q5{width:224px;height:224px;left:-112px;bottom:-112px;background:var(--q4);transition-delay:200ms}
+body .qorbit:not(.open) .q5{transition-delay:0s}body .qorbit:not(.open) .q4{transition-delay:40ms}body .qorbit:not(.open) .q3{transition-delay:80ms}body .qorbit:not(.open) .q2{transition-delay:120ms}body .qorbit:not(.open) .q1{transition-delay:160ms}body .qorbit:not(.open) .q0{transition-delay:200ms}
+body .qorbit .ql0{bottom:275px;font-size:14.5px;padding:8px 14px;color:#EAFEFE;transition-delay:0.10s}
+body.v-today .qorbit .ql0{color:#FFD7B8}
+body .qorbit .ql1{bottom:235px;font-size:14.5px;padding:8px 14px;color:#EAFEFE;transition-delay:0.13s}
+body.v-today .qorbit .ql1{color:#FFD7B8}
+body .qorbit .ql2{bottom:195px;font-size:14.5px;padding:8px 14px;color:#EAFEFE;transition-delay:0.16s}
+body.v-today .qorbit .ql2{color:#FFD7B8}
+body .qorbit .ql3{bottom:155px;font-size:14.5px;padding:8px 14px;color:#EAFEFE;transition-delay:0.19s}
+body.v-today .qorbit .ql3{color:#FFD7B8}
+body .qorbit .ql4{bottom:115px;font-size:14.5px;padding:8px 14px;color:#EAFEFE;transition-delay:0.22s}
+body.v-today .qorbit .ql4{color:#FFD7B8}
+body .qorbit .ql5{bottom:36px;font-size:17px;font-weight:700;padding:8px 16px;text-align:center;line-height:1.15;color:var(--qink);transition-delay:.25s}
+body .qorbit .ql5 small{display:block;font-size:10.5px;font-weight:600;opacity:.75;margin-top:2px}
