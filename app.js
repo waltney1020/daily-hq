@@ -1245,6 +1245,8 @@ const SHORTCUTS=[
  {name:"TradingView",tile:"TV",bg:"#131722",fg:"#fff",pkg:"com.tradingview.tradingviewapp",url:"https://www.tradingview.com/chart/?symbol=BTCUSD"},
  {name:"Liquid Brokers",tile:"LB",bg:"#0E3B43",fg:"#7FE3D0",url:"https://my.liquidbrokers.com/auth/login"},
  {name:"THTrader",tile:"TH",bg:"#1F1F2E",fg:"#A0EEE7",url:"https://main.thtrader.app"},
+ {name:"FTMO",tile:"FT",bg:"#0B1F3A",fg:"#8FB8FF",url:"https://ftmo.com"},
+ {name:"Genesis FX",tile:"GX",bg:"#2A1A0E",fg:"#E7C08E",url:"https://genesisfxmarkets.com"},
  {name:"Slack",tile:"#",bg:"#4A154B",fg:"#fff",pkg:"com.Slack",url:"https://app.slack.com/client"},
  {name:"Calendar",tile:"31",bg:"#fff",fg:"#1A73E8",pkg:"com.samsung.android.calendar",url:"https://calendar.google.com"},
  {name:"YouTube",tile:"▶",bg:"#FF0033",fg:"#fff",pkg:"com.google.android.youtube",url:"https://www.youtube.com"}];
