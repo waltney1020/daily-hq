@@ -1,0 +1,164 @@
+/* Op-Lock In Concept: the unslop pass, Home and Today first.
+   Loaded after app.css so it only overrides. Direction: disciplined, warm, a little rugged; world = field kit and logbook.
+   Quiet warm-graphite surfaces with a hint of olive, copper as the one accent, Instrument Sans + JetBrains Mono,
+   no glows / glass / looping motion, line icons instead of emoji, copper lock-in ring as the signature.
+   Design rules: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, github.com/heydamir/unslop */
+
+/* ---------- 1 · colour: one ramp, one accent (beats the per-card and Today themes) ---------- */
+html, html body, html body.v-today, html body:not(.page-mode){
+ --ink:#ecebe3 !important; --muted:#a7a69a !important; --soft:#a7a69a !important;
+ --ground:#141511 !important; --panel:#1a1b17 !important; --surface:#23241f !important;
+ --line:rgba(236,235,227,.08) !important; --line2:rgba(236,235,227,.16) !important;
+ --peach:#d08a5a !important; --peach-ink:#1c120b !important; --cacc:#d08a5a !important;
+ --teal:#8fa36a !important; --mint:#8fa36a !important; --rose:#d9876f !important;
+ --glow:transparent !important; --glow2:transparent !important; --hero:transparent !important;
+ --f:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif !important;
+ --cx-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+ --cx-bg0:#10110e; --cx-t3:#85857a; --cx-ease:cubic-bezier(.22,1,.36,1);
+}
+html body, html body.v-today{background:#141511 !important}
+/* ambient washes, blurred backdrops and moving lights go */
+.amb, .amb-shade, .atmo, .tdlight, .glare{display:none !important}
+
+/* ---------- the areas this pass covers ---------- */
+:is(header.hd, #theatre, #dock, #p-today) *:not(svg):not(svg *){
+ text-shadow:none !important; letter-spacing:0 !important; text-transform:none !important;
+ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important;
+}
+:is(header.hd, #dock, #p-today) *:not(svg):not(svg *){font-weight:400 !important}
+:is(header.hd, #dock, #p-today) :is(b, strong, .tdtitle, #greet, .t, .tb.on span){font-weight:500 !important}
+/* nothing loops */
+:is(header.hd, #theatre, #dock, #p-today) *, :is(header.hd, #theatre, #dock, #p-today) *::before, :is(header.hd, #theatre, #dock, #p-today) *::after{animation-iteration-count:1 !important}
+.tlnow::after{animation:none !important}
+.cx-mono, .tlr .tm, .tdmeta, #time, .hchip span[id], .badge, .tdots, #levelpill{font-family:var(--cx-mono) !important; font-variant-numeric:tabular-nums}
+
+/* ---------- Home header: the date is the title ---------- */
+.hd .greet small{font-family:var(--cx-mono); font-size:12px !important; line-height:16px; color:var(--cx-t3) !important}
+#greet{font-size:28px !important; line-height:32px !important; font-weight:500 !important; letter-spacing:-.01em !important; color:var(--ink) !important; background:none !important; -webkit-text-fill-color:currentColor !important}
+#setbtn{width:40px; height:40px; border-radius:10px !important; border:1px solid var(--line) !important; background:var(--panel) !important; color:var(--muted) !important}
+
+/* stat strip: one quiet panel, hairline dividers, label over number */
+.hchips{gap:0 !important; margin-top:20px !important; border:1px solid var(--line); border-radius:12px; background:var(--panel); overflow:hidden}
+.hchips .hchip{flex:1; flex-direction:column; align-items:flex-start !important; justify-content:center; gap:4px !important; min-height:60px !important; padding:10px 12px !important; border-radius:0 !important; background:none !important; border-left:1px solid var(--line) !important; color:var(--ink) !important; font:400 16px/20px var(--cx-mono) !important}
+.hchips .hchip:first-of-type, .hchips .hchip:nth-child(1 of .hchip){border-left:0 !important}
+.hchip .cx-l{display:flex; align-items:center; gap:6px; font:400 12px/16px var(--f); color:var(--cx-t3)}
+.hchip .cx-l svg{width:14px; height:14px}
+.hchip .dot{background:var(--peach) !important; top:8px !important; right:8px !important}
+.hchip:active{transform:none !important; background:var(--surface) !important}
+
+/* week strip: plain circles, today is the copper lock-in ring */
+.strip, .week{background:none !important; border:0 !important}
+.wkd{background:none !important; border:0 !important; border-radius:10px !important}
+.wkd small{font:400 12px/16px var(--f) !important; color:var(--cx-t3) !important}
+.wkd.today small{color:var(--ink) !important}
+
+/* ---------- feed cards: the art stays as the one rich moment ---------- */
+.card, .card.c, .card.c:hover, .card.c.lit.hot{box-shadow:none !important; border:1px solid var(--line); filter:none !important}
+.card.c:hover{transform:translate(calc(-50% + var(--dx,0px)),-50%) !important}
+.card.c:hover canvas{transform:scale(1.02) !important}
+.card .shade{background:linear-gradient(180deg,rgba(14,16,12,0) 30%,rgba(14,16,12,.88) 100%) !important}
+.meta{font:400 12px/16px var(--cx-mono) !important; color:var(--muted) !important; letter-spacing:0 !important; text-transform:none !important}
+.meta span:first-child{font-family:var(--f) !important}
+.cover .k{font:400 12px/16px var(--f) !important; color:var(--muted) !important}
+.cover .k span{color:var(--cx-t3) !important}
+.cover strong{font-weight:500 !important; letter-spacing:-.02em !important; text-shadow:none !important; color:var(--ink) !important}
+.card.c:hover .cover strong, .card.c.peek .cover strong{color:var(--ink) !important}
+.cta{background:#ecebe3 !important; color:#141511 !important; font:500 15px var(--f) !important; border-radius:10px !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.3) !important}
+.cta:hover{background:#ffffff !important}
+#levelpill{font-size:12px !important; border-radius:6px !important; background:var(--surface) !important; color:var(--muted) !important; border:1px solid var(--line) !important}
+#levelpill .bar{background:var(--peach) !important}
+.tdots i{background:rgba(236,235,227,.18) !important}
+.tdots .on i{width:16px !important; background:rgba(236,235,227,.18) !important}
+.tdots .on i::after{background:var(--muted) !important}
+.arrow{background:var(--panel) !important; border:1px solid var(--line) !important; color:var(--muted) !important}
+
+/* ---------- bottom bar: flat, line icons, copper + ---------- */
+#dock.tabbar{background:var(--cx-bg0) !important; border-top:1px solid var(--line) !important; border-radius:0 !important}
+.tb{color:var(--cx-t3) !important; font:400 12px/16px var(--f) !important}
+.tb svg{width:20px !important; height:20px !important; stroke-width:1.5 !important}
+.tb.on{color:var(--ink) !important}
+.tb .badge{background:var(--surface) !important; color:var(--muted) !important; font:400 11px/17px var(--cx-mono) !important; border-radius:4px !important}
+.tplus{width:56px !important; height:48px !important; margin-top:-12px !important; border-radius:12px !important; background:var(--peach) !important; color:var(--peach-ink) !important; box-shadow:none !important}
+.tplus:active{transform:scale(.97) !important; box-shadow:none !important}
+.tplus svg{stroke-width:1.75 !important; width:24px !important; height:24px !important}
+
+/* ---------- Today ---------- */
+.tdtitle{font-size:28px !important; line-height:32px !important; letter-spacing:-.01em !important}
+.tdmeta{font-size:12px !important; color:var(--cx-t3) !important}
+.tdbar{background:rgba(236,235,227,.08) !important; border-radius:2px !important; height:4px !important}
+#tdbar{background:var(--peach) !important; box-shadow:none !important}
+#alertsbtn{border-radius:10px !important; border:1px solid var(--line) !important; background:var(--panel) !important}
+
+/* health strip, food bar, water: quiet panels */
+.hstrip{background:var(--panel) !important; border:1px solid var(--line) !important; border-radius:14px !important}
+.hstrip small{font:400 12px/16px var(--f) !important; color:var(--cx-t3) !important}
+.hstrip b{font-family:var(--cx-mono) !important}
+.foodbar, .glasses{border-radius:12px !important}
+.fbmono{font-family:var(--cx-mono) !important; font-size:12px !important}
+.behind{color:var(--rose) !important}
+
+/* the sticky tip note becomes a plain card */
+.wnote, .wnote.tipnote{width:auto !important; margin:16px 0 4px !important; padding:12px 40px 12px 16px !important; transform:none !important; border-radius:12px !important;
+ background:var(--panel) !important; color:var(--ink) !important; border:1px solid var(--line) !important; box-shadow:none !important}
+.wnote::before{display:none !important}
+.wnote b{font:500 13px/16px var(--f) !important; color:var(--muted) !important; letter-spacing:0 !important; text-transform:none !important}
+.wnote p{font-size:14px !important; line-height:20px !important; font-weight:400 !important; color:var(--ink) !important}
+.wnote .wnx{color:var(--cx-t3) !important}
+.wnote .tipact{background:var(--surface) !important; color:var(--ink) !important; border:1px solid var(--line) !important; border-radius:8px !important}
+.wnote.pop{animation:none !important}
+
+/* the task list: sentence-case groups, mono times, square ticks */
+.tlg{font:400 13px/16px var(--f) !important; color:var(--muted) !important; margin-top:24px !important}
+.tlr{min-height:44px !important}
+.tlr .tm{font-size:12px !important; color:var(--cx-t3) !important}
+.tlr .tm small{font-size:12px !important; margin-left:2px !important}
+.tlr .main{font-size:15px !important}
+.tlr .dot::before{width:18px !important; height:18px !important; border-radius:6px !important; border:1.5px solid rgba(236,235,227,.28) !important; background:var(--ground) !important; box-shadow:none !important}
+.tlr.untimed .dot::before{width:18px !important; height:18px !important}
+.tlr.done .dot::before{background:var(--mint) !important; border-color:var(--mint) !important}
+.tlr.current .dot::before{border-color:var(--peach) !important; background:var(--ground) !important; box-shadow:none !important}
+.tlr.miss .dot::before{border-color:var(--rose) !important; background:transparent !important}
+.tlr .r{font:400 12px/16px var(--cx-mono) !important; color:var(--cx-t3) !important}
+.tlr .ed{opacity:.5 !important}
+.tlnow::before{content:"Now" !important; font:400 12px/16px var(--cx-mono) !important; color:var(--peach) !important; letter-spacing:0 !important}
+.tlnow::after{box-shadow:none !important; width:10px !important; height:10px !important; border-radius:3px !important}
+
+/* the next-up card */
+.donext{background:var(--panel) !important; border:1px solid var(--line) !important; border-radius:14px !important; box-shadow:none !important}
+.donext .eyebrow{font:400 12px/16px var(--f) !important; color:var(--cx-t3) !important; letter-spacing:0 !important; text-transform:none !important}
+.donext .eyebrow.nowchip{color:var(--peach) !important}
+.donext .eyebrow.misschip{color:var(--rose) !important}
+#dnt{font-size:20px !important; line-height:26px !important; font-weight:500 !important}
+#dnsub{font-size:13px !important; line-height:20px !important; color:var(--muted) !important}
+.donext button{border-radius:10px !important; box-shadow:none !important; font-weight:500 !important}
+#dndone{background:#ecebe3 !important; color:#141511 !important}
+.donext :is(#dnskip, .ghost, .link){background:var(--surface) !important; color:var(--ink) !important; border:1px solid var(--line) !important}
+#dnxp{font-family:var(--cx-mono) !important; color:var(--cx-t3) !important}
+.mtag{border-radius:4px !important; font:400 11px/16px var(--cx-mono) !important; background:var(--surface) !important; color:var(--muted) !important}
+.mtag.nowt{color:var(--peach) !important}
+.mtag.nextt{color:var(--muted) !important}
+
+/* projects block on Today (from v86) */
+.pjtoday .pjit{background:var(--panel) !important; border:1px solid var(--line) !important}
+
+/* week numbers and the lock-in ring */
+.wkd b{font:400 14px/1 var(--cx-mono) !important; color:var(--muted)}
+.wkd.today b{color:var(--ink) !important; font-weight:500 !important}
+.wkr .wkp{stroke:var(--peach) !important}
+.week .wkd.today .wkr b{color:var(--ink) !important}
+.week .wkd.clear .wkr b{color:var(--mint) !important}
+
+/* time column wide enough for "10:30 pm" in mono */
+html body .tlr{padding-left:72px !important}
+html body .tlr .tm{width:60px !important; white-space:nowrap}
+html body .tlg, html body .tlnow{margin-left:72px !important}
+html body .tlnow::before{left:-72px !important; width:60px !important}
+.mtag{font-family:var(--f) !important; font-size:12px !important; padding:2px 6px !important; white-space:nowrap}
+/* "Missed · tap to do" → "Missed" so task names keep their line */
+.tlr .mtag:not(.nowt):not(.nextt){font-size:0 !important; padding:2px 6px !important; color:var(--rose) !important; background:none !important; border:1px solid rgba(217,135,111,.35) !important}
+.tlr .mtag:not(.nowt):not(.nextt)::after{content:"Missed"; font:400 12px/16px var(--f)}
+/* long names: tag drops under the title (indented past the box), words never split mid-word */
+.tlr .main{flex-wrap:wrap !important; row-gap:4px !important}
+.tlr .main .t{flex:1 1 calc(100% - 32px) !important; min-width:0; overflow-wrap:normal !important; word-break:normal !important}
+.tlr .main .mtag{margin-left:32px !important}
+.tlr .r{white-space:normal !important; max-width:72px; text-align:right; overflow-wrap:normal}
