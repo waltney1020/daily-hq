@@ -818,7 +818,7 @@ function editTrade(a,id,preset={}){const k=TKIND[a]||"wl",isNew=!id,stake=+S.set
   <div class="field"><label>Side</label>${opts("side",a==="poly"?[["Up","Up"],["Down","Down"],["","None"]]:[["Yes","Yes"],["No","No"],["","None"]],t.side||"")}</div>
   <div class="field"><label for="f-title">Market</label><input id="f-title" value="${v(t.title)}" placeholder="${a==="pred"?"Fed cuts in December":"BTC Up/Down"}" autocomplete="off"></div>`;
  if(k==="ls")body=`<div class="field"><label>Side</label>${opts("side",[["Long","Long"],["Short","Short"]],t.side||"Long","wl")}</div>
-  ${a==="fut"?`<div class="field"><label>Market</label>${opts("venue",[["Liquid Brokers","Liquid Brokers"],["THTrader","THTrader"],["Other","Other"]],t.venue||"Liquid Brokers")}</div>`:""}
+  ${a==="fut"?`<div class="field"><label>Market</label>${opts("venue",[["Liquid Brokers","Liquid Brokers"],["THTrader","THTrader"],["FTMO","FTMO"],["Genesis FX","Genesis FX"],["Other","Other"]],t.venue||"Liquid Brokers")}</div>`:""}
   ${a==="dman"?`<div class="field"><label for="f-venue">Market or exchange</label><input id="f-venue" value="${v(t.venue)}" placeholder="Bybit, Kraken, your broker…" autocomplete="off"></div>`:""}
   <div class="field"><label for="f-title">${a==="fut"?"Contract":"Instrument"}</label><input id="f-title" value="${v(t.title)}" placeholder="${a==="fut"?"ES, NQ, CL…":"BTC-PERP"}" autocomplete="off"></div>
   <div class="pair">${num("f-entry","Entry price",t.entry)}${num("f-exit","Exit price",t.exit,"Still open")}</div>
