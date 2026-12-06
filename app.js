@@ -2425,7 +2425,7 @@ $("qlog").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.datas
  if(q==="task"){go("today");setTimeout(()=>{$("nt").scrollIntoView({block:"center"});$("nt").focus()},350)}
  if(q==="puff"){const X=SM();if(X.active){X.active.puffs++;save();toast(`Puff logged · ${X.active.puffs} this session`)}else{startSmoke(S.ui.smokeLimit??5);SM().active.puffs=1;save()}go("smoke")}
  if(q==="calm")openCalm();
- if(q==="ask")toast("✨ Ask is coming soon: a private assistant that runs on this phone")});
+ if(q==="ask"){if(typeof openAsk==="function")setTimeout(openAsk,200);else toast("✨ Ask is still loading. Try again in a moment")}});
 /* ================= Health · "Human OS" =================
    One page that reads everything already logged (water, food and the hunger bar, main workouts, smoke sessions,
    weight) plus two new logs: quick mood check-ins and vitamins. Each body system gets a 0–100 score that moves
