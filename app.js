@@ -1007,6 +1007,10 @@ const JB={
 const JEND="Anything else? Tap Done when you're finished.",JFACES=["😞","😕","😐","🙂","😄"],JGOAL=50;
 const JTHEMES=[["chat","Conversation","💬"],["paper","Notebook","📓"],["focus","Focus","✨"]];
 const jtheme=()=>JTHEMES.some(t=>t[0]===S.settings.jtheme)?S.settings.jtheme:"chat";
+// James v86: each book can open as a blank page (no questions). It remembers the last choice per book.
+const jBlank=k=>!!(S.settings.jblank&&S.settings.jblank[k]);
+const jwLook=()=>JW&&jBlank(JW.k)&&jtheme()==="chat"?"focus":jtheme(); // a blank page never uses the chat look
+const jPics=e=>(e&&e.qa||[]).flatMap(t=>t.pics||[]);
 const jPrompt=(k,n=0)=>{const p=JB[k].p;return p[(Math.floor(Date.now()/864e5)+n)%p.length]};
 const jWords=t=>(String(t||"").trim().match(/\S+/g)||[]).length;
 const jAll=()=>BOOKS.flatMap(b=>S.journal[b[0]].map(e=>({...e,k:b[0]})));
@@ -1029,49 +1033,55 @@ function renderJournal(){const el=$("jhome");if(!el)return;
  <div class="jlab">Your entries<b>${list.length}</b></div>
  <div class="jchips"><button type="button" data-f="all" class="${f==="all"?"on":""}">All</button>${BOOKS.map(([k])=>`<button type="button" data-f="${k}" class="${f===k?"on":""}" style="--bc:${JB[k].c}"><i></i>${esc(bookName(k))}</button>`).join("")}</div>
  <div class="jfeed">${shown.length?shown.map(e=>{const d=jDay(e.ts),h=d!==lastDay?`<div class="jday">${esc(d)}</div>`:"",r=jRest(e);lastDay=d;
-  return h+`<button class="jent" data-k="${e.k}" data-id="${e.id}" style="--bc:${JB[e.k].c}"><i></i><span><b>${e.k==="emotions"&&e.mood!=null&&e.mood!==""?JFACES[e.mood]+" ":""}${esc(e.title||"Untitled")}</b>${r?`<p>${esc(r)}</p>`:""}<small>${esc(bookName(e.k))} · ${new Date(e.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}${(e.tags||[]).length?" · "+e.tags.map(t=>esc(t.split(" ")[0])).join(" "):""}</small></span></button>`}).join("")
+  return h+`<button class="jent" data-k="${e.k}" data-id="${e.id}" style="--bc:${JB[e.k].c}"><i></i><span><b>${e.k==="emotions"&&e.mood!=null&&e.mood!==""?JFACES[e.mood]+" ":""}${esc(e.title||"Untitled")}</b>${r?`<p>${esc(r)}</p>`:""}<small>${esc(bookName(e.k))} · ${new Date(e.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}${(e.tags||[]).length?" · "+e.tags.map(t=>esc(t.split(" ")[0])).join(" "):""}${jPics(e).length?" · 🖼️ "+jPics(e).length:""}</small></span>${jPics(e).length?`<span class="jth"><img data-pic="${jPics(e)[0]}" alt=""></span>`:""}</button>`}).join("")
   +(list.length>shown.length?`<button type="button" class="jmore" id="jmore">Show ${list.length-shown.length} more</button>`:""):`<div class="empty"><b>Nothing here yet</b>Tap a book above and answer its question.</div>`}</div>`;
  el.querySelectorAll(".jcard").forEach(b=>b.onclick=()=>{S.ui.book=b.dataset.k;editEntry(b.dataset.k)});
  el.querySelectorAll(".jchips button").forEach(b=>b.onclick=()=>{S.ui.jf=b.dataset.f;jMore=false;save();renderJournal()});
  el.querySelectorAll(".jent").forEach(b=>b.onclick=()=>editEntry(b.dataset.k,b.dataset.id));
- const m=$("jmore");if(m)m.onclick=()=>{jMore=true;renderJournal()}}
+ const m=$("jmore");if(m)m.onclick=()=>{jMore=true;renderJournal()};if(window.PICS)PICS.hydrate(el)}
 
 /* ----- the writing page ----- */
 let JW=null,jwTimer=0,jwRec=null;
 function editEntry(k,id,o={}){if(!JB[k])k="notes";const old=id?S.journal[k].find(x=>x.id===id):null;if(id&&!old)return;
- const turns=old?(old.qa&&old.qa.length?old.qa.map(t=>({q:t.q||null,a:t.a||""})):[{q:null,a:old.title&&old.body&&!old.body.startsWith(old.title.replace(/…$/,""))?old.title+"\n"+old.body:(old.body||old.title||"")}]):[{q:jPrompt(k),a:""}];
+ const turns=old?(old.qa&&old.qa.length?old.qa.map(t=>({q:t.q||null,a:t.a||"",pics:[...(t.pics||[])]})):[{q:null,a:old.title&&old.body&&!old.body.startsWith(old.title.replace(/…$/,""))?old.title+"\n"+old.body:(old.body||old.title||""),pics:[]}]):[{q:jBlank(k)?null:jPrompt(k),a:"",pics:[]}];
  JW={k,e:old,turns,tags:new Set(old&&old.tags||[]),mood:old?(old.mood??null):(o.mood??null),pn:0,fn:turns.filter(t=>JB[k].f.includes(t.q)).length,ended:turns.some(t=>t.q===JEND),
   w50:jWords(turns.map(t=>t.a).join(" "))>=JGOAL,editing:-1,sure:false,draft:""};
  openSheet(`<div class="jw" id="jw"></div>`,s=>{s.dataset.kind="jw";jwDraw()})}
 function jwNextQ(){const B=JB[JW.k],pool=[...B.p,...B.f],cur=JW.turns.map(t=>t.q);for(let i=0;i<pool.length;i++){const q=pool[(JW.pn+i)%pool.length];if(!cur.includes(q)){JW.pn=(JW.pn+i+1)%pool.length;return q}}JW.pn++;return pool[JW.pn%pool.length]}
 function jwFollow(){const B=JB[JW.k];if(JW.fn<B.f.length)return B.f[JW.fn++];if(!JW.ended){JW.ended=true;return JEND}return null}
-function jwDraw(){const w=$("jw");if(!w||!JW)return;const{k}=JW,th=jtheme(),B=JB[k],SR=window.SpeechRecognition||window.webkitSpeechRecognition,T=JTHEMES.find(t=>t[0]===th);
+function jwDraw(){const w=$("jw");if(!w||!JW)return;const{k}=JW,th=jwLook(),blank=jBlank(k),B=JB[k],SR=window.SpeechRecognition||window.webkitSpeechRecognition,T=JTHEMES.find(t=>t[0]===jtheme());
  const tagBtns=k==="emotions"?JFACES.map((f,i)=>`<button type="button" data-m="${i}" class="${JW.mood===i?"on":""}" aria-label="${MOODS[i]}">${f}<small>${MOODS[i]}</small></button>`).join(""):B.t.map(t=>`<button type="button" data-t="${esc(t)}" class="${JW.tags.has(t)?"on":""}">${esc(t)}</button>`).join("");
  const top=`<div class="jwtop"><span class="jwbk"><i></i>${esc(bookName(k))}</span><span class="jwsv" id="jw-sv">${JW.e?"Saved ✓":"Saves as you go"}</span>${JW.e?`<button type="button" class="jwic" id="jw-del" aria-label="Delete entry">🗑</button>`:""}<button type="button" class="jwic" id="jw-th" aria-label="Change the look (now ${T[1]})">${T[2]}</button><button type="button" class="jwdone" id="jw-done">Done</button></div>`;
  const meter=`<span class="jwwc"><span id="jw-wc"></span><span class="jwm"><i id="jw-m"></i></span></span>`;
  const tagrow=`<div class="jwtags ${k==="emotions"?"faces":""}"><span>${k==="emotions"?"Feeling":"Tag it"}</span>${tagBtns}</div>`;
- const mic=SR?`<button type="button" class="jwic jwmic" id="jw-mic" aria-label="Speak instead of typing">🎤</button>`:"";
+ const mic=(SR?`<button type="button" class="jwic jwmic" id="jw-mic" aria-label="Speak instead of typing">🎤</button>`:"")+(window.PICS?`<button type="button" class="jwic" id="jw-pic" aria-label="Add a picture">🖼️</button>`:"");
+ const mode=`<div class="jwmode" role="group" aria-label="Prompts or blank page"><button type="button" data-mode="p" class="${blank?"":"on"}">💬 Prompts</button><button type="button" data-mode="b" class="${blank?"on":""}">📄 Blank</button></div>`;
+ const pics=(t,i)=>(t.pics||[]).length?`<div class="jpics">${t.pics.map(id=>`<button type="button" class="jpic" data-pv="${i}|${id}" aria-label="Open picture"><img data-pic="${id}" alt=""></button>`).join("")}</div>`:"";
  w.className="jw jw-"+th;w.style.setProperty("--bc",B.c);
  if(th==="chat"){const last=JW.turns[JW.turns.length-1],quick=JW.turns.length===1&&!last.a&&JW.editing<0;
-  w.innerHTML=top+`<div class="jwmsgs" id="jw-body"><div class="jwday">${esc(jDay(JW.e?JW.e.ts:Date.now()))}</div>${JW.turns.map((t,i)=>(t.q?`<div class="jb j">${esc(t.q)}</div>`:"")+(t.a&&i!==JW.editing?`<button type="button" class="jb me" data-i="${i}" aria-label="Edit this answer">${esc(t.a)}</button>`:"")).join("")}</div>
+  w.innerHTML=top+mode+`<div class="jwmsgs" id="jw-body"><div class="jwday">${esc(jDay(JW.e?JW.e.ts:Date.now()))}</div>${JW.turns.map((t,i)=>(t.q?`<div class="jb j">${esc(t.q)}</div>`:"")+(t.a&&i!==JW.editing?`<button type="button" class="jb me" data-i="${i}" aria-label="Edit this answer">${esc(t.a)}</button>`:"")+pics(t,i)).join("")}</div>
   ${quick?`<div class="jwquick">${B.q.map(q=>`<button type="button">${esc(q)}</button>`).join("")}</div>`:""}${tagrow}
   <div class="jwbar"><button type="button" class="jwlink" id="jw-new">↻ New question</button>${meter}</div>
   <div class="jwcomp">${mic}<textarea id="jw-in" rows="1" placeholder="${JW.editing>=0?"Edit your answer…":"Type your answer…"}" aria-label="Your answer">${esc(JW.draft||"")}</textarea><button type="button" class="jwsend" id="jw-send" aria-label="Send">↑</button></div>`}
  else{const dt=new Date(JW.e?JW.e.ts:Date.now());
-  w.innerHTML=top+`<div class="jwpage" id="jw-body">${th==="paper"?`<div class="jwdate">${esc(dt.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))}</div>`:`<small class="jwey">${esc(B.em+" "+bookName(k))} · ${esc(jDay(dt))}</small>`}
-   ${JW.turns.map((t,i)=>`${t.q?`<h3 class="jwq">${esc(t.q)}</h3>`:""}<textarea class="jwa" data-i="${i}" rows="${th==="paper"?3:2}" placeholder="${i===0?(th==="focus"?"Just start. Nobody reads this but you.":"Start writing…"):"Keep going…"}" aria-label="${esc(t.q||"Your entry")}">${esc(t.a)}</textarea>`).join("")}
-   <button type="button" class="jwdeep" id="jw-deep">＋ Go deeper</button></div>
-  ${tagrow}<div class="jwbar">${mic}<button type="button" class="jwlink" id="jw-new">↻ New question</button>${meter}</div>`}
- jwBind();jwMeter();const b=$("jw-body");if(th==="chat")b.scrollTop=b.scrollHeight}
+  w.innerHTML=top+mode+`<div class="jwpage" id="jw-body">${th==="paper"?`<div class="jwdate">${esc(dt.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))}</div>`:`<small class="jwey">${esc(B.em+" "+bookName(k))} · ${esc(jDay(dt))}</small>`}
+   ${JW.turns.map((t,i)=>`${t.q?`<h3 class="jwq">${esc(t.q)}</h3>`:""}<textarea class="jwa" data-i="${i}" rows="${th==="paper"?3:2}" placeholder="${i===0?(th==="focus"||blank?"Just start. Nobody reads this but you.":"Start writing…"):"Keep going…"}" aria-label="${esc(t.q||"Your entry")}">${esc(t.a)}</textarea>${pics(t,i)}`).join("")}
+   ${blank?"":`<button type="button" class="jwdeep" id="jw-deep">＋ Go deeper</button>`}</div>
+  ${tagrow}<div class="jwbar">${mic}${blank?"":`<button type="button" class="jwlink" id="jw-new">↻ New question</button>`}${meter}</div>`}
+ jwBind();jwMeter();if(window.PICS)PICS.hydrate(w);const b=$("jw-body");if(th==="chat")b.scrollTop=b.scrollHeight}
 const jwGrow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
 function jwBind(){const w=$("jw");if(!w)return;const th=w.classList.contains("jw-chat")?"chat":w.classList.contains("jw-paper")?"paper":"focus"; // bind to what is on screen
  w.querySelector("#jw-done").onclick=()=>{jwFlush();closeSheet()};
- w.querySelector("#jw-th").onclick=()=>{jwCommitDraft();const i=JTHEMES.findIndex(t=>t[0]===th),n=JTHEMES[(i+1)%JTHEMES.length];S.settings.jtheme=n[0];save();jwDraw();toast(n[2]+" "+n[1]+" look")};
+ w.querySelector("#jw-th").onclick=()=>{jwCommitDraft();const i=JTHEMES.findIndex(t=>t[0]===jtheme()),n=JTHEMES[(i+1)%JTHEMES.length];S.settings.jtheme=n[0];save();jwDraw();toast(n[2]+" "+n[1]+" look")};
  const del=w.querySelector("#jw-del");if(del)del.onclick=()=>{if(!JW.sure){JW.sure=true;del.textContent="Delete?";del.classList.add("sure");setTimeout(()=>{if(del.isConnected){JW.sure=false;del.textContent="🗑";del.classList.remove("sure")}},3000);return}
-  S.journal[JW.k]=S.journal[JW.k].filter(x=>x.id!==JW.e.id);save();JW=null;closeSheet();renderJournal();renderCards();toast("Entry deleted")};
+  if(window.PICS)PICS.del(jPics(JW.e)).catch(()=>{});S.journal[JW.k]=S.journal[JW.k].filter(x=>x.id!==JW.e.id);save();JW=null;closeSheet();renderJournal();renderCards();toast("Entry deleted")};
  w.querySelectorAll(".jwtags [data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;JW.tags.has(t)?JW.tags.delete(t):JW.tags.add(t);b.classList.toggle("on");jwChanged()});
  w.querySelectorAll(".jwtags [data-m]").forEach(b=>b.onclick=()=>{const m=+b.dataset.m;JW.mood=JW.mood===m?null:m;w.querySelectorAll(".jwtags [data-m]").forEach(x=>x.classList.toggle("on",+x.dataset.m===JW.mood));jwChanged()});
- w.querySelector("#jw-new").onclick=()=>{const last=JW.turns[JW.turns.length-1],q=jwNextQ();if(last.a.trim()||JW.editing>=0)JW.turns.push({q,a:""});else last.q=q;JW.editing=-1;jwDraw();jwFocus()};
+ const nq=w.querySelector("#jw-new");if(nq)nq.onclick=()=>{const last=JW.turns[JW.turns.length-1],q=jwNextQ();if(last.a.trim()||(last.pics||[]).length||JW.editing>=0)JW.turns.push({q,a:"",pics:[]});else last.q=q;JW.editing=-1;jwDraw();jwFocus()};
+ w.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>jwMode(b.dataset.mode==="b"));
+ const pb=w.querySelector("#jw-pic");if(pb)pb.onclick=()=>{const fi=document.activeElement&&document.activeElement.classList.contains("jwa")?+document.activeElement.dataset.i:null;PICS.pick(f=>jwAddPics(f,fi))};
+ w.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{const [i,id]=b.dataset.pv.split("|");PICS.view(id,()=>{const t=JW&&JW.turns[+i];if(!t)return;t.pics=(t.pics||[]).filter(x=>x!==id);PICS.del(id).catch(()=>{});jwChanged(true);jwDraw()})});
+ w.onpaste=e=>{if(!window.PICS)return;const f=PICS.clip(e);if(!f.length)return;e.preventDefault();const a=e.target&&e.target.classList&&e.target.classList.contains("jwa")?+e.target.dataset.i:null;jwAddPics(f,a)};
  const mic=w.querySelector("#jw-mic");if(mic)mic.onclick=()=>jwMic(mic);
  if(th==="chat"){const inp=w.querySelector("#jw-in"),send=()=>jwSend(inp.value);
   inp.oninput=()=>{JW.draft=inp.value;jwGrow(inp);jwChanged()};w.querySelector("#jw-send").onclick=send;
@@ -1080,31 +1090,44 @@ function jwBind(){const w=$("jw");if(!w)return;const th=w.classList.contains("jw
   w.querySelectorAll(".jb.me").forEach(b=>b.onclick=()=>{jwCommitDraft();JW.editing=+b.dataset.i;JW.draft=JW.turns[JW.editing].a;jwDraw();jwFocus()});
   if(JW.editing>=0)jwGrow(inp)}
  else{w.querySelectorAll(".jwa").forEach(t=>{jwGrow(t);t.oninput=()=>{JW.turns[+t.dataset.i].a=t.value;jwGrow(t);jwChanged()}});
-  w.querySelector("#jw-deep").onclick=()=>{const last=JW.turns[JW.turns.length-1];if(!last.a.trim()){jwFocus();toast("Answer this one first");return}
+  const dp=w.querySelector("#jw-deep");if(dp)dp.onclick=()=>{const last=JW.turns[JW.turns.length-1];if(!last.a.trim()){jwFocus();toast("Answer this one first");return}
    const q=jwFollow()||"What else is on your mind?";JW.turns.push({q,a:""});jwDraw();jwFocus()}}}
-function jwFocus(){const w=$("jw");if(!w)return;const t=jtheme()==="chat"?w.querySelector("#jw-in"):[...w.querySelectorAll(".jwa")].pop();if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}t.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+// switch between the book's questions and a blank page (James v86)
+function jwMode(b){if(!JW||jBlank(JW.k)===b)return;jwCommitDraft();S.settings.jblank={...(S.settings.jblank||{}),[JW.k]:b};save();
+ const has=JW.turns.some(t=>t.a.trim()||(t.pics||[]).length),last=JW.turns[JW.turns.length-1];
+ if(!has)JW.turns=[{q:b?null:jPrompt(JW.k),a:"",pics:[]}];
+ else if(b){if(!last.a.trim()&&!(last.pics||[]).length&&last.q)last.q=null}
+ else{const q=jwNextQ();if(last.a.trim()||(last.pics||[]).length)JW.turns.push({q,a:"",pics:[]});else last.q=q}
+ JW.editing=-1;jwDraw();jwFocus()}
+// pictures pasted or picked: they join the part you are writing in, and the page continues under them
+async function jwAddPics(files,at){if(!JW||!window.PICS)return;const sv=$("jw-sv");if(sv)sv.textContent="Adding picture…";jwCommitDraft();
+ const ids=await PICS.addMany(files);if(!ids.length||!JW){if(sv)sv.textContent="Saved ✓";return}
+ const L=JW.turns,i=at!=null&&L[at]?at:L.length-1,t=L[i];t.pics=[...(t.pics||[]),...ids];
+ if(jwLook()!=="chat"&&i===L.length-1)L.push({q:null,a:"",pics:[]});
+ JW.dirty=true;jwFlush();jwDraw();jwFocus();toast(ids.length>1?ids.length+" pictures added":"Picture added")}
+function jwFocus(){const w=$("jw");if(!w)return;const t=jwLook()==="chat"?w.querySelector("#jw-in"):[...w.querySelectorAll(".jwa")].pop();if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}t.scrollIntoView({block:"nearest",behavior:"smooth"})}}
 function jwSend(txt){txt=String(txt||"").trim();if(!txt||!JW)return;JW.draft="";
  if(JW.editing>=0){JW.turns[JW.editing].a=txt;JW.editing=-1;jwChanged(true);jwDraw();return}
  const last=JW.turns[JW.turns.length-1];if(!last.a.trim())last.a=txt;else JW.turns.push({q:null,a:txt});
  jwChanged(true);const q=jwFollow();jwDraw();if(!q)return;
  const body=$("jw-body");body.insertAdjacentHTML("beforeend",`<div class="jtyping"><i></i><i></i><i></i></div>`);body.scrollTop=body.scrollHeight;
- setTimeout(()=>{if(!JW||!$("jw"))return;JW.turns.push({q,a:""});if(jtheme()==="chat"){const inp=$("jw-in"),had=document.activeElement===inp;jwDraw();const n=$("jw-in");if(n){jwGrow(n);if(had)n.focus()}}},RM?0:850)}
-function jwWordCount(){if(!JW)return 0;let t=JW.turns.map(x=>x.a).join(" ");if(jtheme()==="chat"&&JW.editing<0){const i=$("jw-in");if(i)t+=" "+i.value}return jWords(t)}
+ setTimeout(()=>{if(!JW||!$("jw"))return;JW.turns.push({q,a:""});if(jwLook()==="chat"){const inp=$("jw-in"),had=document.activeElement===inp;jwDraw();const n=$("jw-in");if(n){jwGrow(n);if(had)n.focus()}}},RM?0:850)}
+function jwWordCount(){if(!JW)return 0;let t=JW.turns.map(x=>x.a).join(" ");if(jwLook()==="chat"&&JW.editing<0){const i=$("jw-in");if(i)t+=" "+i.value}return jWords(t)}
 function jwMeter(){const n=jwWordCount(),wc=$("jw-wc"),m=$("jw-m");if(wc)wc.textContent=n>=JGOAL?`${n} words ✓`:`${n} / ${JGOAL} words`;if(m)m.style.width=Math.min(100,n/JGOAL*100)+"%";
  if(n>=JGOAL&&!JW.w50){JW.w50=true;setTimeout(()=>{const s=jStreak();toast(`🔥 ${JGOAL} words! Journal streak: ${s} day${s===1?"":"s"}`)},400)}}
 function jwChanged(now){if(JW)JW.dirty=true;const sv=$("jw-sv");if(sv)sv.textContent="Saving…";jwMeter();clearTimeout(jwTimer);if(now)jwFlush();else jwTimer=setTimeout(jwFlush,600)}
 // The reply box (Conversation look) is a draft: it saves with the entry even if you never press send.
 function jwWithDraft(){const t=JW.turns.map(x=>({...x})),d=(JW.draft||"").trim();if(!d)return t;if(JW.editing>=0&&t[JW.editing]){t[JW.editing].a=d;return t}const last=t[t.length-1];if(last&&!last.a.trim())last.a=d;else t.push({q:null,a:d});return t}
 function jwCommitDraft(){if(!JW||!(JW.draft||"").trim())return;JW.turns=jwWithDraft();JW.draft="";JW.editing=-1}
-function jwFlush(){clearTimeout(jwTimer);if(!JW||!JW.dirty)return;JW.dirty=false;const{k}=JW,qa=jwWithDraft().filter(t=>t.a.trim()).map(t=>({q:t.q,a:t.a.trim()}));
+function jwFlush(){clearTimeout(jwTimer);if(!JW||!JW.dirty)return;JW.dirty=false;const{k}=JW,qa=jwWithDraft().filter(t=>t.a.trim()||(t.pics||[]).length).map(t=>({q:t.q,a:t.a.trim(),...((t.pics||[]).length?{pics:[...t.pics]}:{})}));
  if(!qa.length){const sv=$("jw-sv");if(sv)sv.textContent=JW.e?"Saved ✓":"Saves as you go";return}
- const ans=qa.map(t=>t.a),full=ans.join("\n\n");let title=k==="gratitude"&&ans.length>1?ans.join(" · "):full.split("\n")[0];if(title.length>60)title=title.slice(0,57)+"…";
+ const ans=qa.map(t=>t.a).filter(Boolean),full=ans.join("\n\n");let title=!ans.length?"🖼️ Picture":k==="gratitude"&&ans.length>1?ans.join(" · "):full.split("\n")[0];if(title.length>60)title=title.slice(0,57)+"…";
  let isNew=false;if(!JW.e){JW.e={id:uid(),ts:Date.now()};S.journal[k].push(JW.e);isNew=true}
  Object.assign(JW.e,{title,body:full,qa,tags:[...JW.tags],mood:k==="emotions"?JW.mood:null});
  if(isNew)addXP(5);save();const sv=$("jw-sv");if(sv)sv.textContent=isNew?"Saved ✓ · +5 XP":"Saved ✓";
  if(isNew&&$("jw")&&!$("jw-del")){const th=$("jw-th");th.insertAdjacentHTML("beforebegin",`<button type="button" class="jwic" id="jw-del" aria-label="Delete entry">🗑</button>`);jwBind()}}
 function jwMic(btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;if(jwRec){jwRec.stop();return}
- const th=jtheme(),tgt=th==="chat"?$("jw-in"):(document.activeElement&&document.activeElement.classList.contains("jwa")?document.activeElement:[...$("jw").querySelectorAll(".jwa")].pop());if(!tgt)return;
+ const th=jwLook(),tgt=th==="chat"?$("jw-in"):(document.activeElement&&document.activeElement.classList.contains("jwa")?document.activeElement:[...$("jw").querySelectorAll(".jwa")].pop());if(!tgt)return;
  const r=new SR();r.lang=navigator.language||"en-US";r.interimResults=false;jwRec=r;btn.classList.add("on");
  r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(" ").trim();if(!t)return;tgt.value=(tgt.value.trim()?tgt.value.trim()+" ":"")+t;tgt.dispatchEvent(new Event("input"))};
  r.onend=r.onerror=()=>{jwRec=null;btn.classList.remove("on")};try{r.start()}catch(e){jwRec=null;btn.classList.remove("on")}}
@@ -2246,11 +2269,13 @@ function openSettings(focus){const s=S.settings,hidden=Object.keys(ACCTS).reduce
   const r=root.querySelector("#s-reset");r.onclick=()=>{if(!r.dataset.sure){r.dataset.sure=1;r.textContent="Tap again to erase";root.querySelector("#s-conf").innerHTML=`<div class="confirm">This deletes all trades, tasks, journal entries and settings on this phone. Save a backup first if you might want them back.</div>`;return}
    S=defaults();save();closeSheet();renderAll();toast("Everything erased")}})}
 // Backup: on phones use the share sheet (AirDrop, Messages, Save to Files). A plain download gets stuck in an iPhone Home Screen app.
-function exportData(){const json=JSON.stringify(S,null,1),name=`daily-hq-backup-${dkey()}.json`;
+function exportData(){if(window.PICS&&PICS.pending()){PICS.prep();toast("Getting your pictures ready. Tap Back up again in a second.");return}
+ const pm=window.PICS?PICS.dump():null,json=JSON.stringify(pm&&Object.keys(pm).length?{...S,_pics:pm}:S,null,1),name=`daily-hq-backup-${dkey()}.json`;
  const dl=()=>{const blob=new Blob([json],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("Backup saved to your downloads")};
  let file=null;try{file=new File([json],name,{type:"application/json"})}catch(e){}
  if(file&&matchMedia("(hover:none)").matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:"Op-Lock In backup"}).then(()=>toast("Backup shared")).catch(e=>{if(e&&e.name!=="AbortError")dl()});else dl()}
-$("importfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.v!==1||!d.trades||!d.journal)throw 0;S=d;save();closeSheet();renderAll();toast("Backup restored")}catch(x){toast("That file isn't a Op-Lock In backup")}e.target.value=""};
+$("importfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.v!==1||!d.trades||!d.journal)throw 0;const pm=d._pics;delete d._pics;S=d;save();closeSheet();renderAll();toast("Backup restored");
+  if(pm&&window.PICS)PICS.restore(pm).then(n=>{if(n){toast(`Backup restored · ${n} picture${n===1?"":"s"}`);renderAll()}})}catch(x){toast("That file isn't a Op-Lock In backup")}e.target.value=""};
 
 /* ================= home theatre ================= */
 const CARDS=[
@@ -2668,6 +2693,7 @@ function vitNotifs(now){const V=HL().vit;if(!V.remind||!V.list.length)return[];c
 
 /* More sheet */
 const SECTIONS=[["trades","Trades","linear-gradient(160deg,#2BB08C,#167A62)","#fff",'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>'],
+ ["@proj","Projects","linear-gradient(160deg,#E7C08E,#A8743A)","#fff",'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13l2.5 2.5L16 11"/>'],
  ["@arena","Arena","linear-gradient(160deg,#F2D27A,#B8902E)","#fff",'<path d="M5 19l9-9M14 10l3-3 2 2-3 3M14 10l-2-2M7 21l-2-2M19 19l-9-9M10 10L7 7 5 9l3 3M10 10l2-2M17 21l2-2"/>'],
  ["journal","Journal","linear-gradient(160deg,#71E4DA,#41B3A4)","#fff",'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5"/>'],
  ["food","Food","linear-gradient(160deg,#8DBE45,#5A8424)","#fff",'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2 1.5-3 4-3 7h3"/>'],
@@ -2676,13 +2702,14 @@ const SECTIONS=[["trades","Trades","linear-gradient(160deg,#2BB08C,#167A62)","#f
  ["@vit","Vitamins","linear-gradient(160deg,#4FB58A,#257A58)","#fff",'<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10.2 8.2l4.3 6.2"/>']];
 const QUICK=[["checkin","Check in","linear-gradient(160deg,#A48BE8,#6A50C0)","🙂"],["weigh","Weigh-in","linear-gradient(160deg,#7D8C9A,#4E5C69)","⚖️"],["water","Water","linear-gradient(160deg,#5AA8DE,#2D6E9C)","💧"],["calm","Calm","linear-gradient(160deg,#59B394,#2E7D64)","🧘"]];
 // More sheet live cards: each section's accent colour and one live number from your data
-const MORE_ACC={trades:"#3FD3A4",journal:"#71E4DA",food:"#9BCB52",smoke:"#A497F0","@health":"#EE7A8E","@vit":"#5CC799","@arena":"#F2D27A",study:"#5CCFC0",grades:"#8FA0F0",checkin:"#B49DF0",weigh:"#9AA9B6",water:"#6CB8EE",calm:"#6CC4A4"};
+const MORE_ACC={trades:"#3FD3A4",journal:"#71E4DA",food:"#9BCB52",smoke:"#A497F0","@health":"#EE7A8E","@vit":"#5CC799","@arena":"#F2D27A","@proj":"#E7C08E",study:"#5CCFC0",grades:"#8FA0F0",checkin:"#B49DF0",weigh:"#9AA9B6",water:"#6CB8EE",calm:"#6CC4A4"};
 function moreSub(v){try{const em=x=>`<em>${x}</em>`;
  if(v==="trades"){const m=tstats(["poly","pred","cb","fut","dman"],"All");return m.today?em(pnlStr(m.today))+" today":"No trades closed today"}
  if(v==="journal"){const n=jStreak();return n?em(n+"-day")+" streak":"Write today to start a streak"}
  if(v==="food"){const t=foodTotals(),g=FO().goal.kcal;return em(t.kcal.toLocaleString())+" / "+g.toLocaleString()+" kcal"}
  if(v==="smoke"){const X=SM();if(X.active)return em("Session")+" running";const st=smokeStats();return st.last?em(sinceStr(Date.now()-st.last))+" smoke-free":"No sessions logged"}
  if(v==="@arena")return arenaSub();
+ if(v==="@proj")return typeof projSub==="function"?projSub():"";
  if(v==="@health")return"Body score "+em(healthScore());
  if(v==="@vit"){const t=vitToday();return t.total?em(t.taken)+" of "+t.total+" today":"Add your vitamins"}
  if(v==="study"&&typeof studyMin==="function"){const m=studyMin(),g=STU().goal;return em(m)+" / "+g+" min today"}
@@ -2705,7 +2732,7 @@ function moreSheet(){
  <h3 class="rh">Quick</h3><div class="mquick">${QUICK.map(([q,n,bg,ic])=>`<button class="mq" data-qk="${q}" style="--c:${MORE_ACC[q]||"#86D6CC"}"><span class="mcic e">${ic}</span>${n}</button>`).join("")}</div>
  <h3 class="rh">Shortcuts</h3><div class="sclist">${SHORTCUTS.map((s,i)=>`<button class="scitem" data-sc="${i}"><span class="tile" style="background:${s.bg};color:${s.fg}">${esc(s.tile)}</span>${esc(s.name)}</button>`).join("")}</div>
  <div class="btns" style="justify-content:center"><button class="link" id="mo-set">Settings</button></div>`,root=>{
-  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;closeSheet();if(v==="@arena")setTimeout(openArena,420);else if(v[0]==="@")setTimeout(()=>openHealth(v==="@vit"?"vit":"body"),420);else go(v)});
+  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;closeSheet();if(v==="@arena")setTimeout(openArena,420);else if(v==="@proj"){if(typeof openProjects==="function")setTimeout(()=>openProjects(),420)}else if(v[0]==="@")setTimeout(()=>openHealth(v==="@vit"?"vit":"body"),420);else go(v)});
   root.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{const q=b.dataset.qk;closeSheet();setTimeout(()=>{if(q==="checkin")checkIn();if(q==="weigh")weighSheet();if(q==="water"){go("today");openWater()}if(q==="calm")openCalm()},420)});
   root.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{closeSheet();openShortcut(SHORTCUTS[+b.dataset.sc])});
   root.querySelector("#mo-set").onclick=()=>{closeSheet();aboutSheet()}})}
