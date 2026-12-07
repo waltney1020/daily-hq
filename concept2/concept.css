@@ -174,3 +174,154 @@ html body .tlnow::before{content:"Now" !important; left:-76px !important; width:
  #tasks.tline.i2-in::after{animation:none !important}
  .tplus:active, .hchip:active, .cta:active{transform:none !important}
 }
+
+/* =====================================================================
+   Concept 2, every screen: the same world carried past Home and Today.
+   Shell army green, copper the one tint, iPhone text, Fraunces only for big titles,
+   no glass, no glow, no all-caps labels, emoji swapped for line icons (concept.js).
+   ===================================================================== */
+
+/* every screen: no text glow, no wide-tracked capitals, no frosted glass */
+body *:not(svg):not(svg *):not(canvas){text-shadow:none !important}
+body :is(.eyebrow, .rh, .lab, .jlab, .jday, .txh4, .eyebrow small, small, label, th, summary){text-transform:none !important; letter-spacing:0 !important}
+body :is(.panel, .mtabs, .sheetwrap, .wcard, .menu, .foodtop, .smhero){backdrop-filter:none !important; -webkit-backdrop-filter:none !important}
+body{font-family:var(--f) !important}
+body :is(input, textarea, select, button){font-family:var(--f)}
+
+/* small labels: sentence case, quiet, no kicker look */
+.eyebrow{font:600 13px/18px var(--f) !important; color:var(--muted) !important}
+.rh{font:600 13px/18px var(--f) !important; color:var(--muted) !important; margin:24px 0 8px !important}
+
+/* panels: solid raised surface, no gradient, no glow */
+.panel{background:var(--panel) !important; border:0 !important; border-radius:16px !important; box-shadow:none !important}
+.jcard, .txc, .rcard, .wcard, .menu, .foodtop, .smhero, .dayCard, .trhero{background-image:none !important; box-shadow:none !important}
+.jcard, .txc, .rcard{background-color:var(--panel) !important; border:0 !important}
+
+/* sheets: full-height pages in the shell colour, a plain dim behind them */
+.sheetwrap{background:rgba(6,8,5,.6) !important}
+html body .sheet{background:var(--ground) !important; --line:rgba(222,230,200,.10); --line2:rgba(222,230,200,.18); --muted:#b4bda2; --soft:#b4bda2; border-color:var(--line) !important; box-shadow:none !important}
+.sheet h2{font:500 34px/40px var(--i2-display) !important; font-variation-settings:"opsz" 72; letter-spacing:-.01em !important; text-wrap:balance}
+.sheet h3:not(.rh){font:600 17px/22px var(--f) !important}
+.sheetx{width:44px !important; height:44px !important; border-radius:22px !important; background:rgba(222,230,200,.08) !important; border:0 !important; color:var(--muted) !important}
+.grab{background:rgba(222,230,200,.25) !important}
+
+/* buttons: copper for the main action, quiet surface for the rest */
+:is(.cta, .action.p, .sheet .action.p, .jwsend, .glide, button.p, .add button[type=submit], #addf button){background:var(--peach) !important; color:var(--peach-ink) !important; border:0 !important; box-shadow:none !important; font-weight:600 !important; border-radius:12px !important}
+.action:not(.p){background:rgba(222,230,200,.08) !important; color:var(--ink) !important; border:0 !important; box-shadow:none !important; border-radius:12px !important; font-weight:600 !important}
+.link{color:var(--peach) !important; font-weight:500 !important}
+.opts button{background:rgba(222,230,200,.06) !important; border:0 !important; color:var(--ink) !important; border-radius:10px !important; min-height:44px !important; font:500 15px var(--f) !important}
+.opts button.on, .opts.days.dots button.on{background:var(--peach) !important; color:var(--peach-ink) !important}
+.chip{border-radius:8px !important; font:600 13px/18px var(--f) !important; background:rgba(222,230,200,.08) !important; border:0 !important; color:var(--ink) !important}
+.chip.on, .chip.nowchip{background:var(--peach) !important; color:var(--peach-ink) !important}
+.tsw.on{background:var(--peach) !important}
+
+/* segmented control: the iPhone kind */
+.seg, .mtabs{background:rgba(222,230,200,.07) !important; border:0 !important; border-radius:10px !important}
+.seg .hl, .mtabs .hl{background:#2d3a25 !important; box-shadow:none !important; border-radius:8px !important}
+.seg button, .mtabs button{font:500 14px/20px var(--f) !important; letter-spacing:0 !important; text-transform:none !important}
+
+/* fields: raised surface, 17px so iPhone doesn't zoom in, copper focus */
+body :is(input[type=text], input[type=number], input[type=search], input[type=time], input[type=date], input:not([type]), textarea:not(.jwa), select){background:var(--surface) !important; border:1px solid transparent !important; border-radius:12px !important; color:var(--ink) !important; font-size:17px !important; box-shadow:none !important}
+body :is(input, textarea, select):focus{border-color:var(--peach) !important; outline:none !important}
+body :not(.jwa)::placeholder{color:var(--i2-t3) !important; opacity:1}
+.field > span, .field > label, .field small{font:500 13px/18px var(--f) !important; color:var(--muted) !important}
+
+/* More sheet: one tint for every section icon instead of a rainbow */
+.morec{background:var(--panel) !important; border:0 !important; border-radius:14px !important; box-shadow:none !important}
+.mcic{background:rgba(207,127,76,.14) !important; color:var(--peach) !important; border-radius:10px !important}
+.mctx b{font:600 17px/22px var(--f) !important}
+.mctx small{font:400 13px/18px var(--f) !important; color:var(--muted) !important}
+.tile, .dci-tile, .trtile, .lftile{box-shadow:none !important; background-image:none !important}
+
+/* the + menu: plain rings, copper labels, no glow */
+.qorbit .disc{box-shadow:none !important; background:rgba(222,230,200,.06) !important; border:1px solid rgba(222,230,200,.12) !important}
+.qorbit .qlab{display:inline-flex !important; align-items:center; gap:8px; font:600 15px/20px var(--f) !important; color:var(--ink) !important; background:var(--panel) !important; border:0 !important; border-radius:12px !important; box-shadow:0 4px 16px rgba(0,0,0,.4) !important; text-shadow:none !important}
+.qorbit .qlab small{font:400 12px/16px var(--f) !important; color:var(--muted) !important}
+.qscrim{background:rgba(6,8,5,.7) !important; backdrop-filter:none !important}
+
+/* line icons that replace emoji in buttons and labels */
+.i2e{display:inline-flex; width:1.1em; height:1.1em; vertical-align:-.18em; color:var(--peach); flex:none}
+.i2e svg{width:100%; height:100%}
+
+/* journal */
+.jcard{border-radius:16px !important}
+.jlab{font:600 13px/18px var(--f) !important; color:var(--muted) !important}
+.jday{font:500 13px/18px var(--f) !important}
+.jstreak .l3, .jheat i.l3{background:var(--peach) !important; box-shadow:none !important}
+.jb.me, .jwm i{background:rgba(207,127,76,.18) !important; color:var(--ink) !important}
+
+/* trades and money */
+.txh4{font:600 13px/18px var(--f) !important; color:var(--muted) !important}
+.arenabtn, .calmbtn{background-image:none !important; background-color:var(--panel) !important; box-shadow:none !important; border:0 !important}
+.mlg, .msum{font-variant-numeric:tabular-nums}
+
+/* rooms (the full-screen water, streak and task views) */
+.troom .trfade, .troom .trfoot{background:linear-gradient(180deg,rgba(14,18,12,0),var(--ground)) !important}
+
+/* toasts: shell colour, copper action */
+.toast{background:var(--i2-shell) !important; color:var(--ink) !important; border:0 !important; border-radius:14px !important; box-shadow:0 8px 24px rgba(0,0,0,.4) !important}
+.toast button{color:var(--peach) !important}
+
+/* header off Home: the page name is the big title */
+body:not(.page-mode) #dt{display:none !important}
+body.page-mode #dt{display:inline !important; margin-right:6px}
+
+/* Projects overlay (#pj) */
+#pj{background:var(--ground) !important}
+#pj :is(.pjit, .pjcard, .pjrow){background:var(--panel) !important; border:0 !important; box-shadow:none !important; border-radius:14px !important}
+/* old teal surfaces found by the colour scan, mapped to the green ramp */
+.mcard, .txperf{background:var(--panel) !important; border:0 !important; box-shadow:none !important}
+.mtip{background:var(--surface) !important}
+.card, .card.c{background-color:var(--panel) !important}
+.gls, .gls.pace{background:rgba(222,230,200,.05) !important; border-color:rgba(222,230,200,.14) !important}
+.missedbox summary{color:var(--muted) !important}
+.mtabs button.on, .mtabs button[aria-selected=true], .seg button.on, .seg button[aria-selected=true]{color:var(--ink) !important}
+.mcoins{background:var(--panel) !important; border:0 !important}
+.mcoins .n{color:var(--ink) !important}
+.mcoins .go{color:var(--peach) !important}
+#orbit .disc{background:rgba(222,230,200,.06) !important; border:1px solid rgba(222,230,200,.12) !important; box-shadow:none !important}
+#orbit .olab{color:var(--ink) !important}
+.trck{background:var(--peach) !important}
+#calm{background:var(--ground) !important}.txdots i.on{background:rgba(207,127,76,.35) !important}
+.txgrid > div{background-color:var(--surface) !important}
+.arenabtn, .arenabtn *{color:var(--ink) !important}
+.arenabtn .i2e{color:var(--peach) !important}
+.txc .ic, .h .ic{background:rgba(222,230,200,.08) !important; color:var(--muted) !important; border:0 !important; box-shadow:none !important}/* journal books: one line icon each in copper, prompts upright in the display face */
+.jcard{--bc:var(--peach) !important}
+.jcard em, .jfl{font-style:normal !important; display:inline-flex !important; width:28px; height:28px; color:var(--peach) !important; filter:none !important}
+.jcard em .i2e, .jfl .i2e{width:24px; height:24px}
+.jcard b{font:600 17px/22px var(--f) !important}
+.jcard small{font:400 15px/21px var(--i2-display) !important; font-style:normal !important; color:var(--muted) !important}
+.jcard .n{color:var(--i2-t3) !important; font:500 13px/18px var(--f) !important}
+.jstreak{background:var(--panel) !important; border:0 !important; box-shadow:none !important}
+.jheat i{background:rgba(222,230,200,.1) !important}/* journal entries: the side bar becomes a small dot in the book's colour (no bar down one side) */
+.jent{background:var(--panel) !important; border:0 !important; box-shadow:none !important; border-radius:14px !important; align-items:flex-start !important}
+.jent > i{width:8px !important; height:8px !important; min-height:0 !important; border-radius:50% !important; align-self:flex-start !important; margin-top:7px !important; flex:none !important}
+/* no all-caps or wide tracking anywhere (zero specificity, so the display titles above keep their own tracking) */
+:where(body *:not(svg):not(svg *)){text-transform:none !important; letter-spacing:0 !important}
+
+/* Food */
+.fotitle{font:500 34px/40px var(--i2-display) !important; font-variation-settings:"opsz" 72; letter-spacing:-.01em !important}
+.treb{font:500 13px/18px var(--f) !important; color:var(--muted) !important}
+.foh4{font:600 13px/18px var(--f) !important; color:var(--muted) !important}
+.fotabs{background:rgba(222,230,200,.07) !important; border:0 !important; border-radius:10px !important}
+.fotabs button{color:var(--muted) !important; font:500 15px/20px var(--f) !important}
+.fotabs button.on{background:#2d3a25 !important; color:var(--ink) !important; box-shadow:none !important}
+.fomeal{background:var(--panel) !important; border:0 !important; box-shadow:none !important; border-radius:14px !important}
+.fomeal.next{box-shadow:inset 0 0 0 1px rgba(207,127,76,.45) !important}
+.fogo{background:rgba(222,230,200,.08) !important; color:var(--ink) !important; border:0 !important; box-shadow:none !important; border-radius:10px !important; font-weight:600 !important}
+.fomeal.next .fogo{background:var(--peach) !important; color:var(--peach-ink) !important}
+.fohun{font:400 13px/18px var(--f) !important; color:var(--muted) !important}
+.opts button{padding:0 6px !important; font-size:14px !important; white-space:nowrap}
+.smhero svg [stroke]:not([stroke=none]){stroke:var(--mint) !important}
+.smhero svg [fill]:not([fill=none]){fill:rgba(157,182,122,.22) !important}/* Projects */
+#pj h2{font:500 34px/40px var(--i2-display) !important; font-variation-settings:"opsz" 72; letter-spacing:-.01em !important}
+#pj .pjsub{font:400 13px/18px var(--f) !important; color:var(--i2-t3) !important}
+#pj :is(#pj-x, #pj-b){width:44px !important; height:44px !important; border-radius:22px !important; background:rgba(222,230,200,.08) !important; border:0 !important; color:var(--muted) !important}
+#pj .pjcat{border-radius:10px !important; border:0 !important; background:rgba(222,230,200,.07) !important; color:var(--ink) !important; font:500 15px/20px var(--f) !important; min-height:40px}
+#pj .pjcat.on, #pj .pjcat[aria-pressed=true]{background:var(--peach) !important; color:var(--peach-ink) !important}
+#pj .pjcat .i2e, #pj .pjcat svg{color:inherit}
+#pj :is(.pjpills button, .pjpills .chip){border-radius:8px !important}
+#pj .pjcb{border-radius:50% !important}
+#pj [class*=new], #pj .pjadd{border-style:dashed !important; border-color:rgba(207,127,76,.45) !important; color:var(--peach) !important; border-radius:14px !important}
+.toast button{background:rgba(207,127,76,.16) !important; border:0 !important; border-radius:10px !important; font-weight:600 !important}
