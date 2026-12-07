@@ -16,7 +16,7 @@ const DSUBN={cb:"Coinbase",fut:"Futures",dman:"Manual"},dsubOf=()=>S.ui.dsub in 
 const GROUPS=["Morning","Afternoon","Evening","Hair care","Weekly","Anytime"];
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],DOWL=["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"];
 /* the user's checklist; bump PACK when it changes so installed apps pick it up */
-const PACK=12;
+const PACK=13;
 const ONE_OFFS=[["2026-11-24",{t:"Patch the holes in the room",time:"7:45 PM",g:"Evening",steps:["Gather spackle, putty knife, sandpaper and touch-up paint","Clean loose bits and dust out of each hole","Fill each hole slightly overfilled","Let it dry (check the spackle label)","Sand smooth and wipe the dust","Touch up with paint once fully dry"],note:"Bigger holes may need a second thin coat after the first one dries."}],
  ["2026-11-24",{t:"Finish the room development",time:"8:00 PM",g:"Evening",note:"Finish the remaining room setup and workspace improvements. If it's a big job, write down the last few pieces left so tomorrow knows exactly where to pick up."}]];
 /* portions: RER = 70 × kg^0.75, daily = RER × activity factor. Fresh mix ≈ 1.3 kcal/g, ≈ 230 kcal/cup; one batch ≈ 2,650 kcal (no eggs). */
@@ -296,6 +296,33 @@ const DAILY_PACK=[
 const WEEKLY_PACK=[[1,"","Systems day and plants"],[2,"","Development/recovery"],[3,"","Main training/development"],[4,"","Main training/development"],[5,"","Pet park"],
  [6,"8:00 AM","Weekly finance update"],[6,"","Grandpa responsibilities as applicable"],[0,"","Deep clean and weekly review"]];
 const OLD_DEFAULTS=["Wake up and drink water","Check BTC levels","Write in journal","Trading session","Workout","Log dreams and emotions"];
+/* Weekly Schedule V2 (pack 13): renames keep each task's history; tasks with steps/links (workouts, skin, meals, dogs) stay and move to V2's times */
+const V2_RENAME=[["Wake up and review markets","6:00 AM","Wake up, hydrate, review charts"],["Operator responsibilities","7:40 AM","Dog care, room reset, organize"],["Outdoor sunlight","7:20 AM","Vitamins, bone broth, sunlight"],
+ ["Water and morning nutrition","8:00 AM","Breakfast"],["Morning buffer","10:00 AM","Break and reset"],["Market review","12:00 PM","Trading / market check-in","Afternoon"],["Main meal","12:30 PM","Lunch","Afternoon"],
+ ["Laundry/maintenance","3:00 PM","Flexible work, errands, personal projects","Afternoon"],["Walk or cardio","5:00 PM","Outdoor: walk, run or recovery","Evening"],["Meal 3: Meal Prep B","6:00 PM","Dinner","Evening"],
+ ["Flexible personal time (until 7)","7:00 PM","Personal time","Evening"],["Final market review","8:00 PM","Trading and AI team check-in","Evening"],["Shower and hygiene","9:00 PM","Evening recovery, shower, hair care","Evening"],
+ ["Reset for tomorrow","9:45 PM","Review progress, prepare tomorrow","Evening"],["End scheduled activities","10:30 PM","Sleep","Evening"]];
+const V2_DROP=["Primary engineering project","Review/replay trades","Engineering/3D printing","AI Academy","Secondary project","Systems day and plants","Development/recovery","Main training/development","Pet park","Grandpa responsibilities as applicable","Deep clean and weekly review"];
+const V2_DW=[[1,"Engineering & business","Advance the Jesus / PALKTO project, build engineering systems, review business opportunities.","Trading systems, coordinate AI research, pick the week's highest-value priorities."],
+ [2,"Coding & AI","Coding and AI development: ship one feature, fix or tested improvement.","Trading research, automation, testing and software improvements."],
+ [3,"Creative engineering","Software interfaces, 3D modeling and printing.","Room improvements, electronics and creative builds."],
+ [5,"Photography & video","Film videos, practice photography, capture driving or walking content.","Edit footage and build the content library."]];
+const V2_ADD=[
+ {t:"Sauna or steam and recovery",time:"6:40 AM",g:"Morning",optional:true,note:"Optional, never mandatory."},
+ {t:"Shower and teeth",time:"7:00 AM",g:"Morning"},
+ {t:"Recovery, stretching, optional steam",time:"11:30 AM",g:"Morning",optionalDow:[4]},
+ {t:"VR training, learning or skills",time:"8:30 PM",g:"Evening",optionalDow:[4]},
+ ...V2_DW.flatMap(([d,n,a,b])=>[{t:"Deep work 1: "+n,time:"8:30 AM",g:"Morning",dow:[d],note:a+"\n\nOutcome first: name the feature, fix or result this session should produce."},{t:"Deep work 2: "+n,time:"1:00 PM",g:"Afternoon",dow:[d],note:b}]),
+ {t:"Financial review: spending and available capital",time:"8:30 AM",g:"Morning",dow:[6],note:"Review finances, assess spending and available capital, handle necessary admin."},
+ {t:"Weekly reset: deep clean, laundry, equipment",time:"8:30 AM",g:"Morning",dow:[0]},
+ {t:"Weekly review: what worked, what slipped, next week's priorities",time:"1:00 PM",g:"Afternoon",dow:[0],note:"Temporary projects and one-time errands shouldn't become permanent recurring tasks."},
+ {t:"Protected day off: explore, experiences, recovery",time:"",g:"Weekly",dow:[4],note:"No mandatory project work. Emergencies can be handled; ordinary unfinished tasks wait."},
+ {t:"Grandpa",time:"",g:"Weekly",dow:[1]},{t:"Plant check",time:"",g:"Weekly",dow:[1]},
+ {t:"Running or exploration",time:"",g:"Weekly",dow:[2]},
+ {t:"Time with Richie (if scheduled)",time:"",g:"Weekly",dow:[3],optional:true},
+ {t:"Quality time with the pets",time:"",g:"Weekly",dow:[5]},{t:"Optional 3D projects",time:"",g:"Weekly",dow:[5],optional:true},
+ {t:"Grandpa and family activities",time:"",g:"Weekly",dow:[6]},
+ {t:"Church (when scheduled)",time:"",g:"Weekly",dow:[0],optional:true}];
 function packRoutine(){return[...DAILY_PACK.map(([time,t,g])=>({id:uid(),t,time,g})),...WEEKLY_PACK.map(([d,time,t])=>({id:uid(),t,time,g:"Weekly",dow:[d]}))]}
 const dowOf=k=>new Date(k+"T12:00:00").getDay();
 const repLabel=r=>!r.dow||!r.dow.length||r.dow.length===7?"":r.dow.length===1?DOWL[r.dow[0]]:r.dow.map(d=>DOW[d]).join(", ");
@@ -375,6 +402,15 @@ if(!S||S.v!==1)S=defaults();
  if(S.trades.manual){const m=S.trades.manual;S.trades.pred=[...(S.trades.pred||[]),...m];for(const f of ["bank","stake","label"])if(S.settings[f]&&S.settings[f].manual!==undefined){if(f==="bank")S.settings.bank.pred=(+S.settings.bank.pred||0)+(+S.settings.bank.manual||0);else if(S.settings[f].pred===undefined)S.settings[f].pred=S.settings[f].manual;delete S.settings[f].manual}delete S.trades.manual}
  for(const a of Object.keys(ACCTS)){S.trades[a]=S.trades[a]||[];for(const f of ["bank","stake","label"]){S.settings[f]=S.settings[f]||{};if(S.settings[f][a]===undefined)S.settings[f][a]=f==="label"?d.settings.label[a]:f==="stake"?10:0}}
  if(S.ui.acct==="manual")S.ui.acct="pred";
+ if(pack0<13){ // Weekly Schedule V2 (2026-12-06): V2's daily anchors and day plans. The old routine is kept in S.routineBackupV1.
+  if(!S.routineBackupV1)S.routineBackupV1={ts:Date.now(),list:JSON.parse(JSON.stringify(S.routine))};
+  const find=t=>S.routine.find(r=>r.t===t),has=t=>S.routine.some(r=>r.t===t);
+  for(const [from,time,to,g] of V2_RENAME){const r=find(from);if(r&&!has(to))Object.assign(r,{t:to,time,g:g||r.g})}
+  S.routine=S.routine.filter(r=>!V2_DROP.includes(r.t));
+  for(const r of S.routine){if(/^Workout:/.test(r.t)&&r.time==="11:00 AM")r.time="10:30 AM";if(/^Workout:/.test(r.t)&&(r.dow||[]).join()==="4")r.optional=true;
+   if(/^Skin AM/.test(r.t)&&r.time==="8:00 AM")r.time="7:05 AM";if(/^Skin PM/.test(r.t)&&r.time==="7:15 PM")r.time="9:05 PM"}
+  const fx=find("Flexible work, errands, personal projects");if(fx)fx.optionalDow=[4];
+  for(const x of V2_ADD)if(!S.routine.some(r=>r.t===x.t&&(r.dow||[]).join()===(x.dow||[]).join()))S.routine.push({id:uid(),...JSON.parse(JSON.stringify(x))})}
  S.pack=PACK})();
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Couldn't save. Your phone storage may be full.")}if(typeof scheduleSoon==="function")scheduleSoon()},150)}
 addEventListener("pagehide",()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
