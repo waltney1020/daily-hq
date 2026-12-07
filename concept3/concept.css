@@ -1,0 +1,205 @@
+/* Op-Lock In Concept 3 (final): Concept 2's world, plus Now-first Today, quieter misses and the day rail on Home.
+   Base below is Concept 2: the Impeccable pass, Home and Today first. Loaded after app.css so it only overrides.
+   Mode: Operate (an app you use to get through the day), on an iPhone.
+   World: the user's matte army-green bottle with copper trim. The world lends four things only:
+   palette (a committed army-green shell, copper as the one tint), type (the iPhone's own SF text, a Fraunces display
+   face for large titles), density (iOS list rhythm: 17px names, 44px rows), and one signature move:
+   the day rail, a copper line down Today's timeline that fills from the first task to Now.
+   Design rules: Impeccable by Paul Bakaus, Apache-2.0, github.com/pbakaus/impeccable (rules applied by hand, not installed). */
+
+/* ---------- palette: roles, not swatches ---------- */
+html, html body, html body.v-today, html body:not(.page-mode){
+ --ink:#eef0e4 !important; --muted:#b4bda2 !important; --soft:#b4bda2 !important;
+ --ground:#0e120c !important; --panel:#172013 !important; --surface:#212b1b !important;
+ --line:rgba(222,230,200,.10) !important; --line2:rgba(222,230,200,.18) !important;
+ --peach:#cf7f4c !important; --peach-ink:#1b0f07 !important; --cacc:#cf7f4c !important;
+ --teal:#9db67a !important; --mint:#9db67a !important; --rose:#e06a52 !important;
+ --glow:transparent !important; --glow2:transparent !important; --hero:transparent !important;
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif !important;
+ --i2-display:"Fraunces",Georgia,serif;
+ --i2-shell:#1a2414;          /* the army-green shell: header band and tab bar */
+ --i2-t3:#8f9a7b;             /* captions, tinted from the green, never plain grey */
+ --i2-warn:#e2a64a;           /* degraded: a missed task */
+ --i2-ease:cubic-bezier(.16,1,.3,1);
+}
+html body, html body.v-today{background:var(--ground) !important; color:var(--ink)}
+.amb, .amb-shade, .atmo, .tdlight, .glare{display:none !important}
+
+/* browser surfaces carry the design too */
+::selection{background:rgba(207,127,76,.35); color:#fff}
+html{caret-color:var(--peach); scrollbar-color:#2c3824 transparent}
+:focus-visible{outline:2px solid var(--peach) !important; outline-offset:2px}
+* {font-variant-numeric:tabular-nums}
+
+/* ---------- scope: Home header, cards, tab bar, Today ---------- */
+:is(header.hd, #theatre, #dock, #p-today) *:not(svg):not(svg *){
+ text-shadow:none !important; letter-spacing:0 !important; text-transform:none !important;
+ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important;
+}
+:is(header.hd, #dock, #p-today) *:not(svg):not(svg *){font-weight:400 !important}
+:is(header.hd, #dock, #p-today) :is(b, strong, .t, .tb.on span, #dnt){font-weight:600 !important}
+:is(header.hd, #theatre, #dock, #p-today) *, :is(header.hd, #theatre, #dock, #p-today) *::before, :is(header.hd, #theatre, #dock, #p-today) *::after{animation-iteration-count:1 !important}
+.tlnow::after{animation:none !important}
+
+/* ---------- Home: the shell is army green, the date is a large title ---------- */
+header.hd{background:var(--i2-shell) !important; padding:12px 16px 16px !important; border-bottom:1px solid var(--line) !important}
+.hd .greet small{font:400 13px/18px var(--f) !important; color:var(--i2-t3) !important}
+#greet{font:500 34px/40px var(--i2-display) !important; font-variation-settings:"opsz" 72; letter-spacing:-.01em !important; color:var(--ink) !important; background:none !important; -webkit-text-fill-color:currentColor !important; text-wrap:balance}
+#setbtn{width:44px; height:44px; border-radius:22px !important; border:0 !important; background:rgba(222,230,200,.08) !important; color:var(--muted) !important}
+
+/* stats: one row each reads number then name, no label stacked over a big figure */
+.hchips{gap:6px !important; margin-top:16px !important}
+.hchips .hchip{flex:1; flex-direction:row; align-items:center !important; justify-content:flex-start; gap:5px !important; min-height:44px !important; padding:0 10px !important; min-width:0; overflow:hidden;
+ border-radius:12px !important; background:rgba(222,230,200,.07) !important; border:0 !important; color:var(--ink) !important; font:600 14px/20px var(--f) !important; white-space:nowrap}
+.hchip .i2-ic{display:flex; color:var(--peach)}
+.hchip .i2-ic svg{width:15px; height:15px}
+.hchip .i2-l{font:400 12px/16px var(--f); color:var(--muted)}
+.hchip .dot{background:var(--peach) !important; top:6px !important; right:6px !important}
+.hchip:active{transform:scale(.98) !important; background:rgba(222,230,200,.12) !important}
+
+/* week: today is a filled copper disc, days with everything done get a sage ring */
+.strip, .week{background:none !important; border:0 !important}
+.wkd{background:none !important; border:0 !important}
+.wkd small{font:400 12px/16px var(--f) !important; color:var(--i2-t3) !important}
+.wkd.today small{color:var(--peach) !important; font-weight:600 !important}
+.wkd b{font:500 15px/1 var(--f) !important; color:var(--muted)}
+.wkr .wkp, .wkr circle{stroke:rgba(222,230,200,.14) !important}
+.week .wkd.today .wkr{background:var(--peach); border-radius:50%}
+.week .wkd.today .wkr b{color:var(--peach-ink) !important; font-weight:700 !important}
+.week .wkd.today .wkr svg{opacity:0}
+.week .wkd.clear .wkr b{color:var(--mint) !important}
+
+/* feed cards: the art stays; the action is copper, the one tint */
+.card, .card.c, .card.c:hover, .card.c.lit.hot{box-shadow:0 8px 24px rgba(0,0,0,.35) !important; border:0; filter:none !important; border-radius:20px !important}
+.card.c:hover{transform:translate(calc(-50% + var(--dx,0px)),-50%) !important}
+.card .shade{background:linear-gradient(180deg,rgba(10,13,8,0) 35%,rgba(10,13,8,.9) 100%) !important}
+.meta{font:400 13px/18px var(--f) !important; color:var(--muted) !important; letter-spacing:0 !important; text-transform:none !important}
+.cover .k{font:400 13px/18px var(--f) !important; color:var(--muted) !important}
+.cover strong{font-family:var(--i2-display) !important; font-weight:500 !important; letter-spacing:-.01em !important; text-shadow:none !important; color:var(--ink) !important; text-wrap:balance}
+.card.c:hover .cover strong, .card.c.peek .cover strong{color:var(--ink) !important}
+.cta{background:var(--peach) !important; color:var(--peach-ink) !important; font:600 17px var(--f) !important; border-radius:12px !important; min-height:50px}
+.cta:active{transform:scale(.98)}
+#levelpill{font:600 12px/16px var(--f) !important; border-radius:8px !important; background:rgba(222,230,200,.08) !important; color:var(--muted) !important; border:0 !important}
+#levelpill .bar{background:var(--peach) !important}
+.tdots i{background:rgba(222,230,200,.2) !important}
+.tdots .on i{width:18px !important; background:rgba(222,230,200,.2) !important}
+.tdots .on i::after{background:var(--peach) !important}
+.arrow{background:var(--panel) !important; border:0 !important; color:var(--muted) !important}
+
+/* ---------- tab bar: army green, copper marks where you are ---------- */
+#dock.tabbar{background:var(--i2-shell) !important; border-top:1px solid var(--line) !important; border-radius:0 !important}
+.tb{color:var(--i2-t3) !important; font:500 11px/14px var(--f) !important}
+.tb svg{width:24px !important; height:24px !important; stroke-width:1.6 !important}
+.tb.on{color:var(--peach) !important}
+.tb .badge{background:var(--peach) !important; color:var(--peach-ink) !important; font:700 11px/17px var(--f) !important; border-radius:9px !important; min-width:18px}
+.tplus{width:52px !important; height:52px !important; margin-top:-14px !important; border-radius:26px !important; background:var(--peach) !important; color:var(--peach-ink) !important; box-shadow:0 4px 12px rgba(0,0,0,.4) !important}
+.tplus:active{transform:scale(.96) !important}
+.tplus svg{stroke-width:2 !important; width:24px !important; height:24px !important}
+
+/* ---------- Today ---------- */
+.tdtitle{font:500 34px/40px var(--i2-display) !important; font-variation-settings:"opsz" 72; letter-spacing:-.01em !important}
+.tdmeta{font:400 13px/18px var(--f) !important; color:var(--i2-t3) !important}
+.tdbar{background:rgba(222,230,200,.1) !important; border-radius:3px !important; height:6px !important}
+#tdbar{background:var(--peach) !important; box-shadow:none !important}
+#alertsbtn{width:44px; height:44px; border-radius:22px !important; border:0 !important; background:rgba(222,230,200,.08) !important}
+
+.hstrip{background:var(--panel) !important; border:0 !important; border-radius:16px !important}
+.hstrip small{font:400 13px/18px var(--f) !important; color:var(--muted) !important}
+.hstrip b{font-family:var(--f) !important}
+.foodbar, .glasses{border-radius:12px !important}
+.fbmono{font:400 13px/18px var(--f) !important; color:var(--muted)}
+.behind{color:var(--i2-warn) !important}
+
+/* tip: one line of bold lead-in, then the text; no label sitting above it */
+.wnote, .wnote.tipnote{width:auto !important; margin:16px 0 4px !important; padding:14px 44px 14px 16px !important; transform:none !important; border-radius:16px !important;
+ background:var(--panel) !important; color:var(--ink) !important; border:0 !important; box-shadow:none !important}
+.wnote::before{display:none !important}
+.wnote b{display:inline !important; font:600 15px/21px var(--f) !important; color:var(--peach) !important; letter-spacing:0 !important; text-transform:none !important}
+.wnote b::after{content:" · "; color:var(--i2-t3)}
+.wnote p{display:inline !important; font-size:15px !important; line-height:21px !important; font-weight:400 !important; color:var(--ink) !important}
+.wnote .wnx{color:var(--i2-t3) !important}
+.wnote .tipact{display:flex !important; width:fit-content; margin-top:12px !important; min-height:36px; align-items:center; padding:0 12px !important; background:rgba(207,127,76,.14) !important; color:var(--peach) !important; border:0 !important; border-radius:10px !important; font-weight:600 !important}
+.wnote.pop{animation:none !important}
+
+/* the list: iOS rhythm, round ticks, times in the same face */
+.tlg{font:600 13px/18px var(--f) !important; color:var(--muted) !important; margin-top:28px !important}
+html body .tlr{padding-left:76px !important; min-height:48px !important; border-bottom:1px solid var(--line)}
+html body .tlr .tm{width:64px !important; white-space:nowrap; font:400 13px/18px var(--f) !important; color:var(--i2-t3) !important; text-align:right}
+.tlr .tm small{font-size:13px !important; margin-left:2px !important}
+html body .tlg, html body .tlnow{margin-left:76px !important}
+.tlr .main{font-size:17px !important; line-height:22px !important; flex-wrap:wrap !important; row-gap:4px !important}
+.tlr .main .t{flex:1 1 calc(100% - 36px) !important; min-width:0; overflow-wrap:normal !important; word-break:normal !important; text-wrap:pretty}
+.tlr .dot::before, .tlr.untimed .dot::before{width:22px !important; height:22px !important; border-radius:50% !important; border:2px solid rgba(222,230,200,.32) !important; background:var(--ground) !important; box-shadow:none !important}
+.tlr.done .dot::before{background:var(--mint) !important; border-color:var(--mint) !important}
+.tlr.done .t{color:var(--i2-t3) !important}
+.tlr.current .dot::before{border-color:var(--peach) !important; background:var(--ground) !important}
+.tlr.miss .dot::before{border-color:var(--i2-warn) !important; background:transparent !important}
+.tlr .r{font:400 13px/18px var(--f) !important; color:var(--i2-t3) !important; white-space:normal !important; max-width:76px; text-align:right}
+.tlr .ed{opacity:.45 !important}
+.mtag{border-radius:6px !important; font:600 12px/16px var(--f) !important; padding:2px 8px !important; background:rgba(222,230,200,.08) !important; color:var(--muted) !important; white-space:nowrap}
+.mtag.nowt{background:rgba(207,127,76,.16) !important; color:var(--peach) !important}
+.tlr .main .mtag{margin-left:36px !important}
+/* "Missed · tap to do" → "Missed", in the degraded amber */
+.tlr .mtag:not(.nowt):not(.nextt){font-size:0 !important; background:rgba(226,166,74,.14) !important; color:var(--i2-warn) !important; border:0 !important}
+.tlr .mtag:not(.nowt):not(.nextt)::after{content:"Missed"; font:600 12px/16px var(--f)}
+
+/* Now marker sits on the rail */
+html body .tlnow::before{content:"Now" !important; left:-76px !important; width:64px !important; overflow:visible !important; text-overflow:clip !important; text-align:right; font:600 13px/18px var(--f) !important; color:var(--peach) !important; letter-spacing:0 !important}
+.tlnow::after{left:calc(var(--i2-rx,49px) - 81px) !important; box-shadow:0 0 0 4px var(--ground) !important; width:12px !important; height:12px !important; border-radius:50% !important; background:var(--peach) !important}
+
+/* the signature: the day rail. concept.js measures where Now sits and sets --i2-fill / --i2-rx */
+#tasks.tline::before{background:rgba(222,230,200,.12) !important; width:2px !important; left:var(--i2-rx,49px) !important}
+#tasks.tline{position:relative}
+#tasks.tline::after{content:""; position:absolute; left:var(--i2-rx,49px); top:8px; width:2px; height:var(--i2-fill,0px); background:var(--peach); border-radius:1px; transform-origin:top; pointer-events:none; z-index:0}
+#tasks.tline.i2-in::after{animation:i2rail .9s var(--i2-ease) both !important; animation-iteration-count:1 !important}
+@keyframes i2rail{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#tasks .tlr, #tasks .tlg, #tasks .tlnow{position:relative; z-index:1}
+
+/* next-up card: no kicker above the title; the line under it already says Now */
+.donext{background:var(--panel) !important; border:1px solid rgba(207,127,76,.35) !important; border-radius:16px !important; box-shadow:none !important}
+.donext .eyebrow{display:none !important}
+#dnt{font:600 20px/26px var(--f) !important}
+#dnsub{font-size:15px !important; line-height:21px !important; color:var(--muted) !important}
+.donext button{border-radius:12px !important; box-shadow:none !important; font-weight:600 !important}
+#dndone{background:rgba(222,230,200,.08) !important; border:0 !important}
+#dndone .slidetxt{color:var(--muted) !important; font:500 15px var(--f) !important}
+#dndone .slidefill{background:rgba(207,127,76,.35) !important}
+#dndone .knob{background:var(--peach) !important; color:var(--peach-ink) !important; border-radius:12px !important}
+#dndone .knob svg{stroke:var(--peach-ink) !important}
+.donext :is(#dnskip, .ghost, .link){background:rgba(222,230,200,.08) !important; color:var(--ink) !important; border:0 !important}
+#dnxp{color:var(--i2-t3) !important}
+
+.pjtoday .pjit{background:var(--panel) !important; border:0 !important; border-radius:12px !important}
+
+@media (prefers-reduced-motion:reduce){
+ #tasks.tline.i2-in::after{animation:none !important}
+ .tplus:active, .hchip:active, .cta:active{transform:none !important}
+}
+
+/* ================= Concept 3 additions ================= */
+/* Today: the do-next card sits under the title, before the list */
+#i3-top{margin:20px 0 8px}
+#i3-top .donext{margin:0 !important; border:0 !important; background:var(--i2-shell) !important; border-radius:20px !important; padding:18px 18px 16px !important}
+#i3-top #dnt{font:500 26px/32px var(--i2-display) !important; font-variation-settings:"opsz" 48; text-wrap:balance}
+#i3-top #dnsub{margin-top:6px}
+#i3-miss{margin:14px 2px 0; font:400 13px/18px var(--f); color:var(--i2-warn)}
+#i3-miss[hidden]{display:none}
+
+/* the timeline keeps a slim Now marker with the task name where the card was */
+#tasks .tlnow{min-height:44px; display:flex; align-items:center}
+#tasks .tlnow .i3-nowt{font:600 17px/22px var(--f); color:var(--peach); padding-left:36px}
+
+/* misses: amber ring only, no tag on each row */
+.tlr .mtag:not(.nowt):not(.nextt){display:none !important}
+.tlr.miss .t{color:var(--muted) !important}
+
+/* Home: the day as a line of dots */
+#i3-day{margin:14px 2px 0}
+.i3-track{position:relative; height:12px; margin:0 5px}
+.i3-track::before{content:""; position:absolute; left:0; right:0; top:5px; height:2px; background:rgba(222,230,200,.12); border-radius:1px}
+.i3-fill{position:absolute; left:0; top:5px; height:2px; background:var(--peach); border-radius:1px}
+.i3-track i{position:absolute; top:2px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:var(--i2-shell); border:1.5px solid rgba(222,230,200,.35); box-sizing:border-box}
+.i3-track i.done{background:var(--mint); border-color:var(--mint)}
+.i3-track i.miss{border-color:var(--i2-warn)}
+.i3-track i.now{top:0; width:12px; height:12px; margin-left:-6px; background:var(--peach); border-color:var(--peach); box-shadow:0 0 0 3px var(--i2-shell)}
+.i3-ends{display:flex; justify-content:space-between; margin-top:6px; font:400 12px/16px var(--f); color:var(--i2-t3)}
